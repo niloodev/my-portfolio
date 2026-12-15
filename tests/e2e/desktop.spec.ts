@@ -1,0 +1,165 @@
+import AxeBuilder from "@axe-core/playwright";
+import { expect, test, type Page } from "@playwright/test";
+
+const tab = (page: Page) => page.locator(".task.is-on");
+const ready = async (page: Page, url: string) => {
+  await page.goto(url);
+  await expect(page.locator(".screen.is-on .win").first()).toHaveAttribute("data-state", "shown");
+  await page.waitForTimeout(700);
+};
+
+test("the keyboard walks the screens and the hash follows the confirmed one", async ({ page }) => {
+  await ready(page, "/work/onofre-ai-sales-agent");
+  const first = await tab(page).textContent();
+  await page.keyboard.press("PageDown");
+  await expect(tab(page)).not.toHaveText(first!);
+  await expect.poll(() => page.evaluate(() => location.hash)).not.toBe("");
+  await page.keyboard.press("End");
+  await expect(page.locator(".task").last()).toHaveClass(/is-on/);
+  await page.keyboard.press("Home");
+  await expect(page.locator(".task").first()).toHaveClass(/is-on/);
+});
+
+test("a hash opens its screen", async ({ page }) => {
+  await ready(page, "/work/okn-news-portals#result");
+  await expect(page.locator(".screen.is-on")).toContainText(/Result/);
+});
+
+test("fast wheel: one gesture moves one screen, never a ping-pong (bug of v7)", async ({ page }) => {
+  await ready(page, "/");
+  const tabs = page.locator(".task");
+  for (let i = 0; i < 12; i++) await page.mouse.wheel(0, 120); // one fast gesture
+  await page.waitForTimeout(600);
+  await expect(tabs.nth(1)).toHaveClass(/is-on/);
+});
+
+test("every screen of a case has a named tab and next.md is never alone (bug of v7)", async ({ page }) => {
+  for (const size of [[1440, 900], [1366, 768], [1280, 720]] as const) {
+    await page.setViewportSize({ width: size[0], height: size[1] });
+    for (const slug of ["alelo-pede-pronto-micro-frontend", "nextpress-headless-wordpress"]) {
+      await ready(page, `/work/${slug}`);
+      const labels = await page.locator(".task__label").allTextContents();
+      expect(labels.every((l) => l.trim().length > 0), `${slug} ${size}`).toBe(true);
+      await page.keyboard.press("End");
+      await page.waitForTimeout(700);
+      const wins = await page.locator(".screen.is-on .win").count();
+      expect(wins, `${slug} ${size}`).toBeGreaterThan(1);
+    }
+  }
+});
+
+test("minimize then maximize opens the window with its content (bug of v7)", async ({ page }) => {
+  await ready(page, "/about");
+  const win = page.locator('.screen.is-on [data-win="hero"]');
+  await win.getByRole("button", { name: /^Minimize/ }).click();
+  await expect(win.locator(".win__body")).toBeHidden();
+  await win.getByRole("button", { name: /^Maximize/ }).click();
+  await expect(win).toHaveClass(/is-max/);
+  await expect(win).not.toHaveClass(/is-shaded/);
+  await expect(win.locator(".win__body")).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(win).not.toHaveClass(/is-max/);
+});
+
+test("windows whose content has its own size cannot be maximized (bug of v7)", async ({ page }) => {
+  await ready(page, "/about");
+  await expect(page.locator('[data-win="photo"]').getByRole("button", { name: /^Maximize/ })).toBeDisabled();
+});
+
+test("closing a window puts it on the shelf and focuses its reopen button", async ({ page }) => {
+  await ready(page, "/");
+  const win = page.locator('.screen.is-on [data-win="featured"]');
+  await win.getByRole("button", { name: /^Close/ }).click();
+  await expect(win).toHaveCount(0);
+  await expect(page.locator(".screen.is-on .shelf button")).toBeFocused();
+});
+
+test("a folder of decisions shows one at a time, with its visual", async ({ page }) => {
+  await ready(page, "/work/onofre-ai-sales-agent#what-i-did");
+  const docs = page.locator(".screen.is-on .parts-doc > article");
+  await expect(docs.nth(1)).toHaveAttribute("inert", "");
+  await page.locator(".screen.is-on .tree__item").nth(1).click();
+  await expect(docs.nth(1)).toHaveClass(/is-on/);
+  await expect(page.locator('.screen.is-on [data-win$="vis0"]')).toHaveCount(0); // approval.svg belongs to the first decision
+});
+
+test("the language link keeps the screen", async ({ page }) => {
+  await ready(page, "/work/onofre-ai-sales-agent#result");
+  await expect(page.locator("a.lang")).toHaveAttribute("href", "/pt/work/onofre-ai-sales-agent#resultado");
+});
+
+test.describe("reduced motion", () => {
+  test.use({ reducedMotion: "reduce" });
+  test("switches screens without the tube", async ({ page }) => {
+    await ready(page, "/");
+    await page.keyboard.press("PageDown");
+    await expect(page.locator(".task").nth(1)).toHaveClass(/is-on/);
+    await expect(page.locator('.win[data-state="leaving"]')).toHaveCount(0);
+  });
+});
+
+test.describe("without JavaScript", () => {
+  test.use({ javaScriptEnabled: false });
+  test("every screen and every decision is readable", async ({ page }) => {
+    await page.goto("/pt/work/onofre-ai-sales-agent");
+    await expect(page.locator("h1")).toBeVisible();
+    await expect(page.locator(".parts-doc > article").last()).toBeVisible();
+    await expect(page.getByText("Próximo case")).toBeVisible();
+  });
+});
+
+for (const url of ["/", "/about", "/work/onofre-ai-sales-agent", "/pt/projects/frog-devland"]) {
+  test(`axe: no serious or critical violations on ${url}`, async ({ page }) => {
+    await ready(page, url);
+    const { violations } = await new AxeBuilder({ page }).include(".screen.is-on").include(".menubar").include(".taskbar").analyze();
+    const bad = violations.filter((v) => ["serious", "critical"].includes(v.impact || ""));
+    expect(bad.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(" ")).slice(0, 3).join(" | ")}`)).toEqual([]);
+  });
+}
+
+test("a malformed hash opens the page, never a blank screen", async ({ page }) => {
+  const errors: string[] = [];
+  page.on("pageerror", (e) => errors.push(e.message));
+  await ready(page, "/#%E0%A4%A");
+  await expect(page.locator("h1")).toBeVisible();
+  expect(errors).toEqual([]);
+});
+
+test("a deep link opens its section on a smaller desk too", async ({ page }) => {
+  await page.setViewportSize({ width: 1366, height: 768 });
+  for (const [path, id] of [["/projects/frog-ui", "technical-decisions"], ["/work/okn-news-portals", "stack"], ["/about", "how-i-work"]]) {
+    await ready(page, `${path}#${id}`);
+    await expect(page.locator(`.screen.is-on #${id}-h`), `${path}#${id}`).toHaveCount(1);
+  }
+});
+
+test("the wheel scrolls the terminal's history before it changes screen", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 760 });
+  await ready(page, "/");
+  const input = page.locator(".screen.is-on .win--term input");
+  for (let i = 0; i < 6; i++) {
+    await input.fill("help");
+    await input.press("Enter");
+  }
+  // The history overflows: start at its top and wheel down. Without the fix the stage took the gesture.
+  const scroller = await page.evaluateHandle(() => {
+    const els = [...document.querySelectorAll(".screen.is-on .win--term *")] as HTMLElement[];
+    const box = els.find((x) => /(auto|scroll)/.test(getComputedStyle(x).overflowY) && x.scrollHeight > x.clientHeight + 1)!;
+    box.scrollTop = 0;
+    return box;
+  });
+  const r = await scroller.evaluate((x) => {
+    const b = (x as HTMLElement).getBoundingClientRect();
+    return { x: b.left + b.width / 2, y: b.top + b.height / 2 };
+  });
+  await page.mouse.move(r.x, r.y);
+  await page.mouse.wheel(0, 200);
+  await page.waitForTimeout(500);
+  await expect(page.locator(".task").first()).toHaveClass(/is-on/);
+  expect(await scroller.evaluate((x) => (x as HTMLElement).scrollTop)).toBeGreaterThan(0);
+});
+
+test("the server HTML already has a window in front (a phone shows it before hydration)", async ({ request }) => {
+  const html = await (await request.get("/")).text();
+  expect(html).toMatch(/class="[^"]*\bwin is-front\b/);
+});

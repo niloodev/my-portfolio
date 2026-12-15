@@ -1,0 +1,41 @@
+"use client";
+// Browser facts the desktop reads. Every hook answers like the server until the page is hydrated,
+// so the first client render matches the server HTML exactly; the real value comes right after.
+import { useEffect, useState, useSyncExternalStore } from "react";
+
+export const MOBILE = "(max-width: 700px)";
+export const DRAG = "(min-width: 1024px) and (pointer: fine)";
+const REDUCED = "(prefers-reduced-motion: reduce)";
+
+const noop = () => () => {};
+/** false on the server and during hydration, true afterwards. */
+export const useHydrated = () => useSyncExternalStore(noop, () => true, () => false);
+
+function useMedia(query: string) {
+  return useSyncExternalStore(
+    (on) => {
+      const mq = matchMedia(query);
+      mq.addEventListener("change", on);
+      return () => mq.removeEventListener("change", on);
+    },
+    () => matchMedia(query).matches,
+    () => false,
+  );
+}
+export const useReducedMotion = () => useMedia(REDUCED);
+
+/** Read at event time (handlers and timers), never during render. */
+export const prefersReduced = () => typeof window !== "undefined" && matchMedia(REDUCED).matches;
+export const matches = (query: string) => typeof window !== "undefined" && matchMedia(query).matches;
+
+/** The viewport, measured after mount (the server renders the 1440x900 desk). */
+export function useViewport() {
+  const [size, setSize] = useState<{ w: number; h: number } | null>(null);
+  useEffect(() => {
+    const on = () => setSize({ w: innerWidth, h: innerHeight });
+    on();
+    addEventListener("resize", on);
+    return () => removeEventListener("resize", on);
+  }, []);
+  return size;
+}

@@ -1,0 +1,83 @@
+"use client";
+// The page as a retro desktop (design/HANDOFF.md). The server renders it at the 1440x900 desk with every
+// word in the HTML; on the client the desks regroup for the real viewport and the stage takes over.
+// Without JS (@media (scripting: none) in app/desktop.css) the same HTML reads as a plain document.
+import { useCallback, useMemo } from "react";
+import { GridBackground, Scanlines, type TerminalLine } from "@niloodev/frog-ui";
+import { useHydrated, useViewport } from "@/hooks/env";
+import { useStage } from "@/hooks/useStage";
+import { buildScreens, deskFactor, nameScreens, screenOfHash as findScreen } from "@/lib/desk/screens";
+import { hasMail } from "@/lib/markdown";
+import { unPt } from "@/lib/site";
+import { DesktopIcons, MenuBar, TaskBar } from "./Chrome";
+import type { DesktopData } from "./data";
+import { Screen } from "./Screen";
+import { lsLine } from "./Shell";
+
+export function Desktop({ data }: { data: DesktopData }) {
+  const { page, ui, visuals, mirror } = data;
+  const en = unPt(page.slug);
+  const home = en === "/";
+  const hasNext = /^\/(work|projects)\/./.test(en);
+  const viewport = useViewport();
+  const f = viewport ? deskFactor(viewport.w, viewport.h) : 1;
+  const screens = useMemo(
+    () => nameScreens(buildScreens(page, home || en === "/projects", f, visuals, hasNext), ui.overview),
+    [page, home, en, f, visuals, hasNext, ui.overview],
+  );
+  const ids = useMemo(() => screens.map((s) => s.id), [screens]);
+  const screenOfHash = useCallback((hash: string) => findScreen(screens, hash), [screens]);
+  const { track, active, target, phase, resume, boot, quick, goTo, onFocusScreen } = useStage(ids, screenOfHash);
+  const contactId = page.sections.find((s) => hasMail(s.blocks))?.id || "";
+
+  // The terminal of the home and of /work starts with `ls ~/work | head -n` (3 entries on a short screen).
+  const hydrated = useHydrated();
+  const rows = hydrated && viewport && viewport.h < 800 ? 3 : 5;
+  const seed = useMemo<TerminalLine[]>(
+    () => [
+      { id: "ls", kind: "command", content: `ls ~/work | head -${rows}` },
+      ...data.work.slice(0, rows).map(lsLine),
+      { id: "hint", kind: "output", content: <span className="ls__hint">{ui.typeHelp}</span> },
+    ],
+    [rows, data.work, ui.typeHelp],
+  );
+
+  // Changing language keeps the screen: the section at the same position in the other language.
+  const sc = screens[target];
+  const secAt = sc && !sc.hero ? page.sections.findIndex((x) => x.id === sc.secs[0].id) : -1;
+  const mirrorSec = secAt >= 0 ? mirror.sections[secAt] : null;
+  const mirrorHref = mirrorSec ? `${mirror.slug}#${mirrorSec}` : mirror.slug;
+
+  return (
+    <>
+      <a className="skip" href="#main">
+        {ui.skip}
+      </a>
+      <MenuBar data={data} mirrorHref={mirrorHref} />
+      {home && <DesktopIcons data={data} contactId={contactId} onContact={() => goTo(screenOfHash(`#${contactId}`))} />}
+      <main id="main" className={"track" + (home ? " track--home" : "")} ref={track}>
+        <div className="stage" data-boot={boot ? "" : undefined}>
+          <GridBackground fade />
+          {screens.map((s, i) => (
+            <Screen
+              key={s.id}
+              sc={s}
+              i={i}
+              last={i === screens.length - 1 && !s.hero}
+              active={active}
+              phase={phase}
+              resume={resume}
+              boot={boot}
+              quick={quick}
+              data={data}
+              seed={seed}
+              onFocusScreen={onFocusScreen}
+            />
+          ))}
+          <Scanlines vignette />
+        </div>
+      </main>
+      <TaskBar data={data} screens={screens} target={target} goTo={goTo} />
+    </>
+  );
+}

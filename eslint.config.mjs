@@ -12,6 +12,10 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // The frozen HTML prototype (stage 2) is a reference, not part of the app.
+    "design/**",
+    "test-results/**",
+    "playwright-report/**",
   ]),
 ]);
 

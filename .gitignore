@@ -44,3 +44,7 @@ next-env.d.ts
 /.impeccable/review/
 # screenshots of third-party sites used as references (links live in design/REFERENCES.md)
 /design/references/*.png
+
+# playwright
+/test-results/
+/playwright-report/
