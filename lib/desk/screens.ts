@@ -27,9 +27,15 @@ export function shortName(slug: string) {
   while (words.length > 1 && words.join("-").length > 16) words.pop();
   return words.join("-");
 }
+/** The "(1/2)" a long folder gets when it is split over two screens of a small desk. */
+const PART = /\s*\(\d\/\d\)$/;
+const withPart = (title: string, n: 1 | 2) => `${title} (${n}/2)`;
+/** A section's own title, without the part a split adds (headings keep the copy's title; only tabs show it). */
+export const baseTitle = (title: string) => title.replace(PART, "");
+
 /** A tab names its screen with short titles: before a colon (or after it), cut at a whole word near 24 characters. */
 export function shortTitle(title: string, afterColon = false) {
-  const part = (title.match(/\s*\(\d\/\d\)$/) || [""])[0];
+  const part = (title.match(PART) || [""])[0];
   const base = title.slice(0, title.length - part.length);
   const head = (afterColon && base.includes(":") ? base.split(":").slice(1).join(":") : base.split(":")[0]).trim();
   let out: string[] = [];
@@ -100,8 +106,8 @@ export function buildScreens(page: Page, heroSolo: boolean, f = 1, vis: PageVisu
     const half = Math.floor(entries / 2);
     const cut = s.blocks.findIndex((_, i) => isEntry(s.blocks, i) && s.blocks.slice(0, i).filter((__, j) => isEntry(s.blocks, j)).length === half);
     split.push(
-      { ...s, title: `${s.title} (1/2)`, blocks: s.blocks.slice(0, cut), w: weight(s.blocks.slice(0, cut)), part: 1 },
-      { ...s, id: `${s.id}-2`, title: `${s.title} (2/2)`, blocks: s.blocks.slice(cut), w: weight(s.blocks.slice(cut)), part: 2, vis: [] },
+      { ...s, title: withPart(s.title, 1), blocks: s.blocks.slice(0, cut), w: weight(s.blocks.slice(0, cut)), part: 1 },
+      { ...s, id: `${s.id}-2`, title: withPart(s.title, 2), blocks: s.blocks.slice(cut), w: weight(s.blocks.slice(cut)), part: 2, vis: [] },
     );
   }
   const all = split;
@@ -148,7 +154,7 @@ export function buildScreens(page: Page, heroSolo: boolean, f = 1, vis: PageVisu
   if (hasNext && last.secs.every((x) => x.intoNext) && list.length > 1) {
     const prev = list[list.length - 2];
     if (!prev.hero && !prev.solo && prev.secs.length > 1) {
-      const moved = prev.secs.pop()!;
+      const moved = prev.secs.pop()!; // prev.secs.length > 1, checked above
       prev.w -= moved.w;
       last.secs.unshift(moved);
       last.w += moved.w;
@@ -183,7 +189,7 @@ export function packColumns<T extends { w: number }>(secs: T[], k: number): T[][
     for (let j = i + 1; j <= secs.length - (k - 1 - cols.length); j++) walk(j, [...cols, secs.slice(i, j)]);
   };
   walk(0, []);
-  return best!.all;
+  return best!.all; // set on the first full split: there is always one when secs.length > k
 }
 
 /** Columns get their width from how much they hold, within limits, so nothing floats in empty space. */

@@ -106,6 +106,30 @@ test.describe("without JavaScript", () => {
     await expect(page.locator(".parts-doc > article").last()).toBeVisible();
     await expect(page.getByText("Próximo case")).toBeVisible();
   });
+  test("on a phone too: every window in the flow, none stacked on another", async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto("/work/onofre-ai-sales-agent");
+    await expect(page.locator("h1")).toBeVisible();
+    const tops = await page.locator(".win").evaluateAll((ws) => ws.map((w) => Math.round(w.getBoundingClientRect().top)));
+    expect(new Set(tops).size).toBe(tops.length);
+    expect(await page.evaluate(() => document.documentElement.scrollHeight)).toBeGreaterThan(3000);
+  });
+});
+
+test("no Content-Security-Policy violation or console error on load and on a screen switch", async ({ page }) => {
+  // Vercel Analytics and Speed Insights only exist on Vercel: their 404s (and the console lines about them) are expected here.
+  const errors: string[] = [];
+  page.on("response", (r) => {
+    if (r.status() >= 400 && !r.url().includes("/_vercel/")) errors.push(`${r.status()} ${r.url()}`);
+  });
+  page.on("console", (m) => {
+    if (m.type() === "error" && !/_vercel\/|status of 404/.test(m.text())) errors.push(m.text());
+  });
+  page.on("pageerror", (e) => errors.push(e.message));
+  await ready(page, "/about");
+  await page.keyboard.press("PageDown");
+  await page.waitForTimeout(800);
+  expect(errors).toEqual([]);
 });
 
 for (const url of ["/", "/about", "/work/onofre-ai-sales-agent", "/pt/projects/frog-devland"]) {

@@ -183,6 +183,20 @@ async function checkDiscovery(base) {
     const r = await fetch(base + og, { method: "HEAD" });
     if (r.status !== 200 || !/image\/png/.test(r.headers.get("content-type") || "")) fail(og, `HTTP ${r.status} ${r.headers.get("content-type")}`);
   }
+  // Markdown mirror of every page: text/markdown, noindex, the HTML page as canonical, the copy without notes.
+  for (const p of Object.values(content.pages)) {
+    const md = unPt(p.slug) === "/" ? `${p.lang === "pt" ? "/pt" : ""}/index.md` : `${p.slug}.md`;
+    const r = await fetch(base + md);
+    const body = await r.text();
+    if (r.status !== 200 || !/^text\/markdown/.test(r.headers.get("content-type") || "")) fail(md, `HTTP ${r.status} ${r.headers.get("content-type")}`);
+    if (!/noindex/.test(r.headers.get("x-robots-tag") || "")) fail(md, "no X-Robots-Tag noindex");
+    if (r.headers.get("link") !== `<${abs(p.slug)}>; rel="canonical"`) fail(md, "Link canonical is not the HTML page");
+    if (!body.startsWith(`# ${p.h1}`)) fail(md, "does not open with the page H1");
+    if (body.includes("🛠")) fail(md, "production note leaked");
+    if (/\]\(\//.test(body)) fail(md, "relative link left in the mirror");
+  }
+  const mdMissing = await fetch(base + "/no-such-page.md");
+  if (mdMissing.status !== 404) fail("/no-such-page.md", `HTTP ${mdMissing.status} (expected 404)`);
   const nf = await fetch(base + "/no-such-page");
   if (nf.status !== 404) fail("/no-such-page", `HTTP ${nf.status} (expected 404)`);
   const slash = await fetch(base + "/work/", { redirect: "manual" });
@@ -211,4 +225,4 @@ if (errors.length) {
   console.error(`\nSEO check: ${errors.length} problem(s) in ${n} pages`);
   process.exit(1);
 }
-console.log(`SEO check: ${n} pages, sitemap, robots.txt, llms.txt and ${n} OG images OK`);
+console.log(`SEO check: ${n} pages, ${n} Markdown mirrors, sitemap, robots.txt, llms.txt and ${n} OG images OK`);

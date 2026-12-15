@@ -314,3 +314,10 @@
   .parts-doc > article { visibility: visible; margin-bottom: var(--frog-space-5); }
   .wctl, .pager, .tree, .tasks, .tasks__phone, .tray, .switch, .shelf, .win--term input { display: none; }
 }
+/* Phones without JS: undo the one-window-at-a-time rules (they need JS to switch windows). */
+@media (scripting: none) and (max-width: 700px) {
+  .desk { display: flex !important; }
+  .win, .win.is-front { display: flex; position: static; inset: auto; max-height: none; }
+  .menus { display: flex; }
+  .menubar__compact { display: none; }
+}

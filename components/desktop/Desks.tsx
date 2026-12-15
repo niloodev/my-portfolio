@@ -9,7 +9,7 @@ import { VisualBody } from "@/components/visuals/Visuals";
 import { useHydrated } from "@/hooks/env";
 import type { Ui } from "@/lib/content/types";
 import {
-  IMAGES, VW, colsStyle, fileName, packColumns, projItems, shortName,
+  IMAGES, VW, baseTitle, colsStyle, fileName, packColumns, projItems, shortName,
   type DeskSection, type PageVisual, type Screen,
 } from "@/lib/desk/screens";
 import { factItems, hasEntries, hasMail, isEntry, links, metaFields, parts, plain, slugify, weight } from "@/lib/markdown";
@@ -21,7 +21,7 @@ import { useWm } from "./wm";
 
 const sectionHead = (s: DeskSection) => (
   <Heading level={2} size="md" className="h2" id={`${s.id}-h`} tabIndex={-1}>
-    {s.title}
+    {baseTitle(s.title)}
   </Heading>
 );
 
@@ -144,7 +144,7 @@ function ReviewWins({ s, ui, stagger }: { s: DeskSection; ui: Ui; stagger: boole
 }
 
 function ShowcaseCols({ s, data, lead, head }: { s: DeskSection; data: DesktopData; lead?: ReactNode; head?: ReactNode }) {
-  const ul = projItems(s.blocks)!;
+  const ul = projItems(s.blocks)!; // a showcase section is one that has this list (kindOf)
   const others = s.blocks.filter((b) => b !== ul);
   const shots = ul.items.map((it, i) => {
     const l = links(it)[0];
@@ -376,7 +376,7 @@ export function HeroDesk({ sc, data, seed }: { sc: Screen; data: DesktopData; se
         <Para text={meta.text} k="meta" ui={ui} date={date} />
       </Win>,
     );
-    sideW += metaFields(meta.text)!.length * 180;
+    sideW += (metaFields(meta.text)?.length ?? 0) * 180;
   }
   if (facts && facts.t === "ul") {
     side.push(

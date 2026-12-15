@@ -1,6 +1,6 @@
 "use client";
 // One screen = one desktop with its own window manager. Ported from design/prototype/app.js (Screen).
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { Button, UndoIcon, type TerminalLine } from "@niloodev/frog-ui";
 import { MOBILE, prefersReduced, useReducedMotion } from "@/hooks/env";
 import type { TaskScreen } from "@/lib/desk/screens";
@@ -12,8 +12,11 @@ type Props = {
   sc: TaskScreen;
   i: number;
   last: boolean;
-  active: number;
-  phase: "on" | "off";
+  /** This is the active screen (powered on, or powering off/on). */
+  current: boolean;
+  /** Powered on and showing. */
+  on: boolean;
+  // Facts of the power-on, given only to the current screen so the others keep equal props and skip rendering.
   resume: boolean;
   boot: boolean;
   quick: boolean;
@@ -22,9 +25,8 @@ type Props = {
   onFocusScreen: (i: number) => () => void;
 };
 
-export function Screen({ sc, i, last, active, phase, resume, boot, quick, data, seed, onFocusScreen }: Props) {
+export const Screen = memo(function Screen({ sc, i, last, current, on, resume, boot, quick, data, seed, onFocusScreen }: Props) {
   const { ui } = data;
-  const on = i === active && phase === "on";
   const reduced = useReducedMotion();
   // A screen whose power-on has not finished leaves with a cut, never from a full-brightness frame.
   const [settled, setSettled] = useState(true);
@@ -93,11 +95,11 @@ export function Screen({ sc, i, last, active, phase, resume, boot, quick, data, 
         id={sc.id}
         onFocusCapture={onFocusScreen(i)}
         aria-labelledby={sc.hero ? undefined : `${sc.secs[0].id}-h`}
-        className={"screen" + (i === active ? " is-on" : "")}
+        className={"screen" + (current ? " is-on" : "")}
         ref={deskRef}
         data-settled={settled ? "" : undefined}
-        data-resume={resume && i === active ? "" : undefined}
-        data-quick={quick && i === active ? "" : undefined}
+        data-resume={resume ? "" : undefined}
+        data-quick={quick ? "" : undefined}
       >
         {visible.length > 1 && (
           <div className="switch" role="group" aria-label={ui.windows}>
@@ -121,4 +123,4 @@ export function Screen({ sc, i, last, active, phase, resume, boot, quick, data, 
       </section>
     </WM.Provider>
   );
-}
+});

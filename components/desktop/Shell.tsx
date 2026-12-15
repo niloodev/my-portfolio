@@ -61,7 +61,8 @@ export function Shell({ id, data, order, seed, className = "" }: Props) {
       if (/^(about|sobre)/.test(arg)) return go(`${base}/about`);
       if (/^(work|cases)$/.test(arg)) return go(`${base}/work`);
       if (/^(projects|projetos)$/.test(arg)) return go(`${base}/projects`);
-      const target = [...work, ...projects].find((x) => x.file.includes(arg.split("/").pop()!));
+      const name = arg.split("/").pop() || arg;
+      const target = [...work, ...projects].find((x) => x.file.includes(name));
       return target ? go(target.slug) : err(`${v}: ${arg}: ${ui.noFile}. ${ui.tryLs}`);
     }
     err(`${ui.notFound}: ${verb}. ${ui.tryHelp}`);

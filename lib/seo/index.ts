@@ -1,13 +1,14 @@
 // Metadata and JSON-LD of every page (career-kb: arquitetura.md §1 and §5, handoff-etapa2.md §3 and §4,
 // baseline/schema.md §3). Server only: it reads the whole copy.
 import type { Metadata } from "next";
+import type { Dated } from "@/components/content/Blocks";
 import { content, listing } from "@/lib/content";
 import type { Page } from "@/lib/content/types";
 import { plain } from "@/lib/markdown";
 import { SITE, abs, htmlLang, inLang, ogLocale, unPt, type Lang } from "@/lib/site";
 
 export type PageKind = "home" | "about" | "index" | "case" | "project";
-export const kindOf = (page: Page): PageKind => {
+export const pageKind = (page: Page): PageKind => {
   const s = unPt(page.slug);
   if (s === "/") return "home";
   if (s === "/about") return "about";
@@ -28,17 +29,20 @@ export function alternates(page: Page) {
 export const ogImagePath = (page: Page) => `/og${page.lang === "pt" ? "/pt" : "/en"}${unPt(page.slug) === "/" ? "/home" : unPt(page.slug)}.png`;
 export const OG_SIZE = { width: 1200, height: 630 };
 
+/** Path of the page's Markdown mirror: /about.md, /pt/work/x.md; the homes are /index.md and /pt/index.md. */
+export const mdPath = (page: Page) => (unPt(page.slug) === "/" ? `${page.slug === "/" ? "" : "/pt"}/index.md` : `${page.slug}.md`);
+
 export function metadataFor(page: Page): Metadata {
   const { meta } = page;
   const title = meta.og_title || meta.title;
   const description = meta.og_description || meta.description;
   const image = { url: ogImagePath(page), ...OG_SIZE, alt: meta.og_image_text || title };
-  const kind = kindOf(page);
+  const kind = pageKind(page);
   return {
     // The copy's title already ends in "| Ezequiel Nilo" (or is the home's): no template.
     title: { absolute: meta.title },
     description: meta.description,
-    alternates: alternates(page),
+    alternates: { ...alternates(page), types: { "text/markdown": mdPath(page) } },
     openGraph: {
       type: kind === "case" ? "article" : kind === "about" ? "profile" : "website",
       url: abs(page.slug),
@@ -70,8 +74,8 @@ const orgs = (s?: string) =>
     const m = x.match(/^(.*?)\s*\((https?:\/\/[^)]+)\)$/);
     return m ? { "@type": "Organization", name: m[1], url: m[2] } : { "@type": "Organization", name: x };
   });
-/** A short name of a case or project: its H1 before the colon. */
-export const shortName = (page: Page) => plain(page.h1).split(":")[0].trim();
+/** A short name of a case or project page: its H1 before the colon (breadcrumbs, schema names). */
+export const pageShortName = (page: Page) => plain(page.h1).split(":")[0].trim();
 
 const ui = (lang: Lang) => content.ui[lang];
 
@@ -84,7 +88,7 @@ function breadcrumb(page: Page) {
   else {
     const kind = s.split("/")[1] as "work" | "projects";
     items.push({ name: ui(lang)[kind], url: abs(inLang(`/${kind}`, lang)) });
-    if (s.split("/").length > 2) items.push({ name: shortName(page), url: abs(page.slug) });
+    if (s.split("/").length > 2) items.push({ name: pageShortName(page), url: abs(page.slug) });
   }
   return {
     "@type": "BreadcrumbList",
@@ -146,7 +150,7 @@ const APP_CATEGORY: Record<string, string> = {
 export function jsonLd(page: Page) {
   const url = abs(page.slug);
   const inLanguage = htmlLang(page.lang);
-  const kind = kindOf(page);
+  const kind = pageKind(page);
   const { meta } = page;
   const image = abs(ogImagePath(page));
   const graph: Record<string, unknown>[] = [];
@@ -219,7 +223,7 @@ export function jsonLd(page: Page) {
     const code = {
       "@type": "SoftwareSourceCode",
       "@id": `${url}#code`,
-      name: shortName(page),
+      name: pageShortName(page),
       description: meta.description,
       url,
       programmingLanguage: list(meta.programming_language),
@@ -251,7 +255,7 @@ export function jsonLd(page: Page) {
       graph.push({
         "@type": "SoftwareApplication",
         "@id": `${url}#app`,
-        name: shortName(page),
+        name: pageShortName(page),
         url,
         applicationCategory: category,
         operatingSystem: meta.operating_system,
@@ -272,7 +276,11 @@ export const ldScript = (data: unknown) => JSON.stringify(data).replace(/</g, "\
 export const formatDate = (iso: string, lang: Lang) =>
   new Intl.DateTimeFormat(htmlLang(lang), { year: "numeric", month: "long", day: "numeric", timeZone: "UTC" }).format(new Date(`${iso}T00:00:00Z`));
 
-export const isCaseOrProject = (page: Page) => ["case", "project"].includes(kindOf(page));
+export const isCaseOrProject = (page: Page) => ["case", "project"].includes(pageKind(page));
+
+/** The visible publication date of a case or project (the same day as datePublished). */
+export const datedOf = (page: Page): Dated | undefined =>
+  isCaseOrProject(page) && page.meta.published ? { iso: page.meta.published, text: formatDate(page.meta.published, page.lang) } : undefined;
 
 /** Metadata shared by every page (set by both root layouts). */
 export const baseMetadata: Metadata = {

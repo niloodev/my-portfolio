@@ -36,6 +36,8 @@ export type Page = {
   intro: Block[];
   sections: Section[];
   lastmod: string;
+  /** The copy of the page as Markdown, without production notes. */
+  md: string;
 };
 
 /** A localized string of the interface or of a visual. */

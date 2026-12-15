@@ -6,11 +6,12 @@
   <br>
 </h1>
 
-<h4 align="center">My open-source, terminal-themed developer portfolio with a real-time 3D scene, built with <a href="https://nextjs.org/" target="_blank">Next</a> and <a href="https://threejs.org/" target="_blank">Three.js</a>.</h4>
+<h4 align="center">My open-source developer portfolio: a retro desktop with windows, built with <a href="https://nextjs.org/" target="_blank">Next</a> and my own design system, <a href="https://frog-ui.niloo.dev" target="_blank">@niloodev/frog-ui</a>.</h4>
 
 <p align="center">
   <a href="#about">About</a> •
   <a href="#setup">Setup</a> •
+  <a href="#checks">Checks</a> •
   <a href="#deployment">Deployment</a> •
   <a href="#structure">Structure</a> •
   <a href="#tools">Tools</a> •
@@ -19,47 +20,78 @@
 
 ## About
 
-- This is my personal portfolio (**Ezequiel Nilo / niloodev**), built around a retro terminal / pixel-art aesthetic.
-- I made it fully **bilingual (EN / PT)**. All the content comes from a single source in `lib/content.ts`, and I switch it at runtime with a `useLocale` hook.
-- I added a live **3D scene** rendered with Three.js: a GLB frog model that animates across the page, lazily loaded and disabled automatically for users with `prefers-reduced-motion`.
-- I structured it as a section-based single page: `whoami`, `work`, `projects`, `stacks`, and `contact`, including a typed boot log and an interactive `whoami` terminal.
-- I organized the code following the **Atomic Design** methodology (atoms → molecules → organisms).
-- I kept it SEO ready out of the box — metadata, dynamic `robots.ts` and `sitemap.ts`.
+- This is my personal portfolio (**Ezequiel Nilo / niloodev**), built as an old computer's desktop: a menu bar with the pages, a task bar with the screens of the page, and real windows you can bring to the front, drag, shade, maximize and close.
+- Scrolling switches screens like an old monitor: the windows power off and the next ones power on. With reduced motion it is a straight cut.
+- It is **bilingual (EN / PT)**, with each page at its own URL (`/` and `/pt`).
+- I keep every word in one place, a private knowledge base. `scripts/build-content.mjs` turns it into `content/content.json`, so the site never carries hand-typed copy.
+- **Every word is in the server HTML.** Without JavaScript the same page reads as a plain document, which is what search engines and AI agents get.
+- I built it **SEO ready**:
+  - static pages, with canonical and hreflang on every page;
+  - JSON-LD (Person, Article, SoftwareSourceCode and more);
+  - a sitemap with language alternates, and `robots.txt` open to search and AI crawlers;
+  - `llms.txt`, a Markdown mirror of each page (`/about.md`) and one Open Graph image per page.
+- I designed it in a separate HTML prototype first, refined over seven critique rounds (`design/`), then ported it here with tests that prove it behaves the same.
 - I instrumented it with **Vercel Analytics** and **Speed Insights**.
 
 ## Setup
 
-- Follow the usual flow of a Next.js project.
 - Node version 20 or above.
 - Run (`npm install`) to install the packages.
 - Use (`npm run dev`) to start the development server at [http://localhost:3000](http://localhost:3000).
-- The page auto-updates as you edit files. Most content lives in `lib/content.ts`.
-- If you want, you can run (`npm run build` with `npm run start`) to serve a production build locally.
+- The copy lives in `content/content.json`. To rebuild it from the knowledge base, run (`npm run content`). It needs the private `career-kb` repository next to this one, or `COPY_DIR`.
 
 ```bash
 npm install
-npm run dev      # development
-npm run build    # production build
-npm run start    # serve the production build
-npm run lint     # lint with ESLint
+npm run dev            # development
+npm run build          # production build
+npm run start          # serve the production build
+npm run content        # rebuild content/content.json from the copy
+```
+
+## Checks
+
+```bash
+npm run lint           # ESLint
+npm run typecheck      # TypeScript
+npm test               # unit tests, including parity with the design prototype
+npm run content:check  # content/content.json is up to date with the copy
+npm run build && npm run check:seo   # every page's server HTML against the copy, metadata, JSON-LD, sitemap, robots, llms.txt
+npm run test:e2e       # Playwright: keyboard, windows, reduced motion, no JavaScript, axe
+```
+
+Against the HTML prototype (served from `design/prototype` on port 4321) and a production build on port 3100:
+
+```bash
+node scripts/parity.mjs          # side-by-side captures and overflow per screen size
+node scripts/motion-parity.mjs   # window animations and screen switches, frame by frame
+node scripts/perf.mjs            # lab LCP, CLS and TBT with a slow CPU and network
 ```
 
 ## Deployment
 
-I built this as a standard Next.js app and deploy it on [Vercel](https://vercel.com/). Just push to your repository and import it, and no extra configuration is required. Any host that runs `next build` / `next start` works just as well.
+I deploy it on [Vercel](https://vercel.com/) as a standard Next.js app. The canonical host is `https://www.niloo.dev`, and the apex and `http` redirect to it.
 
 ## Structure
 
 ```
-app/                 # Next.js App Router: layout, page, metadata, robots & sitemap
+app/
+  (en)/, (pt)/pt/      # one root layout per language (<html lang> on the server), same routes
+  og/, md/             # Open Graph images and the Markdown mirror (/about.md)
+  robots.txt/, llms.txt/, sitemap.ts
+  desktop.css          # the desktop, ported as is from the prototype
 components/
-  atoms/             # smallest building blocks (Chip, Cursor, LinkButton, …)
-  molecules/         # composed UI (ProjectCard, LanguageBars, WhoamiTerminal, …)
-  organisms/         # full sections (Hero, WorkSection, ContactSection, …)
-  effects/           # Three.js scene, background FX and the 3D frog
-  hooks/             # shared React hooks (useLocale, …)
-lib/content.ts       # single bilingual source of truth for all site content
-public/              # static assets, including the .glb 3D model
+  desktop/             # menu bar, task bar, windows, screens, desks, terminal
+  content/             # the copy's blocks (paragraphs, lists, quotes, entries)
+  visuals/             # flows, reports, meters, splits, bars and the timeline
+hooks/                 # the stage (screen switching) and browser facts
+lib/
+  content/             # typed access to content/content.json (server only)
+  desk/                # which sections share a screen, how a desk is named and packed
+  seo/                 # metadata, alternates and JSON-LD
+content/content.json   # the copy, generated
+design/                # the HTML prototype, its critiques and the handoff to this app
+scripts/               # content build, SEO check, parity and performance tools
+tests/                 # unit (Vitest) and end-to-end (Playwright)
 ```
 
 ## Tools
@@ -72,22 +104,18 @@ This application uses the following open-source packages:
 - [React](https://react.dev/) (UI library)
 - [TypeScript](https://www.typescriptlang.org/) (Strongly typed programming language that builds on JavaScript)
 
-##### 3D & Visuals
+##### Interface
 
-- [Three.js](https://threejs.org/) (WebGL 3D rendering for the interactive frog scene)
-
-##### Stylization.
-
-- [Tailwind CSS](https://tailwindcss.com/) (Utility-first CSS framework, v4)
-- [Google Fonts](https://fonts.google.com/) (JetBrains Mono, VT323 and Silkscreen for the terminal look)
+- [@niloodev/frog-ui](https://frog-ui.niloo.dev) (My retro terminal design system for React: windows, terminal, charts, the CRT reveal)
 
 ##### Analytics
 
 - [Vercel Analytics](https://vercel.com/analytics) (Privacy-friendly traffic analytics)
 - [Vercel Speed Insights](https://vercel.com/docs/speed-insights) (Real-user performance metrics)
 
-##### Code formatter, and other environment development tools.
+##### Tests and tooling
 
+- [Vitest](https://vitest.dev/) and [Playwright](https://playwright.dev/) with [axe](https://github.com/dequelabs/axe-core) (unit, end-to-end and accessibility tests)
 - [ESLint](https://eslint.org/) (Javascript [linter](https://sourcelevel.io/blog/what-is-a-linter-and-why-your-team-should-use-it))
 
 ## Author

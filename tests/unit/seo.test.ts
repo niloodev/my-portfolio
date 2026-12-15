@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { content, getPage, listing } from "@/lib/content";
-import { alternates, jsonLd, kindOf, ldScript, metadataFor, ogImagePath } from "@/lib/seo";
+import { alternates, jsonLd, pageKind, ldScript, mdPath, metadataFor, ogImagePath } from "@/lib/seo";
 
 const pages = Object.values(content.pages);
 type Node = Record<string, unknown> & { "@type": string };
@@ -39,11 +39,26 @@ describe("metadata", () => {
   });
 });
 
+describe("Markdown mirror", () => {
+  it("has one path per page, the homes as index.md", () => {
+    expect(mdPath(getPage("/"))).toBe("/index.md");
+    expect(mdPath(getPage("/pt"))).toBe("/pt/index.md");
+    expect(mdPath(getPage("/pt/work/okn-news-portals"))).toBe("/pt/work/okn-news-portals.md");
+    expect(new Set(pages.map(mdPath)).size).toBe(pages.length);
+  });
+  it("carries the copy without production notes", () => {
+    for (const p of pages) {
+      expect(p.md.startsWith(`# ${p.h1}`), p.slug).toBe(true);
+      expect(p.md).not.toContain("🛠");
+    }
+  });
+});
+
 describe("JSON-LD", () => {
   it("the full Person lives only on the home and /about", () => {
     for (const p of pages) {
       const persons = (jsonLd(p)["@graph"] as Node[]).filter((n) => n["@type"] === "Person");
-      expect(persons.length, p.slug).toBe(["home", "about"].includes(kindOf(p)) ? 1 : 0);
+      expect(persons.length, p.slug).toBe(["home", "about"].includes(pageKind(p)) ? 1 : 0);
     }
   });
   it("one ProfilePage per language, on /about", () => {

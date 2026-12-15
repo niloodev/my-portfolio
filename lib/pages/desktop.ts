@@ -1,8 +1,8 @@
 // Builds the desktop's data for one page on the server (see components/desktop/data.ts).
-import { datedOf } from "@/components/SitePage";
 import type { DesktopData } from "@/components/desktop/data";
 import { content, getPage, listing, mirrorOf } from "@/lib/content";
 import { visualsFor } from "@/lib/desk/screens";
+import { datedOf } from "@/lib/seo";
 import { plain } from "@/lib/markdown";
 import { inLang, unPt } from "@/lib/site";
 
@@ -16,7 +16,8 @@ export function desktopData(slug: string): DesktopData {
   const at = list.findIndex((x) => x.slug === page.slug);
   const mirror = getPage(mirrorOf(page));
   return {
-    page,
+    // The Markdown mirror is served by its own route; the desktop does not need a second copy of the text.
+    page: { ...page, md: "" },
     ui: content.ui[page.lang],
     visuals: visualsFor(page, content.pages[en], content.visuals[en]),
     work,

@@ -12,7 +12,7 @@ const SITE = process.env.SITE || "http://127.0.0.1:3100";
 const executablePath = process.env.CHROME || undefined;
 mkdirSync(out, { recursive: true });
 
-const SIZES = { 1440: [1440, 900], 1366: [1366, 768], 1280: [1280, 720], 768: [768, 1024], 390: [390, 844] };
+const SIZES = { 1440: [1440, 900], 1366: [1366, 768], 1280: [1280, 720], 1100: [1100, 800], 1024: [1024, 768], 768: [768, 1024], 390: [390, 844] };
 const ROUTES = (process.env.ROUTES || "/,/#featured-work,/about,/work,/work/onofre-ai-sales-agent#what-i-did,/work/okn-news-portals,/projects,/projects/frog-ui#technical-decisions,/pt")
   .split(",");
 const widths = (process.env.SIZES || "1440,1366,390").split(",");

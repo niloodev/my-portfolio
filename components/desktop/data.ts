@@ -4,15 +4,17 @@ import type { Dated } from "@/components/content/Blocks";
 import type { Page, Ui } from "@/lib/content/types";
 import type { PageVisual } from "@/lib/desk/screens";
 
-export type ListEntry = { slug: string; short: string; start: string; file: string };
-export type NextEntry = ListEntry & { kind: "work" | "projects" };
+// One listing type for the server and the desktop (a type-only import: nothing of the copy reaches the client).
+export type { ListItem as ListEntry } from "@/lib/content";
+import type { ListItem } from "@/lib/content";
+export type NextEntry = ListItem & { kind: "work" | "projects" };
 
 export type DesktopData = {
   page: Page;
   ui: Ui;
   visuals: PageVisual[];
-  work: ListEntry[];
-  projects: ListEntry[];
+  work: ListItem[];
+  projects: ListItem[];
   /** The case or project after this one (same order as the menus and ls). */
   next: NextEntry | null;
   /** The same page in the other language, and its section ids (the EN/PT link keeps the screen). */

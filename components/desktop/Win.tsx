@@ -40,6 +40,7 @@ export function Win({ id, title, order = 0, lead, flush, fixed, fixedSize, foote
   const drag = (e: ReactPointerEvent<HTMLElement>) => {
     if (e.button !== 0 || (e.target as Element).closest("button, a, input") || maxed || !matches(DRAG)) return;
     const bar = e.currentTarget;
+    // The title bar is always inside a window, and a window always inside a desk.
     const el = bar.closest<HTMLElement>(".win")!;
     const desk = el.closest<HTMLElement>(".desk")!;
     const s = Number(desk.dataset.scale) || 1;

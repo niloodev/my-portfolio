@@ -64,11 +64,11 @@ export function Desktop({ data }: { data: DesktopData }) {
               sc={s}
               i={i}
               last={i === screens.length - 1 && !s.hero}
-              active={active}
-              phase={phase}
-              resume={resume}
-              boot={boot}
-              quick={quick}
+              current={i === active}
+              on={i === active && phase === "on"}
+              resume={i === active && resume}
+              boot={i === active && boot}
+              quick={i === active && quick}
               data={data}
               seed={seed}
               onFocusScreen={onFocusScreen}

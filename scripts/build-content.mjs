@@ -12,6 +12,7 @@ import { execFileSync } from "node:child_process";
 import { existsSync, readFileSync, readdirSync, statSync, writeFileSync, mkdirSync } from "node:fs";
 import { dirname, join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
+import { dropNotes } from "./notes.mjs";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const copyDir = process.env.COPY_DIR || join(root, "../career-kb/canais/portfolio/copy");
@@ -23,18 +24,6 @@ if (!existsSync(copyDir)) {
   process.exit(1);
 }
 
-const NOTE = /^\s*> 🛠/;
-/** Drops production notes, including every following line of the same blockquote (a note may span lines). */
-function dropNotes(lines) {
-  const out = [];
-  let inNote = false;
-  for (const line of lines) {
-    if (NOTE.test(line)) inNote = true;
-    else if (inNote && !/^\s*>/.test(line)) inNote = false;
-    if (!inNote) out.push(line);
-  }
-  return out;
-}
 
 function walk(dir) {
   return readdirSync(dir).flatMap((name) => {
@@ -141,6 +130,8 @@ function parsePage(path) {
     intro: parseBlocks(intro),
     sections: sections.map(({ id, title, lines: l }) => ({ id, title, blocks: parseBlocks(l) })),
     lastmod: lastmod(path),
+    // The page as Markdown (served as /<page>.md for agents): the copy itself, without production notes.
+    md: lines.join("\n").replace(/\n{3,}/g, "\n\n").trim(),
   };
 }
 

@@ -141,7 +141,9 @@ export function Trajectory({ s, nt }: { s: Section; nt?: string }) {
     .filter((x) => /^\*\*[^*]+\*\*/.test(x));
   const stops = leads.map((text) => {
     const m = text.match(/^\*\*([^:*]+):\s*([^*]+?)\.?\*\*/);
-    return m ? { when: m[1], what: m[2] } : { when: plain(text.match(/^\*\*([^*]+)\*\*/)![1]), what: "" };
+    if (m) return { when: m[1], what: m[2] };
+    const lead = text.match(/^\*\*([^*]+)\*\*/);
+    return { when: lead ? plain(lead[1]) : "", what: "" };
   });
   return (
     <Timeline className="trajectory">

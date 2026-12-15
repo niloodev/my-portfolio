@@ -74,7 +74,7 @@ export const useWm = () => {
 const FLOOR = 0.88; // reading floor: 14 px body text never goes below ~12 px
 export function fitDesk(desk: HTMLElement | null) {
   if (!desk) return 1;
-  const screen = desk.parentElement!;
+  const screen = desk.parentElement!; // a desk is always rendered inside its screen
   const H = desk.clientHeight ? screen.clientHeight - (desk.offsetTop || 0) : 0;
   const W = screen.clientWidth;
   if (!H || !W) return 1;

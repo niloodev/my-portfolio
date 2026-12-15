@@ -18,6 +18,8 @@
 **Visuais no copy:** os rótulos de `visuals.js` (EN e PT) devem ir para o career-kb, num bloco estruturado no frontmatter de cada case/projeto (`visuals:`), para o texto continuar com uma fonte só. O `build-content` (ou o loader do Next) lê esse bloco.
 
 ## 2. Arquitetura no Next
+> Plano escrito antes da etapa 3. O que foi construído (e onde difere deste plano, como o palco por `@media (scripting: enabled)` em vez de uma classe no `<html>` e os blocos de conteúdo renderizados dentro da árvore cliente) está na §10.
+
 - **Rotas:** segmento de idioma (`/` e `/pt`), `/about`, `/work`, `/work/[slug]`, `/projects`, `/projects/[slug]`; tudo SSG (`generateStaticParams`), `<html lang>` no servidor (handoff-etapa2 §2).
 - **Documento primeiro, área de trabalho depois (progressive enhancement).** O servidor renderiza cada tela como uma `<section id="<id da seção do copy>">` em fluxo normal, com todo o texto, todas as decisões das pastas (não só a aberta), todos os visuais e o `next.md`. Sem JS, é um documento legível e indexável (requisito da etapa 1). O componente cliente `Desktop` hidrata e liga o palco (classe no `<html>`), e só então as telas inativas ficam `visibility: hidden` e as decisões fechadas ficam `inert`.
 - **Componentes cliente** (só o que precisa de estado): `Desktop` (palco + `useStage`), `Screen` (gerenciador de janelas por tela + `fitDesk`), `Win`, `Shell` (terminal), `MenuBar` (menus abertos), `TaskBar`, `PartsDesk` (pasta + documento). O resto é servidor: `Blocks`, `Report`, `Flow`, `Split`, `Meters`, a lista de arquivos.
@@ -91,3 +93,57 @@
 - `design/prototype/index.html` (CSS), `app.js` (React 19 + htm, sem build), `visuals.js` (dados dos visuais), `content.json` (gerado por `build-content.mjs` a partir do career-kb), `assets/` (foto e imagens dos projetos), `capture.mjs`, `capture-motion.mjs`.
 - Rodadas: `design/rounds/v1` a `v7` (capturas; código da v3 e da v5 em `src/`), críticas em `design/critiques/`.
 - Servir localmente: `python3 -m http.server 4321` dentro de `design/prototype/` e abrir `http://localhost:4321/` (rotas por `?p=/work/<slug>`).
+
+## 10. Etapa 3 (implementação no Next): o que foi feito
+Branch `next-v2`, 2026-12-15. Relatórios das revisões em `design/reviews/next-*.md`.
+
+**Como ficou:**
+- **Rotas:** duas root layouts (`app/(en)` e `app/(pt)/pt`), cada uma com o próprio `<html lang>` vindo do servidor. Todas as 36 páginas são SSG.
+- **Fonte do copy:**
+  - o copy vem do career-kb (privado) e é gerado em `content/content.json` por `scripts/build-content.mjs`, sem as notas `> 🛠`;
+  - os rótulos dos visuais e os textos de interface vieram para o career-kb em `copy/_data/*.json` (grupo 4);
+  - os cases e projetos ganharam `published:` no frontmatter.
+- **Área de trabalho:**
+  - são componentes cliente renderizados no servidor na mesa de 1440×900, com todo o texto no HTML;
+  - no cliente, as mesas se reagrupam para o viewport real;
+  - sem JS, `@media (scripting: none)` transforma a mesma página em documento.
+- **Paridade com o protótipo:** `lib/desk/screens.ts` é o port de `buildScreens`, `packColumns`, `shortTitle` e `shortName`. Um teste carrega as funções de `design/prototype/app.js` e compara as 36 páginas em 8 tamanhos de mesa.
+- **SEO:**
+  - metadados, canonical e hreflang próprios por idioma;
+  - JSON-LD (Person, WebSite, WebPage, ProfilePage, CollectionPage, Article, ItemPage, SoftwareSourceCode, SoftwareApplication, BreadcrumbList);
+  - sitemap com alternates, e `robots.txt` com Content-Signal;
+  - `llms.txt`, 36 imagens OG e um espelho Markdown de cada página (`/about.md`, `/index.md`, com noindex e canonical).
+
+**Diferenças em relação ao protótipo** (pedidas ou correções):
+- janela "Quick facts" no About, para a palavra do copy aparecer;
+- `destaques/` no PT;
+- rótulo da tabela do gráfico traduzido (a prop estava errada no protótipo);
+- abas da barra de tarefas como `<a href="#secao">`;
+- e-mail com rótulo acessível;
+- "(abre em nova aba)" no PT;
+- a janela `lead` já vem na frente no HTML do servidor, para o celular antes da hidratação;
+- a roda rola qualquer caixa rolável antes de trocar de tela (o terminal, por exemplo);
+- o hash é resolvido de novo quando as mesas se reagrupam;
+- cada tela é memorizada: só as duas envolvidas na troca rendem de novo, com a mesma latência do protótipo.
+
+**Verificação:**
+- `npm run check:seo` (36 páginas e 36 espelhos);
+- `npm test` (27);
+- `npm run test:e2e` (21);
+- `scripts/parity.mjs`: 1440, 1366, 1280, 1100, 1024, 768 e 390, iguais fora as diferenças pedidas;
+- `scripts/motion-parity.mjs`: as mesmas animações e durações, e as mesmas trocas de tela;
+- `scripts/perf.mjs`: LCP de cerca de 1,7 s com CPU 4× e rede de celular, CLS ≤ 0,06, TBT ≤ 130 ms.
+
+**Antes ou no deploy (Ezequiel):**
+- `published:` com a data real;
+- redirect do apex e do `http` para o `https://www.niloo.dev` em um salto;
+- o firewall da Vercel não pode bloquear agentes de IA;
+- Search Console e Bing com o sitemap;
+- Lighthouse e Agentic Browsing na URL pública;
+- recheck das buscas em 2027-01-14.
+
+**Abertos, mudanças de copy que dependem de OK:**
+- as aberturas dos cases e projetos sem "Ezequiel Nilo (niloodev)";
+- uma frase em primeira pessoa no `llms.txt`;
+- valores em inglês no grafo PT;
+- os itens de §8 que continuam valendo.

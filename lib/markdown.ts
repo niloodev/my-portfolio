@@ -29,24 +29,20 @@ export const isActionRow = (text: string) =>
     .replace(/\p{Extended_Pictographic}/gu, "").length === 0;
 
 export type Field = { label: string; value: string };
+const isMatch = (m: RegExpMatchArray | null): m is RegExpMatchArray => m !== null;
 /** "**By:** x · **Company:** y · ..." (3 or more fields) -> fields; anything else -> null. */
 export const metaFields = (text: string): Field[] | null => {
   const parts = text.split(/\s·\s(?=\*\*)/);
   if (parts.length < 3 || !parts.every((p) => /^\*\*[^*]+:\*\*/.test(p))) return null;
-  return parts.map((p) => {
-    const m = p.match(/^\*\*([^*]+):\*\*\s*([\s\S]*)$/)!;
-    return { label: m[1], value: m[2] };
-  });
+  const fields = parts.map((p) => p.match(/^\*\*([^*]+):\*\*\s*([\s\S]*)$/));
+  return fields.every(isMatch) ? fields.map((m) => ({ label: m[1], value: m[2] })) : null;
 };
 
 /** A list where every item is "**Label:** value". */
-export const factItems = (items: string[]): Field[] | null =>
-  items.every((it) => /^\*\*[^*]+:\*\*/.test(it))
-    ? items.map((it) => {
-        const m = it.match(/^\*\*([^*]+):\*\*\s*([\s\S]*)$/)!;
-        return { label: m[1], value: m[2] };
-      })
-    : null;
+export const factItems = (items: string[]): Field[] | null => {
+  const fields = items.map((it) => it.match(/^\*\*([^*]+):\*\*\s*([\s\S]*)$/));
+  return fields.every(isMatch) ? fields.map((m) => ({ label: m[1], value: m[2] })) : null;
+};
 
 /** An entry of a folder: an h3 with a link, followed by its paragraph. */
 export const isEntry = (blocks: Block[], i: number) => {
