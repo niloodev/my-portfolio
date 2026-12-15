@@ -1,0 +1,11 @@
+/* Fonts: frog-ui tokens point at the next/font files (frog-ui HANDBOOK, "Next.js"). */
+.frog-root {
+  --frog-font-mono: var(--font-mono), "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  --frog-font-pixel: var(--font-pixel), var(--frog-font-mono);
+  --frog-font-label: var(--font-label), var(--frog-font-mono);
+}
+body { margin: 0; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* The global 404 (no desktop): a short centered document. */
+.doc { max-width: 72ch; margin: 0 auto; padding: var(--frog-space-6) var(--frog-space-4); }

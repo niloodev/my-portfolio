@@ -1,0 +1,421 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-15T17:19:48.894Z",
+  "title": "Design System: niloo.dev",
+  "extensions": {
+    "world": {
+      "package": "@niloodev/frog-ui",
+      "version": "0.4.0",
+      "source": [
+        "frog-ui/docs/DESIGN.md",
+        "frog-ui/HANDBOOK.md"
+      ],
+      "accent": "data-accent=\"green\""
+    },
+    "colorMeta": {
+      "accent": {
+        "role": "primary",
+        "displayName": "Phosphor Green",
+        "canonical": "var(--frog-green)",
+        "tonalRamp": [
+          "#0b2a17",
+          "#124a28",
+          "#1b6b3a",
+          "#309056",
+          "#3fc073",
+          "#4ee98a",
+          "#94f2b8",
+          "#d9fbe6"
+        ]
+      },
+      "accent-on": {
+        "role": "primary",
+        "displayName": "Phosphor Ink",
+        "canonical": "var(--frog-green-on)"
+      },
+      "accent-dim": {
+        "role": "primary",
+        "displayName": "Dim Phosphor",
+        "canonical": "color-mix(in srgb, var(--frog-accent) 62%, #000000)"
+      },
+      "link": {
+        "role": "secondary",
+        "displayName": "Link Cyan",
+        "canonical": "var(--frog-cyan)",
+        "tonalRamp": [
+          "#0d2a33",
+          "#154654",
+          "#1f6478",
+          "#2f87a0",
+          "#45a9c6",
+          "#5cc8e8",
+          "#9adcf1",
+          "#dbf3fb"
+        ]
+      },
+      "danger": {
+        "role": "neutral",
+        "displayName": "Error Red",
+        "canonical": "var(--frog-red)"
+      },
+      "surface-sunken": {
+        "role": "neutral",
+        "displayName": "Sunken",
+        "canonical": "var(--frog-gray-975)"
+      },
+      "surface-app": {
+        "role": "neutral",
+        "displayName": "App",
+        "canonical": "var(--frog-gray-950)"
+      },
+      "surface-card": {
+        "role": "neutral",
+        "displayName": "Card",
+        "canonical": "var(--frog-gray-900)",
+        "tonalRamp": [
+          "#090b0f",
+          "#0c0e12",
+          "#14171d",
+          "#1b1f27",
+          "#232833",
+          "#2a3039",
+          "#3a414d",
+          "#8791a1"
+        ]
+      },
+      "surface-raised": {
+        "role": "neutral",
+        "displayName": "Raised",
+        "canonical": "var(--frog-gray-850)"
+      },
+      "surface-well": {
+        "role": "neutral",
+        "displayName": "Well",
+        "canonical": "var(--frog-gray-800)"
+      },
+      "text-strong": {
+        "role": "neutral",
+        "displayName": "Text Strong",
+        "canonical": "var(--frog-gray-100)"
+      },
+      "text-body": {
+        "role": "neutral",
+        "displayName": "Text Body",
+        "canonical": "var(--frog-gray-300)"
+      },
+      "text-dim": {
+        "role": "neutral",
+        "displayName": "Text Dim",
+        "canonical": "var(--frog-gray-400)"
+      },
+      "border": {
+        "role": "neutral",
+        "displayName": "Border",
+        "canonical": "var(--frog-gray-700)"
+      },
+      "border-strong": {
+        "role": "neutral",
+        "displayName": "Border Strong",
+        "canonical": "var(--frog-gray-600)"
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "The name in the home hero window only; uppercase, accent with glow. CSS: max(pixel-lg, min(pixel-2xl, 6.4vw))."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "The role line under the hero name."
+      },
+      "numeral": {
+        "displayName": "Numeral",
+        "purpose": "Report values, right aligned, tabular."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Everything that is read, max 72ch."
+      },
+      "small": {
+        "displayName": "Small",
+        "purpose": "Flow labels, captions, proof lines, tree items."
+      },
+      "meta": {
+        "displayName": "Meta",
+        "purpose": "Tabs, clock, icon labels, file meta, legends, N/M counter."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Window titles through the plain flush Titlebar; one to three words, at most 16 characters."
+      }
+    },
+    "shadows": [
+      {
+        "name": "panel",
+        "value": "var(--frog-panel-sheen), var(--frog-surface-card) + box-shadow: var(--frog-panel-edge)",
+        "purpose": "Menu bar, task bar, windows and flow boxes (package panel material)."
+      },
+      {
+        "name": "task-key",
+        "value": "var(--frog-key-light-soft), 0 var(--frog-key-depth) 0 var(--frog-black)",
+        "purpose": "Resting task tab; removed and translated 2px down when active."
+      },
+      {
+        "name": "lit-value",
+        "value": "text-shadow: 0 0 10px var(--frog-accent-glow)",
+        "purpose": "The single lit value of a file report."
+      },
+      {
+        "name": "body-fade",
+        "value": "mask-image: linear-gradient(to bottom, var(--frog-black) 86%, transparent)",
+        "purpose": "A window body with more content below."
+      }
+    ],
+    "motion": [
+      {
+        "name": "power-on-delay",
+        "value": "70ms + min(order * 55ms, 165ms)",
+        "purpose": "CRT Reveal per window on screen entry."
+      },
+      {
+        "name": "power-on-switch",
+        "value": "320ms",
+        "purpose": "Window entry on a screen switch."
+      },
+      {
+        "name": "power-on-boot",
+        "value": "560ms",
+        "purpose": "Window entry on the first load of a page only."
+      },
+      {
+        "name": "power-off",
+        "value": "160ms ease-in",
+        "purpose": "CRT exit; a screen still powering on leaves with a cut."
+      },
+      {
+        "name": "native-hold",
+        "value": "60ms",
+        "purpose": "Native scroll crossings must hold before switching; wheel, keys, tabs and links switch at once."
+      },
+      {
+        "name": "resume-window",
+        "value": "64ms",
+        "purpose": "Returning within this time after power off restores without a new power on."
+      },
+      {
+        "name": "wheel-gesture-end",
+        "value": "220ms",
+        "purpose": "Pause that ends one wheel gesture (one gesture, one screen)."
+      },
+      {
+        "name": "quick-in",
+        "value": "opacity 120ms ease-out",
+        "purpose": "Entry after a cut during quick paging."
+      },
+      {
+        "name": "window-reset",
+        "value": "240ms",
+        "purpose": "Windows return home after the screen is left."
+      },
+      {
+        "name": "reduced-motion",
+        "value": "hard cut",
+        "purpose": "No CRT, no glitch, nothing continuous; the 60ms hold stays."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "phone",
+        "value": "max-width: 700px"
+      },
+      {
+        "name": "tablet",
+        "value": "max-width: 860px"
+      },
+      {
+        "name": "screens-menu",
+        "value": "max-width: 1023px"
+      },
+      {
+        "name": "drag",
+        "value": "(min-width: 1024px) and (pointer: fine)"
+      },
+      {
+        "name": "clock-city",
+        "value": "max-width: 1180px"
+      },
+      {
+        "name": "short-wide",
+        "value": "(min-width: 1200px) and (max-height: 820px)"
+      }
+    ],
+    "desk": {
+      "readingFloor": 0.88,
+      "maxWindowsPerDesk": 4,
+      "maxSectionsPerDesk": 3,
+      "cascadeStep": "32px default, up to 96px when content uses under 72% of the height",
+      "budgets": {
+        "reference": "1440x900",
+        "limit": 2400,
+        "solo": 2000,
+        "lonely": 900,
+        "joinMax": 3300,
+        "splitFolder": "6+ entries and weight over 3800",
+        "areaFactor": [
+          0.6,
+          1.3
+        ]
+      },
+      "flat": {
+        "gap": "10px",
+        "windowPadding": "16px"
+      },
+      "overlap": {
+        "parts": "doc overlaps folder by 40px, 64px lower",
+        "homeTerminal": "80px left, 12px up"
+      }
+    }
+  },
+  "components": [
+    {
+      "name": "Window",
+      "kind": "custom",
+      "refersTo": "window",
+      "description": "A real desktop window: Silkscreen file name, flush _ □ × controls, panel body.",
+      "html": "<div class=\"ds-win\"><div class=\"ds-win__bar\"><span class=\"ds-win__title\">what-i-did.md</span><span class=\"ds-win__ctl\"><button aria-label=\"Minimize\"><svg width=\"12\" height=\"12\" viewBox=\"0 0 12 12\"><path d=\"M2 9h8\" stroke=\"currentColor\" stroke-width=\"1.5\"/></svg></button><button aria-label=\"Maximize\"><svg width=\"12\" height=\"12\" viewBox=\"0 0 12 12\"><rect x=\"2\" y=\"2\" width=\"8\" height=\"8\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\"/></svg></button><button class=\"ds-win__close\" aria-label=\"Close\"><svg width=\"12\" height=\"12\" viewBox=\"0 0 12 12\"><path d=\"M3 3l6 6M9 3l-6 6\" stroke=\"currentColor\" stroke-width=\"1.5\"/></svg></button></span></div><div class=\"ds-win__body\"><h2>What I did</h2><p>The agent can only read and propose.</p></div></div>",
+      "css": ".ds-win{background:var(--frog-panel-sheen),var(--frog-surface-card);border:1px solid var(--frog-border-strong);border-radius:var(--frog-radius-lg);box-shadow:var(--frog-panel-edge);overflow:hidden;max-width:420px;font-family:var(--frog-font-mono);color:var(--frog-text-body)}.ds-win__bar{display:flex;align-items:stretch;justify-content:space-between;border-bottom:1px solid var(--frog-border);background:var(--frog-surface-raised);padding-left:12px}.ds-win__title{align-self:center;font-family:var(--frog-font-label);font-size:var(--frog-label-sm);letter-spacing:var(--frog-tracking-caps);text-transform:uppercase;color:var(--frog-text-strong)}.ds-win__ctl{display:flex}.ds-win__ctl button{all:unset;display:grid;place-items:center;width:30px;height:30px;color:var(--frog-text-body);cursor:pointer}.ds-win__ctl button:hover{background:var(--frog-surface-well)}.ds-win__ctl .ds-win__close:hover{background:var(--frog-danger);color:var(--frog-black)}.ds-win__ctl button:focus-visible{outline:var(--frog-focus-ring);outline-offset:-2px}.ds-win__ctl button:active{background:var(--frog-surface-sunken)}.ds-win__body{padding:24px;line-height:1.65;font-size:var(--frog-text-md)}.ds-win__body h2{margin:0 0 16px;font-family:var(--frog-font-pixel);font-size:var(--frog-pixel-md);color:var(--frog-text-strong);font-weight:400}"
+    },
+    {
+      "name": "Task Tab",
+      "kind": "nav",
+      "refersTo": "task-tab",
+      "description": "One screen of the current page in the task bar; the active one is a pressed key.",
+      "html": "<nav class=\"ds-tasks\"><button class=\"ds-task\">The problem</button><button class=\"ds-task is-on\" aria-current=\"step\">What I did</button><button class=\"ds-task\">Result</button></nav>",
+      "css": ".ds-tasks{display:flex;gap:8px;padding:8px;background:var(--frog-panel-sheen),var(--frog-surface-card);border-top:1px solid var(--frog-border-strong)}.ds-task{all:unset;cursor:pointer;display:inline-flex;align-items:center;height:var(--frog-control-sm);padding:0 12px;font-family:var(--frog-font-mono);font-size:var(--frog-text-xs);color:var(--frog-text-body);background:var(--frog-surface-raised);border:1px solid var(--frog-border-strong);border-radius:var(--frog-radius-sm);box-shadow:var(--frog-key-light-soft),0 var(--frog-key-depth) 0 var(--frog-black);transition:background-color var(--frog-dur-fast) var(--frog-ease-out),transform var(--frog-dur-fast) var(--frog-ease-out)}.ds-task:hover{background:var(--frog-surface-well);color:var(--frog-text-strong)}.ds-task:focus-visible{outline:var(--frog-focus-ring);outline-offset:-2px}.ds-task:active,.ds-task.is-on{background:var(--frog-surface-well);border-color:var(--frog-accent-dim);color:var(--frog-accent-text);box-shadow:none;transform:translateY(2px)}"
+    },
+    {
+      "name": "Phone Tabs",
+      "kind": "nav",
+      "refersTo": "phone-tab",
+      "description": "On phones, the other windows of the desk as tabs attached above the front window.",
+      "html": "<div class=\"ds-switch\"><button class=\"ds-switch__item is-on\">what-i-did.md</button><button class=\"ds-switch__item\">approval.svg</button></div>",
+      "css": ".ds-switch{display:flex;align-items:flex-end;gap:4px;border-bottom:1px solid var(--frog-accent-dim);padding:0 8px}.ds-switch__item{all:unset;cursor:pointer;min-height:44px;padding:0 12px;display:inline-flex;align-items:center;font-family:var(--frog-font-mono);font-size:var(--frog-text-xs);color:var(--frog-text-body);background:var(--frog-surface-raised);border:1px solid var(--frog-border-strong);border-radius:var(--frog-radius-sm) var(--frog-radius-sm) 0 0;margin-bottom:-1px}.ds-switch__item:hover{color:var(--frog-text-strong)}.ds-switch__item:focus-visible{outline:var(--frog-focus-ring);outline-offset:-2px}.ds-switch__item:active,.ds-switch__item.is-on{background:var(--frog-surface-card);border-color:var(--frog-accent-dim);border-bottom-color:transparent;color:var(--frog-accent-text)}"
+    },
+    {
+      "name": "Desktop Icon",
+      "kind": "custom",
+      "refersTo": "desktop-icon",
+      "description": "Home-only shortcut; lights on hover and focus.",
+      "html": "<a class=\"ds-icon\" href=\"#\"><span class=\"ds-icon__glyph\"><svg width=\"32\" height=\"28\" viewBox=\"0 0 32 28\"><path d=\"M2 4h10l3 3h15v19H2z\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\"/></svg></span><span class=\"ds-icon__label\">work</span></a>",
+      "css": ".ds-icon{width:88px;display:grid;justify-items:center;gap:4px;padding:8px 0;text-decoration:none;color:var(--frog-text-strong);font-family:var(--frog-font-mono);font-size:var(--frog-text-xs);border-radius:var(--frog-radius-sm)}.ds-icon__glyph{display:grid;place-items:center;width:48px;height:40px;color:var(--frog-text-body)}.ds-icon__label{padding:0 4px;border-radius:var(--frog-radius-sm)}.ds-icon:hover .ds-icon__glyph,.ds-icon:focus-visible .ds-icon__glyph{color:var(--frog-accent-text)}.ds-icon:hover .ds-icon__label{background:var(--frog-surface-well)}.ds-icon:focus-visible{outline:none}.ds-icon:focus-visible .ds-icon__label,.ds-icon:active .ds-icon__label{background:var(--frog-accent);color:var(--frog-accent-on)}.ds-icon:focus-visible .ds-icon__glyph{outline:var(--frog-focus-ring);border-radius:var(--frog-radius-sm)}"
+    },
+    {
+      "name": "Flow",
+      "kind": "custom",
+      "refersTo": "flow-box",
+      "description": "A drawn flow as an ordered list; the human or deciding step is the lit gate.",
+      "html": "<ol class=\"ds-flow\"><li><div class=\"ds-flow__box\"><strong>Model</strong><span>7 read-only tools</span></div></li><li class=\"ds-flow__link\" aria-hidden=\"true\"><svg width=\"16\" height=\"16\" viewBox=\"0 0 16 16\"><path d=\"M6 3l5 5-5 5\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\"/></svg></li><li><div class=\"ds-flow__box is-gate\"><strong><svg width=\"14\" height=\"14\" viewBox=\"0 0 14 14\"><circle cx=\"7\" cy=\"4\" r=\"2.5\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\"/><path d=\"M2 13c0-3 2-5 5-5s5 2 5 5\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\"/></svg> A person approves</strong><span>one click, counted once</span></div></li></ol>",
+      "css": ".ds-flow{list-style:none;margin:0;padding:0;display:flex;align-items:stretch;font-family:var(--frog-font-mono)}.ds-flow>li{display:flex}.ds-flow__link{align-self:center;width:var(--frog-space-6);justify-content:center;color:var(--frog-text-dim)}.ds-flow__box{display:grid;gap:2px;padding:8px 12px;border:1px solid var(--frog-border-strong);border-radius:var(--frog-radius-sm);background:var(--frog-panel-sheen),var(--frog-surface-raised);box-shadow:var(--frog-panel-edge)}.ds-flow__box strong{display:inline-flex;gap:4px;align-items:center;font-size:var(--frog-text-sm);font-weight:500;color:var(--frog-text-strong)}.ds-flow__box span{font-size:var(--frog-text-xs);color:var(--frog-text-dim);line-height:var(--frog-leading-snug)}.ds-flow__box.is-gate{border-color:var(--frog-accent-dim);background:var(--frog-surface-well)}.ds-flow__box.is-gate strong{color:var(--frog-accent-text)}"
+    },
+    {
+      "name": "File Report",
+      "kind": "custom",
+      "refersTo": "report-value",
+      "description": "Numbers as a file: label, dotted leader, pixel value; one row lit.",
+      "html": "<dl class=\"ds-report\"><div class=\"ds-report__row is-lit\"><dt>Build time</dt><span class=\"ds-report__dots\"></span><dd>1 week</dd></div><div class=\"ds-report__row\"><dt>Tests, about</dt><span class=\"ds-report__dots\"></span><dd>840</dd></div><div class=\"ds-report__row\"><dt>Coverage floor</dt><span class=\"ds-report__dots\"></span><dd>90%</dd></div></dl>",
+      "css": ".ds-report{margin:0;display:grid;gap:8px;min-width:280px}.ds-report__row{display:grid;grid-template-columns:auto minmax(16px,1fr) auto;align-items:baseline;gap:8px}.ds-report__row dt{font-family:var(--frog-font-mono);font-size:var(--frog-text-sm);color:var(--frog-text-body)}.ds-report__dots{border-bottom:1px dotted var(--frog-border-strong);transform:translateY(-4px)}.ds-report__row dd{margin:0;font-family:var(--frog-font-pixel);font-size:var(--frog-pixel-sm);color:var(--frog-text-strong);font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap}.ds-report__row.is-lit dd{color:var(--frog-accent-text);text-shadow:0 0 10px var(--frog-accent-glow)}"
+    },
+    {
+      "name": "Segmented Bar",
+      "kind": "custom",
+      "description": "One whole in a few parts, steps of the accent, with a legend.",
+      "html": "<figure class=\"ds-split\"><figcaption>38 tools</figcaption><div class=\"ds-split__bar\"><span style=\"flex-grow:32;--k:100%\">32</span><span style=\"flex-grow:6;--k:36%\">6</span></div><ul><li><i style=\"--k:100%\"></i><strong>32</strong> generated</li><li><i style=\"--k:36%\"></i><strong>6</strong> hand written</li></ul></figure>",
+      "css": ".ds-split{margin:0;font-family:var(--frog-font-mono);min-width:280px}.ds-split figcaption{margin:0 0 8px;font-size:var(--frog-text-sm);color:var(--frog-text-strong);font-weight:500}.ds-split__bar{display:flex;gap:2px;height:28px}.ds-split__bar span{display:grid;place-items:center;min-width:4px;border-radius:var(--frog-radius-sm);font-size:var(--frog-text-xs);font-weight:700;color:var(--frog-accent-on);background:color-mix(in srgb,var(--frog-accent) var(--k),var(--frog-surface-well))}.ds-split ul{list-style:none;margin:12px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:8px 16px;font-size:var(--frog-text-xs);color:var(--frog-text-body)}.ds-split li{display:inline-flex;align-items:center;gap:4px}.ds-split i{width:10px;height:10px;border-radius:2px;background:color-mix(in srgb,var(--frog-accent) var(--k),var(--frog-surface-well))}.ds-split strong{color:var(--frog-text-strong);font-weight:500}"
+    },
+    {
+      "name": "Folder Tree Item",
+      "kind": "nav",
+      "refersTo": "tree-item-active",
+      "description": "A part of a long section in a folder window; the open part is on the well with an accent ring.",
+      "html": "<ul class=\"ds-tree\"><li><button class=\"ds-tree__item is-on\" aria-current=\"true\">An agent loop of my own</button></li><li><button class=\"ds-tree__item\">Tests that make one week believable</button></li></ul>",
+      "css": ".ds-tree{list-style:none;margin:0;padding:0;display:grid;gap:2px;max-width:320px}.ds-tree__item{all:unset;box-sizing:border-box;width:100%;display:flex;padding:8px;border-radius:var(--frog-radius-sm);cursor:pointer;color:var(--frog-text-body);font-family:var(--frog-font-mono);font-size:var(--frog-text-sm);line-height:var(--frog-leading-snug)}.ds-tree__item:hover{background:var(--frog-surface-raised);color:var(--frog-text-strong)}.ds-tree__item:focus-visible{outline:var(--frog-focus-ring);outline-offset:-2px}.ds-tree__item:active,.ds-tree__item.is-on{background:var(--frog-surface-well);color:var(--frog-accent-text);box-shadow:inset 0 0 0 1px var(--frog-accent-dim)}"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Retro Desktop",
+    "overview": "Every screen of the site is a desk on an old computer. A menu bar across the top lists the pages, a task bar across the bottom lists the screens of the current page, and the content lives in real windows that power on one by one like CRT tubes, can be brought to the front, dragged, shaded and closed, and all go home when the screen changes. Scrolling does not slide a long page: one gesture switches to the next desk.\n\nThe interface is the signature and the content is the proof. Each window is a file (`the-problem.md`, `what-i-did/`, `approval.svg`, `numbers.csv`, `next.md`), and each visual is a window that sits on the desk of the section it proves, carrying a number or a decision that is already in the copy. Everything else stays quiet around the switch: one phosphor accent, panel material from the package, no mascot, no frog.\n\nThe world rejects what the owner rejected in v1 and v2: a gray, dry, generic scrolling page, a dashboard of decorative charts, a commit-log structure, dots and a fixed prompt as navigation.",
+    "keyCharacteristics": [
+      "Three layers, three roles: menu bar = pages, task bar = screens, desktop icons = shortcuts on the home only.",
+      "Real windows with `_ □ ×` on desktop pointers; one window at a time with attached tabs on phones.",
+      "Desks fit the viewport without scrolling a few lines: scale to a reading floor, flatten the cascade, then let only long windows scroll.",
+      "Visuals are files on the desk, built only from figures in the copy, with one lit value.",
+      "One CRT power-on per window per screen entry, capped stagger, hard cuts under reduced motion."
+    ],
+    "rules": [
+      {
+        "name": "The One Phosphor Rule",
+        "body": "Green appears where something is current, lit or decisive, never as a fill for decoration. A screen with more than one lit report value or more than one gate step is wrong.",
+        "section": "colors"
+      },
+      {
+        "name": "The Token Only Rule",
+        "body": "Color in the site's own CSS comes only from frog-ui custom properties; the only literal is the package's own black inside masks. No hex outside the accent definition, and no internal `.frog-*` class is styled.",
+        "section": "colors"
+      },
+      {
+        "name": "The One Hue Split Rule",
+        "body": "A segmented bar is one whole, so its parts are steps of the accent mixed into the well (100% down to 36%, strongest first), never rival series colors.",
+        "section": "colors"
+      },
+      {
+        "name": "The Window Name Rule",
+        "body": "A window title is a file name in Silkscreen: one to three words and at most 16 characters. Sections are `slug.md`, folders `slug/`, visuals carry their file (`flow.svg`, `numbers.csv`, `budgets.csv`, `timeline.log`). A longer slug drops stop words (EN and PT) and keeps at most three words that fit 16 characters. Task bar tabs use the section title before any colon, cut at a whole word near 24 characters, with `(1/2)` kept on split screens.",
+        "section": "typography"
+      },
+      {
+        "name": "The Reading Floor Rule",
+        "body": "No desk is scaled below 0.88, so 14px body text never renders under about 12px.",
+        "section": "typography"
+      },
+      {
+        "name": "The Flatten First Rule",
+        "body": "Never end a desk in a scroll of a few lines: scale, then flatten the cascade, then scroll only the windows that are really long.",
+        "section": "layout"
+      },
+      {
+        "name": "The Four Windows Rule",
+        "body": "Four windows per desk, visuals included. A fifth means a new screen.",
+        "section": "layout"
+      },
+      {
+        "name": "The One Layer One Role Rule",
+        "body": "Pages, screens and shortcuts never share a component: the menu bar is the only page navigation that is always visible, the task bar only ever lists screens of this page, and icons only appear on the home.",
+        "section": "components"
+      },
+      {
+        "name": "The Proof Window Rule",
+        "body": "A visual exists only for a figure or decision already in the copy, cites its source sentence, and is readable as text (ordered list, values as text, bars with a table).",
+        "section": "components"
+      }
+    ],
+    "dos": [
+      "**Do** set the accent with `data-accent=\"green\"` on the root and color everything through frog-ui custom properties.",
+      "**Do** name every window as a file of one to three words within 16 characters (`what-i-did/`, `approval.svg`).",
+      "**Do** keep at most 4 windows per desk, visuals included, and scale no further than 0.88.",
+      "**Do** flatten the cascade before any window scrolls.",
+      "**Do** put Related inside `next.md` on the last screen of a case.",
+      "**Do** light exactly one value per report and one gate per flow.",
+      "**Do** cap the power-on stagger at 165ms and switch screens with hard cuts under reduced motion."
+    ],
+    "donts": [
+      "**Don't** add a page link to the task bar or a screen to the menu bar.",
+      "**Don't** show desktop icons outside the home.",
+      "**Don't** let a fixed-size window (image, photo) maximize.",
+      "**Don't** draw a chart for a single number, a pie or donut, or any figure the copy does not carry.",
+      "**Don't** color a segmented bar with rival series.",
+      "**Don't** use the frog mark, a mascot or 3D.",
+      "**Don't** use danger red for anything but errors, or cyan for anything but links.",
+      "**Don't** replay the power on when returning to the screen that is still visible."
+    ]
+  }
+}

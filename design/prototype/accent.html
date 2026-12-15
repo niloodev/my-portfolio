@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en" class="frog-root">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Accent study: mature reds | niloo.dev prototype</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@niloodev/frog-ui@0.4.0/dist/styles.css" />
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@niloodev/frog-ui@0.4.0/dist/fonts.css" />
+<script type="importmap">
+{
+  "imports": {
+    "react": "https://esm.sh/react@19.2.4",
+    "react/jsx-runtime": "https://esm.sh/react@19.2.4/jsx-runtime",
+    "react-dom": "https://esm.sh/react-dom@19.2.4?deps=react@19.2.4",
+    "react-dom/client": "https://esm.sh/react-dom@19.2.4/client?deps=react@19.2.4",
+    "@niloodev/frog-ui": "https://esm.sh/@niloodev/frog-ui@0.4.0?deps=react@19.2.4,react-dom@19.2.4",
+    "htm": "https://esm.sh/htm@3.1.1"
+  }
+}
+</script>
+<style>
+  body { margin: 0; }
+  .page { max-width: 1440px; margin: 0 auto; padding: var(--frog-space-8) var(--frog-space-6); display: grid; gap: var(--frog-space-7); }
+  .intro { max-width: 68ch; display: grid; gap: var(--frog-space-3); }
+  .cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: var(--frog-space-4); }
+  .links-accent { --frog-link: var(--frog-accent-text); }
+  .caption { font-family: var(--frog-font-mono); font-size: var(--frog-text-xs); color: var(--frog-text-dim); }
+  .col { display: grid; gap: var(--frog-space-4); align-content: start; padding: var(--frog-space-5); border: 1px solid var(--frog-border); border-radius: var(--frog-radius-lg); background: var(--frog-surface-app); }
+  .swatch { height: 56px; border-radius: var(--frog-radius-md); background: var(--frog-accent); box-shadow: var(--frog-phosphor); }
+  .row { display: flex; flex-wrap: wrap; gap: var(--frog-space-2); align-items: center; }
+  .metrics { font-family: var(--frog-font-mono); font-size: var(--frog-text-sm); color: var(--frog-text-dim); display: grid; gap: 2px; }
+  .metrics b { color: var(--frog-text-strong); font-weight: 500; }
+  .danger-ref { border-style: dashed; }
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script type="module">
+import React, { useEffect, useRef, useState } from "react";
+import { createRoot } from "react-dom/client";
+import htm from "htm";
+import { Heading, Text, Button, Link, Card, Tag, ProgressBar, Kbd, Reveal } from "@niloodev/frog-ui";
+const html = htm.bind(React.createElement);
+
+const REDS = [
+  { id: "vinho", name: "Vinho", hex: "#7d2430", note: "Bem escuro, quase marrom. O mais sóbrio." },
+  { id: "granada", name: "Granada", hex: "#9b2335", note: "Vermelho profundo com um fundo frio." },
+  { id: "carmim", name: "Carmim fechado", hex: "#b0283a", note: "O mais vermelho dos quatro, ainda sem neon." },
+  { id: "tijolo", name: "Tijolo", hex: "#a8442e", note: "Puxa para o terracota; quente e terroso." },
+];
+
+// Resolve any CSS color (oklch, color-mix...) to sRGB through a 1px canvas.
+const ctx = document.createElement("canvas").getContext("2d", { willReadFrequently: true });
+function toRgb(css) {
+  ctx.clearRect(0, 0, 1, 1); ctx.fillStyle = "#000"; ctx.fillStyle = css; ctx.fillRect(0, 0, 1, 1);
+  const [r, g, b] = ctx.getImageData(0, 0, 1, 1).data; return [r, g, b];
+}
+const lum = ([r, g, b]) => [r, g, b].map((v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; })
+  .reduce((acc, v, i) => acc + v * [0.2126, 0.7152, 0.0722][i], 0);
+const ratio = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p); return (x + 0.05) / (y + 0.05); };
+
+function Metrics() {
+  const ref = useRef(null); const [m, setM] = useState(null);
+  useEffect(() => {
+    const cs = getComputedStyle(ref.current);
+    const v = (n) => toRgb(cs.getPropertyValue(n).trim());
+    const app = v("--frog-surface-app"), card = v("--frog-surface-card");
+    const text = v("--frog-accent-text"), accent = v("--frog-accent"), on = v("--frog-accent-on");
+    const hex = (c) => "#" + c.map((x) => x.toString(16).padStart(2, "0")).join("");
+    setM({ text: hex(text), tApp: ratio(text, app), tCard: ratio(text, card), on: ratio(on, accent), aApp: ratio(accent, app) });
+  }, []);
+  const f = (n) => n.toFixed(2) + ":1" + (n >= 4.5 ? " ✓ AA" : n >= 3 ? " ✓ 3:1 (grande/UI)" : " ✗");
+  return html`<div className="metrics" ref=${ref}>${m && html`
+    <span>Texto em destaque (accent-text): <b>${m.text}</b></span>
+    <span>accent-text no fundo: <b>${f(m.tApp)}</b></span>
+    <span>accent-text no cartão: <b>${f(m.tCard)}</b></span>
+    <span>Texto sobre o botão: <b>${f(m.on)}</b></span>
+    <span>Cor pura no fundo (borda, LED): <b>${f(m.aApp)}</b></span>`}</div>`;
+}
+
+function Column({ red, danger }) {
+  const [k, setK] = useState(0);
+  return html`
+  <section className=${"col" + (danger ? " danger-ref" : "")} data-accent="custom" style=${{ "--frog-accent": red.hex }} aria-label=${red.name}>
+    <div className="swatch" aria-hidden="true"></div>
+    <div>
+      <${Text} size="lg" color="strong">${red.name} <code>${red.hex}</code><//>
+      <${Text} size="sm" color="dim">${red.note}<//>
+    </div>
+    <${Metrics} />
+    <${Reveal} effect="glitch" shown=${true} key=${"h" + k}>
+      <${Heading} level=${2} size="xl" color="accent" glow=${true} cursor=${true}>EZEQUIEL NILO<//>
+    <//>
+    <${Text} color="body">Senior Fullstack Software Developer. I build MCP servers and AI agents that act safely on real systems.<//>
+    <div className="row">
+      <${Button} variant="primary">Read the case<//>
+      <${Button} variant="outline">About me<//>
+    </div>
+    <div>
+      <span className="caption">Link padrão do frog-ui (ciano)</span>
+      <${Text} size="sm">See <${Link} href="#">all case studies<//> or the <${Link} href="#" external=${true}>GitHub profile<//>.<//>
+    </div>
+    <div className="links-accent">
+      <span className="caption">Link no tom do destaque</span>
+      <${Text} size="sm">See <${Link} href="#">all case studies<//> or the <${Link} href="#" external=${true}>GitHub profile<//>.<//>
+    </div>
+    <${Reveal} effect="crt" shown=${true} key=${"c" + k}>
+      <${Card} tone="accent" interactive="lift" href="#" title="Onofre: an AI sales agent that only acts after a person approves"
+        description="Built in one week as the only developer, about 840 tests, in production." />
+    <//>
+    <div className="row">
+      <${Tag} tone="accent">MCP<//><${Tag} tone="accent">Payload CMS<//><${Tag} tone="neutral">Next.js<//>
+      <${Kbd}>↓<//><${Kbd}>PgDn<//>
+    </div>
+    <${ProgressBar} value=${62} label="Screen 3 of 6" />
+    <${Button} variant="ghost" size="sm" onClick=${() => setK(k + 1)}>Replay screen-on<//>
+  </section>`;
+}
+
+function App() {
+  return html`<main className="page">
+    <header className="intro">
+      <${Heading} level=${1} size="lg">Estudo de destaque: vermelhos maduros<//>
+      <${Text} color="body">Cada coluna é o mesmo pedaço do site com uma cor própria do frog-ui (<code>data-accent="custom"</code>). O pacote clareia o texto em destaque sozinho; os números abaixo de cada cor são medidos aqui no navegador. Use Tab para ver o anel de foco. A última coluna é o <b>danger</b> do pacote, só para comparar: a cor escolhida não pode ser confundida com erro.<//>
+    </header>
+    <div className="cols">
+      ${REDS.map((r) => html`<${Column} key=${r.id} red=${r} />`)}
+      <${Column} red=${{ id: "danger", name: "Referência: danger do frog-ui", hex: "#ff6b6b", note: "Não é candidato. É o vermelho de erro do pacote." }} danger=${true} />
+    </div>
+  </main>`;
+}
+createRoot(document.getElementById("root")).render(html`<${App} />`);
+</script>
+</body>
+</html>

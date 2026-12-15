@@ -1,0 +1,46 @@
+{
+  "title": "Pick a layout for the niloo.dev home",
+  "question": "Three structures for the home, all in the frog-ui world with the vinho accent and the screen-by-screen terminal navigation. Pick the one to prototype, or ask for three more.",
+  "buildPath": { "value": "code" },
+  "reroll": true,
+  "steer": true,
+  "options": [
+    {
+      "id": "gitlog",
+      "kind": "assigned",
+      "kicker": "THE ROLL",
+      "label": "The career as a git log",
+      "thesis": "Every screen is a commit: HEAD is who you are now, scrolling walks back through the history to 2019.",
+      "palette": ["#0c0e12", "#14171d", "#7d2430", "#ee898f", "#5cc8e8"],
+      "materials": ["frog-ui panels", "phosphor", "scanlines"],
+      "viewport": "A HEAD commit block with the name in pixel type, a graph rail on the left that lights the current screen.",
+      "risk": "Reads as a gimmick if the commit framing hides the facts instead of carrying them.",
+      "html": ".impeccable/mocks/decision/gitlog.html",
+      "comp": ".impeccable/mocks/decision/gitlog.webp"
+    },
+    {
+      "id": "boot",
+      "kind": "dealt",
+      "label": "A machine that boots into the work",
+      "thesis": "The first screen is a power-on self test that checks real facts; each scroll boots the next subsystem.",
+      "palette": ["#07080a", "#0c0e12", "#7d2430", "#ee898f", "#9aa4b2"],
+      "materials": ["CRT tube", "boot log", "keys"],
+      "viewport": "A self-test list ticking through since 2019, 25+ projects, MCP in production, then the name lights up.",
+      "risk": "Close to the old site's boot log; must feel like a new machine, not the same one.",
+      "html": ".impeccable/mocks/decision/boot.html",
+      "comp": ".impeccable/mocks/decision/boot.webp"
+    },
+    {
+      "id": "shell",
+      "kind": "dealt",
+      "label": "A shell session you scroll through",
+      "thesis": "Each screen is the output of a command: whoami, ls ~/work, cat reviews.txt. Scrolling runs the next one.",
+      "palette": ["#0c0e12", "#14171d", "#7d2430", "#ee898f", "#5cc8e8"],
+      "materials": ["terminal", "prompt", "cursor"],
+      "viewport": "A prompt that already ran whoami, the identity paragraph as its output, the next command waiting at the bottom.",
+      "risk": "Terminal portfolios are common; it has to be the most precise one, not the loudest.",
+      "html": ".impeccable/mocks/decision/shell.html",
+      "comp": ".impeccable/mocks/decision/shell.webp"
+    }
+  ]
+}

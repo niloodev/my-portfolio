@@ -1,0 +1,61 @@
+{
+  "title": "Pick a layout for the niloo.dev home (round 2)",
+  "question": "Four interfaces that feel like using an old computer, all with the frog-ui green, windows, project images and a terminal you can type in. The scroll keeps the step of the current site: one screen per scroll. Pick one, or ask for more.",
+  "buildPath": { "value": "code" },
+  "reroll": true,
+  "steer": true,
+  "options": [
+    {
+      "id": "tui",
+      "kind": "assigned",
+      "kicker": "THE ROLL",
+      "label": "A full-screen terminal app",
+      "thesis": "The site is a terminal program: F-key menu, framed panes you move through, a preview pane with the project image and a command line.",
+      "palette": ["#090a0d", "#0c0e12", "#4ee98a", "#e8ecf1", "#5cc8e8"],
+      "materials": ["double-line panes", "F-key menu bar", "command line"],
+      "viewport": "HEAD pane with the name, a selectable list of the work, a preview pane with the frog-ui banner, a command line and a key legend.",
+      "risk": "Dense; on a phone the panes stack into one column.",
+      "html": ".impeccable/mocks/decision/tui.html",
+      "comp": ".impeccable/mocks/decision/tui.webp"
+    },
+    {
+      "id": "bios",
+      "kind": "dealt",
+      "label": "A setup utility",
+      "thesis": "Like a BIOS setup screen: menu tabs, items with values, an item help panel that shows the case and its image.",
+      "palette": ["#07080a", "#0c0e12", "#4ee98a", "#e8ecf1", "#9aa4b2"],
+      "materials": ["menu tabs", "item list", "help panel"],
+      "viewport": "Your photo and name, facts as setup items, a highlighted boot order of what you do, and a help panel with the case and image.",
+      "risk": "Can read as a joke if the items stop carrying real facts.",
+      "html": ".impeccable/mocks/decision/bios.html",
+      "comp": ".impeccable/mocks/decision/bios.webp"
+    },
+    {
+      "id": "desktop",
+      "kind": "dealt",
+      "label": "A retro desktop with windows",
+      "thesis": "A desktop: icons, overlapping windows (whoami.txt, an image viewer, a terminal) and a taskbar that is the navigation.",
+      "palette": ["#0c0e12", "#14171d", "#4ee98a", "#e8ecf1", "#5cc8e8"],
+      "materials": ["windows", "desktop icons", "taskbar"],
+      "viewport": "A whoami window with the name, the frog-ui banner in an image viewer, a terminal listing the work, a taskbar of open windows.",
+      "risk": "Overlapping windows need care on small screens.",
+      "html": ".impeccable/mocks/decision/desktop.html",
+      "comp": ".impeccable/mocks/decision/desktop.webp"
+    },
+    {
+      "id": "hypercard",
+      "kind": "challenger",
+      "catalogId": "medium-native-hypercard-stack-shoebox",
+      "verdict": "competitive",
+      "label": "A stack of cards",
+      "thesis": "Like a HyperCard stack: one card per screen, your photo on the card, buttons that jump to other cards.",
+      "palette": ["#090a0d", "#0c0e12", "#4ee98a", "#e8ecf1", "#3a4250"],
+      "materials": ["card stack", "link buttons", "card navigation"],
+      "viewport": "A framed card with your photo, the name, and four link buttons to the main cases, open source and about.",
+      "risk": "Less terminal, more old Mac; the frog-ui look keeps it dark and green.",
+      "html": ".impeccable/mocks/decision/hypercard.html",
+      "comp": ".impeccable/mocks/decision/hypercard.webp",
+      "hero": "https://impeccable.style/worlds/cards/medium-native-hypercard-stack-shoebox-hero.webp"
+    }
+  ]
+}
