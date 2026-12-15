@@ -1,0 +1,349 @@
+---
+name: niloo.dev
+description: Ezequiel Nilo's portfolio as a retro desktop with windows, built on @niloodev/frog-ui 0.4.0 with the green accent.
+colors:
+  accent: "#4ee98a"
+  accent-on: "#04160c"
+  accent-dim: "#309056"
+  surface-sunken: "#090b0f"
+  surface-app: "#0c0e12"
+  surface-card: "#14171d"
+  surface-raised: "#1b1f27"
+  surface-well: "#232833"
+  text-strong: "#e8ecf1"
+  text-body: "#9aa4b2"
+  text-dim: "#8791a1"
+  border: "#2a3039"
+  border-strong: "#3a414d"
+  link: "#5cc8e8"
+  danger: "#ff6b6b"
+typography:
+  display:
+    fontFamily: "VT323, Frog Pixel Fallback, monospace"
+    fontSize: "clamp(2.75rem, 6.4vw, 13rem)"
+    lineHeight: 0.86
+  headline:
+    fontFamily: "VT323, Frog Pixel Fallback, monospace"
+    fontSize: "clamp(1.875rem, 2.6vw, 2.75rem)"
+    lineHeight: 1.05
+  numeral:
+    fontFamily: "VT323, Frog Pixel Fallback, monospace"
+    fontSize: "1.5rem"
+    fontFeature: "tnum"
+  body:
+    fontFamily: "JetBrains Mono, Frog Mono Fallback, ui-monospace, monospace"
+    fontSize: "0.875rem"
+    lineHeight: 1.65
+  small:
+    fontFamily: "JetBrains Mono, Frog Mono Fallback, ui-monospace, monospace"
+    fontSize: "0.8125rem"
+    lineHeight: 1.3
+  meta:
+    fontFamily: "JetBrains Mono, Frog Mono Fallback, ui-monospace, monospace"
+    fontSize: "0.75rem"
+  label:
+    fontFamily: "Silkscreen, Frog Label Fallback, monospace"
+    fontSize: "0.6875rem"
+    letterSpacing: "0.08em"
+rounded:
+  sm: "3px"
+  md: "5px"
+  lg: "8px"
+spacing:
+  menubar: "40px"
+  taskbar: "48px"
+  gap: "16px"
+  gap-tablet: "10px"
+  gap-phone: "8px"
+  icon-rail: "104px"
+  overlap: "40px"
+  cascade: "32px"
+  window-pad: "24px"
+  window-pad-flat: "16px"
+components:
+  menubar:
+    backgroundColor: "{colors.surface-card}"
+    height: "{spacing.menubar}"
+  taskbar:
+    backgroundColor: "{colors.surface-card}"
+    height: "{spacing.taskbar}"
+  window:
+    backgroundColor: "{colors.surface-card}"
+    rounded: "{rounded.lg}"
+    padding: "{spacing.window-pad}"
+  window-title:
+    textColor: "{colors.text-strong}"
+    typography: "{typography.label}"
+  task-tab:
+    backgroundColor: "{colors.surface-raised}"
+    textColor: "{colors.text-body}"
+    typography: "{typography.meta}"
+    rounded: "{rounded.sm}"
+    height: "30px"
+    padding: "0 12px"
+  task-tab-active:
+    backgroundColor: "{colors.surface-well}"
+    textColor: "{colors.accent}"
+  phone-tab:
+    backgroundColor: "{colors.surface-raised}"
+    textColor: "{colors.text-body}"
+    typography: "{typography.meta}"
+    rounded: "{rounded.sm}"
+    height: "44px"
+    padding: "0 12px"
+  phone-tab-active:
+    backgroundColor: "{colors.surface-card}"
+    textColor: "{colors.accent}"
+  desktop-icon:
+    textColor: "{colors.text-strong}"
+    typography: "{typography.meta}"
+    width: "88px"
+  flow-box:
+    backgroundColor: "{colors.surface-raised}"
+    textColor: "{colors.text-strong}"
+    typography: "{typography.small}"
+    rounded: "{rounded.sm}"
+    padding: "8px 12px"
+  flow-box-gate:
+    backgroundColor: "{colors.surface-well}"
+    textColor: "{colors.accent}"
+  report-value:
+    textColor: "{colors.text-strong}"
+    typography: "{typography.numeral}"
+  report-value-lit:
+    textColor: "{colors.accent}"
+  tree-item-active:
+    backgroundColor: "{colors.surface-well}"
+    textColor: "{colors.accent}"
+    rounded: "{rounded.sm}"
+    padding: "8px"
+---
+
+# Design System: niloo.dev
+
+> **Established world: @niloodev/frog-ui 0.4.0.** The system source is `frog-ui/docs/DESIGN.md` and `frog-ui/HANDBOOK.md`: palette, materials (key, well, panel, LED, phosphor, screen), the type families and their recipes, focus, the flush title bar and the accessibility floor all live there and are not restated here. This file records only what the portfolio adds on top of the package or constrains in it. Where this file is silent, the package wins.
+>
+> Derived from the built prototype (`design/prototype/index.html`, `app.js`, `visuals.js`), captures in `design/rounds/v7/` and `.impeccable/review/`. Product truth: `PRODUCT.md`. Stage and motion contract with measured timings: `design/STAGE.md`. Navigation study: `design/NAV-STUDY.md`. Visuals study: `design/VISUALS-STUDY.md`. The owner's decisions, in Portuguese, are kept verbatim in the **Decisions log** at the end; where an older entry there disagrees with the sections above it, the sections above describe what was built.
+
+## Overview
+
+**Creative North Star: "The Retro Desktop"**
+
+Every screen of the site is a desk on an old computer. A menu bar across the top lists the pages, a task bar across the bottom lists the screens of the current page, and the content lives in real windows that power on one by one like CRT tubes, can be brought to the front, dragged, shaded and closed, and all go home when the screen changes. Scrolling does not slide a long page: one gesture switches to the next desk.
+
+The interface is the signature and the content is the proof. Each window is a file (`the-problem.md`, `what-i-did/`, `approval.svg`, `numbers.csv`, `next.md`), and each visual is a window that sits on the desk of the section it proves, carrying a number or a decision that is already in the copy. Everything else stays quiet around the switch: one phosphor accent, panel material from the package, no mascot, no frog.
+
+The world rejects what the owner rejected in v1 and v2: a gray, dry, generic scrolling page, a dashboard of decorative charts, a commit-log structure, dots and a fixed prompt as navigation.
+
+**Key Characteristics:**
+- Three layers, three roles: menu bar = pages, task bar = screens, desktop icons = shortcuts on the home only.
+- Real windows with `_ □ ×` on desktop pointers; one window at a time with attached tabs on phones.
+- Desks fit the viewport without scrolling a few lines: scale to a reading floor, flatten the cascade, then let only long windows scroll.
+- Visuals are files on the desk, built only from figures in the copy, with one lit value.
+- One CRT power-on per window per screen entry, capped stagger, hard cuts under reduced motion.
+
+## Colors
+
+One phosphor green on frog-ui's blue-black surfaces; everything that is not the accent is a package neutral.
+
+### Primary
+- **Phosphor Green** (#4ee98a, frog-ui `green`, set by `data-accent="green"` on the root): the only accent. Fills the primary buttons (the next-case button in `next.md` and in the tray), the hero name with its glow, the lit report value, the active tab text, the gate step of a flow, the active folder entry and the file icons in folder windows. Its dimmed step (`accent-dim`, the package's 62% mix with black) only draws borders of lit things: active tab, gate box, active tree item, phone tab underline.
+
+### Secondary
+- **Link Cyan** (#5cc8e8, the package `link`): links only. It is the site's second hue and never decorates.
+
+### Neutral
+- **Card** (#14171d): window bodies, menu bar and task bar under the package panel sheen.
+- **Raised** (#1b1f27) and **Well** (#232833): one step up for hover and resting tabs and flow boxes; the well marks the current item (active tab, gate box, open folder entry, current menu, current brand).
+- **Text Strong / Body / Dim** (#e8ecf1, #9aa4b2, #8791a1): headings and values, reading text, captions and meta.
+- **Border / Border Strong** (#2a3039, #3a414d): table rules and file dividers; bar edges, tabs and flow boxes.
+- **Danger** (#ff6b6b): errors only (terminal error lines, and the close button's hover in the flush title bar, both from the package).
+
+### Named Rules
+**The One Phosphor Rule.** Green appears where something is current, lit or decisive, never as a fill for decoration. A screen with more than one lit report value or more than one gate step is wrong.
+
+**The Token Only Rule.** Color in the site's own CSS comes only from frog-ui custom properties; the only literal is the package's own black inside masks. No hex outside the accent definition, and no internal `.frog-*` class is styled.
+
+**The One Hue Split Rule.** A segmented bar is one whole, so its parts are steps of the accent mixed into the well (100% down to 36%, strongest first), never rival series colors.
+
+## Typography
+
+**Display Font:** VT323 (pixel), for the hero name, the role line and the numbers in a report.
+**Body Font:** JetBrains Mono, for everything that is read, including tabs, menus and meta.
+**Label Font:** Silkscreen, for window titles only, through the package's plain title bar.
+
+### Hierarchy
+- **Display** (VT323, clamp 2.75rem to 13rem at 6.4vw, line-height 0.86, uppercase, accent with glow): the name in the hero window, nowhere else. Drops to 2.75rem on phones.
+- **Headline** (VT323, clamp 1.875rem to 2.75rem at 2.6vw, line-height 1.05, text-strong, no glow): the role line under the name.
+- **Section title** (package `Heading` level 2, size md): the first line inside every section window; it receives focus on a screen switch.
+- **Subhead** (JetBrains Mono 500, 0.875rem, text-strong): h3 inside windows and file titles in folders.
+- **Body** (JetBrains Mono, 0.875rem, line-height 1.65, text-body, max 72ch; 70ch in the hero): paragraphs and lists.
+- **Small** (JetBrains Mono, 0.8125rem, line-height 1.3): flow labels, captions, file proof lines, tree items, image captions.
+- **Meta** (JetBrains Mono, 0.75rem, tabular numerals where counted): tabs, clock, desktop icon labels, file meta, legends, N/M counter.
+- **Numeral** (VT323, 1.5rem, tabular, right aligned): report values.
+- **Label** (Silkscreen, 0.6875rem, uppercase, 0.08em tracking, text-strong): window titles.
+
+### Named Rules
+**The Window Name Rule.** A window title is a file name in Silkscreen: one to three words and at most 16 characters. Sections are `slug.md`, folders `slug/`, visuals carry their file (`flow.svg`, `numbers.csv`, `budgets.csv`, `timeline.log`). A longer slug drops stop words (EN and PT) and keeps at most three words that fit 16 characters. Task bar tabs use the section title before any colon, cut at a whole word near 24 characters, with `(1/2)` kept on split screens.
+
+**The Reading Floor Rule.** No desk is scaled below 0.88, so 14px body text never renders under about 12px.
+
+## Layout
+
+**The desk.** A screen is the area between the fixed menu bar (40px) and task bar (48px), inset by the gap (16px; 10px at 860px and below; 8px on phones, where the bars grow to 44px and 52px). On the home, a 104px rail on the left holds the desktop icons and the desk starts after it. Desks are top aligned grids of columns; there is no centered box in empty space.
+
+**Desk recipes**, chosen by the content of the section:
+- **Columns by weight:** sections and their visuals are packed into up to 3 columns (2 when `next.md` takes the last column), sized by text weight; a visual sits right after the section it proves.
+- **One window:** a lone section takes a wide window (max 980px unless it is a wide folder); folders with the whole desk list files in 2 columns (3 on short wide screens).
+- **Parts:** a section with 3 or more titled parts becomes a folder window (460px) with a tree and a pager, and a document window (860px) that overlaps it by 40px and sits 64px lower.
+- **Showcase:** project lists become image viewers in three columns (1.15fr, 1fr, 1fr; two columns below 1024px).
+- **Home hero:** 1.3fr and 1fr columns; the terminal overlaps its neighbor by 80px and rises 12px, the only overlap besides parts.
+
+**Desk composition rules (from `buildScreens`):**
+- A desk holds at most 4 windows, and a visual counts as a window. At most 3 sections share a desk; the hero shares with at most 1 and never with a section that brings visuals.
+- Text budgets are set for a 1440 by 900 desk (2400 per desk, 2000 makes a section solo, 900 is a lonely section) and scale with viewport area between 0.6 and 1.3.
+- A short section left alone joins a neighbor that is only text, if the joined desk stays within 4 windows.
+- A long folder (6 or more entries and over 3800 weight at that scale) splits into two screens, half the entries each, lead text on the first.
+- In a case, Related lives inside `next.md` and never gets a window or a screen of its own; when it would end up alone, the previous section moves down with it.
+
+**Cascade and fit (from `fitDesk`):** each column steps down by its index times the cascade step (32px by default; when the content uses under 72% of the height, the step grows to fill it, capped at 96px). To fit, the desk first scales down to the largest value that fits, never below 0.88. If it still overflows at the floor, the cascade flattens (no step, 10px gap, 16px window padding) and the desk is fitted again. Only then do the longest windows get a capped height and scroll inside, with a fade at 86% while more remains.
+
+**Breakpoints:** 1024px (drag and the full task bar from here up, with a fine pointer), 1180px (clock city label hides below), 860px (tablet gap, clock hides), 700px (phone).
+
+### Named Rules
+**The Flatten First Rule.** Never end a desk in a scroll of a few lines: scale, then flatten the cascade, then scroll only the windows that are really long.
+
+**The Four Windows Rule.** Four windows per desk, visuals included. A fifth means a new screen.
+
+## Elevation & Depth
+
+Depth is the package's materials, not new shadows. The menu bar, task bar, windows and flow boxes use the panel material (sheen over card, panel edge). Tabs use the key material with its base, and the active tab drops 2px with no base, like a pressed key. Stacking is literal: a window comes to the front on click or focus and stays above its neighbors; dragging lifts it one more level; a maximized window covers the desk. The only glow the site adds is on the lit report value (accent glow, 10px), within the package's rule that glow marks a lit item.
+
+## Shapes
+
+Package radii only: 3px for tabs, tree items, flow boxes, icons and split segments; 8px for windows through `Window`. On phones the front window loses its top corners where the attached tab meets it. Long window bodies end in a soft mask fade, never a hard cut.
+
+## Components
+
+### Menu bar (pages)
+The formal route. Fixed at the top: the `NILOO_` brand (home, well background when current), Work and Projects dropdowns listing every page, About, EN/PT that keeps the current screen, and the São Paulo clock in meta type. The current menu is accent text on the well. Below 700px the menus fold into one compact menu showing the current page.
+
+### Task bar (screens)
+The "where am I" layer, always in the same place. A breadcrumb path (max 30% width, last 3 parts), one tab per screen of this page (label joins the sections on that desk), the N/M counter and up and down controls in the tray; on the last screen of a case or project, the down control becomes a primary "next case" button. Tabs are keys at rest; the active tab is pressed (well, accent-dim border, accent text, 2px down). Below 1024px the tabs and path become one menu of the screens.
+
+### Window
+Character: a real window from an old desktop, not a card. The package `Window` with `titlebarProps={{ dots: false, flush: true }}`, so the title renders in Silkscreen and the `_ □ ×` controls sit flush at the right edge. Shade (`_`) hides the body; maximize (`□`) fills the desk; close (`×`) puts the window on the shelf. Shade and maximize exclude each other. Drag by the title bar only at 1024px and up with a fine pointer, clamped to the desk and scale aware. Windows whose content has its own size (photo, project images, viewers) are fixed size: `□` is disabled. Everything resets 240ms after the screen is left.
+
+### Shelf
+Closed windows wait as small outline buttons at the bottom left of the desk, named by their file, until reopened or the screen changes. Closing moves focus to the shelf.
+
+### Desktop icons (home only)
+Shortcuts to the same destinations as the menu bar: folder, file, link, contact. Glyph in text-body and label in text-strong at rest; hover lights the glyph in the accent and puts the label on the well; keyboard focus fills the label with the accent and rings the glyph.
+
+### Folder and parts
+Folder windows list entries as files: accent file icon, title in subhead type, one proof line, meta in dim. A parts folder shows a tree of the section's parts (active item on the well with an accent-dim inset ring and accent text) and a pager (`n of N`) under the document window.
+
+### Terminal
+The home's terminal window (`Terminal: niloo:~`, prompt `niloo:~$`) accepts `help`, `whoami`, `ls`, `open`; it is a shortcut for explorers, never the only route.
+
+### next.md
+The last window of a case or project: Related links first when present, then the next case as the primary button, then the copyable email.
+
+### Visuals
+Each visual is a window on the desk of the section it proves, tied to one decision or result in the copy; a visual tied to one part of a folder shows only while that part is open. The vocabulary, and nothing else:
+- **Flow** (`*.svg`): an ordered list of panel boxes joined by the package chevron; the human or deciding step is the gate, lit with a person icon. Vertical in narrow windows, a numbered 3 column grid for 5 or more steps between 440px and 779px of window width, horizontal above.
+- **File report** (`numbers.csv`): label, dotted leader, value in pixel numerals on the right, one row lit.
+- **Meters** (`ProgressBar`): before and after, or value against a budget, always on the same scale; the point is lit and the others drop to neutral at 0.78 opacity.
+- **Segmented bar**: one whole in up to 6 parts, one hue (see The One Hue Split Rule), the amount printed on parts of 8% or more, a legend with every amount.
+- **Bars** (`BarChart` in rows): comparing magnitudes, with values and the data table.
+- **Timeline** (`Timeline`): built from the bold lead-ins of the copy itself.
+
+### Named Rules
+**The One Layer One Role Rule.** Pages, screens and shortcuts never share a component: the menu bar is the only page navigation that is always visible, the task bar only ever lists screens of this page, and icons only appear on the home.
+
+**The Proof Window Rule.** A visual exists only for a figure or decision already in the copy, cites its source sentence, and is readable as text (ordered list, values as text, bars with a table).
+
+## Motion
+
+The measured contract lives in `design/STAGE.md`; these are the values the build uses.
+- **Power on:** every window enters with the package `Reveal` CRT effect, once per screen entry. Delay is 70ms plus 55ms per window order, capped at 165ms. Entry takes 320ms on a screen switch and 560ms only on the first load of the page.
+- **Power off:** 160ms ease in. A screen still powering on leaves with a cut, not an exit.
+- **Hold:** a native scroll crossing (scrollbar, touch) must hold for 60ms before the screen switches; wheel gestures, keys, tabs and links switch at once. Coming back within 64ms of the power off restores the screen without a new power on.
+- **Wheel:** the wheel switches screens itself, one gesture one screen, with no browser smooth scroll underneath; a 220ms pause ends a gesture; a long window scrolls inside first and only switches at its edge.
+- **Quick paging:** after a cut, the next screen enters with opacity only in 120ms.
+- **Reduced motion:** hard cuts, no CRT, no glitch, nothing continuous. The 60ms hold still applies.
+
+## Phone
+
+At 700px and below, one window at a time: the front window fills the desk and the others become a row of tabs attached above it (44px targets, the active tab joined to the window by its accent-dim underline). Window controls, the shelf, the cascade and the desktop icons are gone. Below 1024px the task bar shows one menu of the screens instead of tabs.
+
+## Do's and Don'ts
+
+### Do:
+- **Do** set the accent with `data-accent="green"` on the root and color everything through frog-ui custom properties.
+- **Do** name every window as a file of one to three words within 16 characters (`what-i-did/`, `approval.svg`).
+- **Do** keep at most 4 windows per desk, visuals included, and scale no further than 0.88.
+- **Do** flatten the cascade before any window scrolls.
+- **Do** put Related inside `next.md` on the last screen of a case.
+- **Do** light exactly one value per report and one gate per flow.
+- **Do** cap the power-on stagger at 165ms and switch screens with hard cuts under reduced motion.
+
+### Don't:
+- **Don't** add a page link to the task bar or a screen to the menu bar.
+- **Don't** show desktop icons outside the home.
+- **Don't** let a fixed-size window (image, photo) maximize.
+- **Don't** draw a chart for a single number, a pie or donut, or any figure the copy does not carry.
+- **Don't** color a segmented bar with rival series.
+- **Don't** use the frog mark, a mascot or 3D.
+- **Don't** use danger red for anything but errors, or cyan for anything but links.
+- **Don't** replay the power on when returning to the screen that is still visible.
+
+## Decisions log
+
+> Owner decisions recorded during the design rounds, kept verbatim in Portuguese. Later entries supersede earlier ones; the sections above describe what was built.
+
+### Decisões do portfolio (2026-12-15)
+
+| Tema | Decisão |
+|---|---|
+| Destaque | **Verde do frog-ui** (`data-accent="green"`), decisão de 2026-12-15 depois da v2; antes: Vinho `#7d2430`, que ficou para histórico abaixo |
+| Destaque (histórico) | Vinho `#7d2430`: `data-accent="custom"` + `--frog-accent: #7d2430` na raiz. O pacote clareia o texto em destaque para `#ee898f` (7,92:1 no fundo, 7,36:1 no cartão); texto sobre o botão 9,69:1 |
+| Limite do vinho | O vinho puro tem **1,99:1** no fundo: só em preenchimento (botão primário, LED, barra acesa, fósforo). Nunca é a única pista de estado ou foco; o anel de foco usa `accent-text` |
+| Links | **Ciano**, o `--frog-link` padrão do pacote. Segundo tom do site, só em link |
+| Erro | `danger` do pacote (`#ff6b6b`) fica reservado para erro; não aparece como enfeite |
+| Sapo | Fora: sem `FrogMark`, sem 3D, sem mascote |
+| Marca | `NILOO_` em pixel continua possível como marca visual; o nome da entidade no texto é "Ezequiel Nilo (niloodev)" |
+| Tema | Só escuro (regra do pacote) |
+| Tipos | Os do pacote: VT323 (títulos e números grandes), JetBrains Mono (tudo que se lê), Silkscreen (rótulos curtos) |
+| Cor no código | Só `var(--frog-*)`. Nada de hex fora da definição do destaque. Nada de classe interna `.frog-*` |
+| Movimento | `Reveal` (`crt` em painéis, `glitch` em títulos) só na entrada de tela, uma vez. O resto parado |
+
+### Direção depois da v1 (2026-12-15, feedback do Ezequiel)
+"Maduro" não é "apagado": a v1 ficou **cinza e morta**. A estética de terminal tem que estar **presente em toda tela**, não só no hero: tela de fósforo (scanlines, `GridBackground` discreto), prompt e saída de comando, cursor piscando, janelas de terminal do frog-ui, a marca acesa. Maduro continua valendo para o resto: um efeito forte por vez, nada de sapo, nada de neon gratuito.
+
+### Direção depois da v2 (2026-12-15, feedback do Ezequiel)
+- **Sensação de usar um PC antigo, uma interface**, não de ler uma página que rola. A v2 "virou um scroll genérico" e ficou seca.
+- **Navegação:** a referência é o site atual. Uma tela por passo de scroll (sem precisar rolar muito), sem trilha de commits, sem pontos e sem prompt no rodapé.
+- **Menos seco:** conteúdo em **janelas e cartões** do frog-ui; **imagens dos projetos**; um **terminal que aceita comando** (whoami, ls work, open onofre) para navegar.
+- Destaque **verde** do frog-ui.
+- Nova rodada de layouts (a estrutura "git log" saiu).
+
+### Direção aprovada (2026-12-15)
+**"Uma área de trabalho retrô com janelas"** (rodada de layouts 2, seed `f589f82c3b1a51f3`, esboço `.impeccable/mocks/decision/desktop.html`), aprovada pelo Ezequiel na v3: "esse é o caminho, só precisamos refinar bem".
+- Cada tela é uma área de trabalho; o conteúdo vive em janelas (`Window`), que ligam com `Reveal crt` uma a uma.
+- A barra de tarefas é a navegação (uma aba por tela, menu Iniciar com as páginas, EN/PT na bandeja).
+- Ícones da área de trabalho levam às páginas; terminal que aceita comandos; visualizadores de imagem dos projetos e da foto.
+- Passo do site atual: uma tela por scroll; conteúdo longo rola dentro da janela.
+
+### Estudos
+- `design/prototype/accent.html`: comparação dos 4 vermelhos com o `danger`, contraste medido (print em `design/rounds/accent/`).
+
+### Hierarquia e janelas (v4/v5, 2026-12-15; substitui a navegação descrita na "Direção aprovada")
+- **Barra de menu no topo = páginas** (caminho formal): NILOO_ (início), Work ▾ e Projects ▾ com cada página, About, EN/PT (mantém a tela ao trocar), relógio de São Paulo. O menu Iniciar saiu.
+- **Barra de baixo = telas desta página**: caminho clicável, uma aba por tela (o rótulo junta as seções da tela), N/M, ↑ ↓; no fim de um case, → leva ao próximo. No celular, a aba vira um menu das telas.
+- **Ícones da área de trabalho só na home**, como atalhos (pasta, arquivo, link, contato), em `text-body`, acendendo só no hover e foco.
+- **Janelas de verdade** (≥ 1024 px): frente no clique, arrastar pela barra, `_ □ ×` pelo `Titlebar` em modo flush, prateleira para reabrir; tudo volta ao lugar ao trocar de tela. Títulos curtos (1 a 3 palavras).
+- **Mesas**: alinhadas ao topo, em cascata por coluna (o degrau cresce quando sobra espaço; sobreposição real só em pasta + documento e no terminal da home); seções curtas dividem a mesa; seções com 3+ partes viram pasta + documento com paginador; o hero da home destaca os cases (frog-ui só em Projects).
+- **Caber sem rolar**: a mesa encolhe até 0,88 (piso de leitura); a cascata se achata antes de qualquer rolagem; só janelas realmente longas rolam, com esmaecido embaixo.
+- **Movimento**: CRT por janela; troca em ~320 ms (560 ms só na abertura); uma travessia só desliga a tela se segurar 60 ms; voltar logo não religa; um gesto, uma tela.
+- **Visuais (v6)**: fluxos desenhados (passo humano aceso), números em `StatTile`, medidores em `ProgressBar`, barras em `BarChart` com tabela, barras segmentadas com `--frog-series-*` e legenda, `Timeline` a partir do copy. Cada visual é uma janela (`flow.svg`, `numbers.csv`) na tela da seção que prova. Ver `design/VISUALS-STUDY.md`.

@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="en" class="frog-root">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>niloo.dev prototype</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@niloodev/frog-ui@0.4.0/dist/styles.css" />
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@niloodev/frog-ui@0.4.0/dist/fonts.css" />
+<script type="importmap">
+{
+  "imports": {
+    "react": "https://esm.sh/react@19.2.4",
+    "react/jsx-runtime": "https://esm.sh/react@19.2.4/jsx-runtime",
+    "react-dom": "https://esm.sh/react-dom@19.2.4?deps=react@19.2.4",
+    "react-dom/client": "https://esm.sh/react-dom@19.2.4/client?deps=react@19.2.4",
+    "@niloodev/frog-ui": "https://esm.sh/@niloodev/frog-ui@0.4.0?deps=react@19.2.4,react-dom@19.2.4",
+    "htm": "https://esm.sh/htm@3.1.1"
+  }
+}
+</script>
+<style>
+/* v3: a retro desktop with windows. Only --frog-* tokens for color. */
+:root { --icons: 112px; --task: 48px; --gap: 18px; --desk-h: calc(100vh - var(--task) - 2 * var(--gap)); }
+body { margin: 0; }
+#root { min-height: 100vh; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.skip { position: fixed; left: var(--frog-space-4); top: -100px; z-index: 60; background: var(--frog-surface-raised); color: var(--frog-text-strong); padding: var(--frog-space-2) var(--frog-space-3); border-radius: var(--frog-radius-sm); }
+.skip:focus { top: var(--frog-space-2); outline: var(--frog-focus-ring); }
+
+/* desktop icons */
+.icons { position: fixed; z-index: 20; top: var(--gap); left: 0; width: var(--icons); display: grid; gap: var(--frog-space-4); justify-items: center; }
+.icon { width: 88px; display: grid; justify-items: center; gap: var(--frog-space-1); padding: var(--frog-space-2) 0; border-radius: var(--frog-radius-sm); text-decoration: none; color: var(--frog-text-strong); font-size: var(--frog-text-xs); }
+.icon__glyph { width: 44px; height: 38px; box-sizing: border-box; border: 2px solid var(--frog-accent-text); border-radius: var(--frog-radius-sm); background: var(--frog-accent-deep); box-shadow: inset 0 -8px 0 var(--frog-accent-dim); }
+.icon--folder .icon__glyph { border-radius: var(--frog-radius-sm) var(--frog-radius-lg) var(--frog-radius-sm) var(--frog-radius-sm); }
+.icon__label { padding: 0 var(--frog-space-1); border-radius: 2px; }
+.icon:hover .icon__label, .icon.is-on .icon__label { background: var(--frog-accent); color: var(--frog-accent-on); }
+.icon:focus-visible { outline: var(--frog-focus-ring); outline-offset: 2px; }
+
+/* stage */
+.track { position: relative; display: block; margin-left: var(--icons); }
+.stage { position: sticky; top: 0; height: 100vh; overflow: hidden; isolation: isolate; }
+.stage > :first-child { z-index: 0; }
+.stage > :last-child { z-index: 3; pointer-events: none; }
+.screen { position: absolute; z-index: 1; inset: var(--gap) var(--gap) calc(var(--task) + var(--gap)) 0; opacity: 0; pointer-events: none; }
+.screen.is-on { opacity: 1; pointer-events: auto; }
+
+/* windows */
+.win { display: flex; flex-direction: column; min-width: 0; min-height: 0; }
+.win > * { flex: 1; min-height: 0; }
+.win { position: relative; z-index: 1; }
+.win.is-front { z-index: 2; }
+.desk--aside .win--shell-side { align-self: start; }
+.win__body { overflow: auto; overscroll-behavior: auto; max-height: var(--body-max, calc(var(--desk-h) - 56px)); padding-right: var(--frog-space-1); }
+.desk { height: 100%; display: grid; gap: var(--gap); align-content: center; }
+
+/* hero desk: whoami left, image + terminal right, slightly overlapping */
+.desk--hero { grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); grid-template-rows: auto auto; align-items: start; }
+.desk--hero .win--who { grid-row: 1 / span 2; }
+.desk--hero .win--who .win__body { --body-max: calc(var(--desk-h) - 56px); }
+.desk--home .win--feature { margin-top: var(--frog-space-6); }
+.desk--home .win--shell { margin-left: calc(-1 * var(--frog-space-8)); position: relative; z-index: 2; }
+.desk--aside .win--props, .desk--aside .win--viewer, .desk--aside .win--photo { align-self: start; }
+.desk--hero:not(.desk--home):not(.desk--aside) { grid-template-columns: minmax(0, 900px); justify-content: center; }
+.win--shell .win__body { max-height: none; overflow: visible; }
+
+.desk--single { grid-template-columns: minmax(0, 960px); justify-content: center; }
+.desk--tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); --body-max: calc((var(--desk-h) - var(--gap)) / 2 - 56px); align-content: center; }
+.desk--tiles .win--lead:only-child { grid-column: 1 / -1; }
+.desk--tiles.desk--many { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.desk--projects { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.desk--projects .win--lead { grid-row: span 2; --body-max: calc(var(--desk-h) - 56px); }
+
+.viewer__img { display: block; width: 100%; height: auto; max-height: calc(var(--desk-h) / 2 - 90px); object-fit: cover; background: var(--frog-surface-sunken); }
+.win--photo .viewer__img { aspect-ratio: 1; max-height: 360px; object-fit: cover; }
+.viewer__cap { font-size: var(--frog-text-sm); }
+
+/* type inside windows */
+.h1 { margin: var(--frog-space-2) 0 var(--frog-space-4); outline: none; }
+.h1--split { display: block; }
+.h1__name { font-size: max(var(--frog-pixel-lg), min(var(--frog-pixel-2xl), 7.6vw)); line-height: .86; text-transform: uppercase; }
+.h1__handle { font-family: var(--frog-font-mono); font-size: var(--frog-text-md); color: var(--frog-text-dim); text-shadow: none; margin-left: .5em; }
+.h1__role { display: inline-block; margin-top: var(--frog-space-3); font-size: max(var(--frog-pixel-md), min(var(--frog-pixel-lg), 3vw)); line-height: 1.05; color: var(--frog-text-strong); text-shadow: none; }
+.hero__body { max-width: 70ch; }
+.h2 { margin: 0 0 var(--frog-space-4); outline: none; }
+.h3 { margin: var(--frog-space-5) 0 var(--frog-space-2); font-size: var(--frog-text-md); color: var(--frog-text-strong); font-weight: 500; }
+.h3--win { margin-top: 0; }
+.h2 + .h3--win { margin-top: var(--frog-space-2); }
+.p { margin: 0 0 var(--frog-space-3); max-width: 72ch; color: var(--frog-text-body); line-height: var(--frog-leading-normal); }
+.p strong, .list strong { color: var(--frog-text-strong); font-weight: 500; }
+.list { margin: 0 0 var(--frog-space-4); }
+.actions { display: flex; flex-wrap: wrap; gap: var(--frog-space-3); align-items: center; margin: var(--frog-space-4) 0 var(--frog-space-2); }
+.actions__links { color: var(--frog-text-dim); font-size: var(--frog-text-sm); }
+.review { margin: 0 0 var(--frog-space-3); }
+.review blockquote { margin: 0; color: var(--frog-text-strong); line-height: var(--frog-leading-normal); }
+.review blockquote p { margin: 0 0 var(--frog-space-2); }
+.review figcaption { font-size: var(--frog-text-sm); color: var(--frog-text-dim); }
+.review figcaption strong { color: var(--frog-text-body); font-weight: 500; }
+.table-wrap { overflow-x: auto; }
+.table { border-collapse: collapse; width: 100%; font-size: var(--frog-text-sm); }
+.table th, .table td { text-align: left; padding: var(--frog-space-2) var(--frog-space-3) var(--frog-space-2) 0; border-bottom: 1px solid var(--frog-border); }
+
+/* files in a folder window */
+.file { display: grid; grid-template-columns: 28px 1fr; gap: var(--frog-space-3); padding: var(--frog-space-4) var(--frog-space-2); border-top: 1px solid var(--frog-border); border-radius: var(--frog-radius-sm); }
+.file:hover { background: var(--frog-surface-raised); }
+.file__icon { width: 20px; height: 24px; margin-top: 3px; box-sizing: border-box; border: 2px solid var(--frog-accent-text); border-radius: 2px 6px 2px 2px; background: var(--frog-accent-deep); }
+.file__title { margin: 0 0 var(--frog-space-1); font-size: var(--frog-text-md); font-weight: 500; color: var(--frog-text-strong); }
+.file .p { margin-bottom: var(--frog-space-1); font-size: var(--frog-text-sm); }
+.file__meta { margin: 0; font-size: var(--frog-text-xs); color: var(--frog-text-dim); }
+.ls { white-space: nowrap; }
+.ls__year { color: var(--frog-text-dim); }
+
+/* taskbar: the navigation */
+.taskbar { position: fixed; inset: auto 0 0 0; z-index: 40; height: var(--task); display: flex; align-items: center; gap: var(--frog-space-2); padding: 0 var(--frog-space-3); background: var(--frog-surface-card); border-top: 1px solid var(--frog-border-strong); }
+.tasks { flex: 1; min-width: 0; display: flex; gap: var(--frog-space-2); overflow-x: auto; scrollbar-width: none; }
+.task { all: unset; cursor: pointer; flex: none; max-width: 220px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-family: var(--frog-font-mono); font-size: var(--frog-text-xs); color: var(--frog-text-body); padding: var(--frog-space-2) var(--frog-space-3); border: 1px solid var(--frog-border); border-radius: var(--frog-radius-sm); background: var(--frog-surface-app); }
+.task:hover { color: var(--frog-text-strong); background: var(--frog-surface-raised); }
+.task.is-on { color: var(--frog-text-strong); border-color: var(--frog-accent-dim); box-shadow: inset 0 -2px var(--frog-accent-text); }
+.task:focus-visible { outline: var(--frog-focus-ring); outline-offset: 2px; }
+.tray { flex: none; display: flex; align-items: center; gap: var(--frog-space-4); font-size: var(--frog-text-xs); color: var(--frog-text-dim); }
+.tray__lang { color: var(--frog-text-body); font-family: var(--frog-font-label); font-size: var(--frog-label-md); letter-spacing: var(--frog-tracking-caps); text-decoration: none; border: 1px solid var(--frog-border); border-radius: var(--frog-radius-sm); padding: var(--frog-space-1) var(--frog-space-2); }
+.tray__lang:hover { color: var(--frog-text-strong); }
+.tray__lang:focus-visible { outline: var(--frog-focus-ring); outline-offset: 2px; }
+
+@media (max-width: 1180px) { .desk--tiles.desk--many, .desk--projects { grid-template-columns: repeat(2, minmax(0, 1fr)); } .tray__hint { display: none; } }
+@media (max-width: 860px) {
+  :root { --icons: 0px; --gap: 10px; }
+  .icons { display: none; }
+  .screen { overflow-y: auto; overscroll-behavior: auto; inset: var(--gap) var(--gap) calc(var(--task) + var(--gap)); }
+  .desk { height: auto; min-height: 100%; grid-template-columns: minmax(0, 1fr) !important; align-content: start; }
+  .desk--hero .win--who { grid-row: auto; }
+  .desk--home .win--shell { margin-left: 0; }
+  .win__body { max-height: none; }
+  .desk--projects .win--lead { grid-row: auto; }
+}
+</style>
+</head>
+<body>
+<div id="root"></div>
+<noscript><p style="padding:2rem">This prototype needs JavaScript. The real site will render every word on the server.</p></noscript>
+<script type="module" src="app.js"></script>
+</body>
+</html>
