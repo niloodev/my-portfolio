@@ -4,7 +4,7 @@
 import { useEffect, useState } from "react";
 import {
   ArrowDownIcon, ArrowUpIcon, Breadcrumb, Button, ChevronDownIcon, ChevronRightIcon, ChevronUpIcon, ClockIcon,
-  DropdownMenu, ExternalLinkIcon, FolderIcon, IconButton, InboxIcon, Logo, MenuIcon, TerminalIcon, UserIcon,
+  DropdownMenu, ExternalLinkIcon, FolderIcon, IconButton, InboxIcon, MenuIcon, UserIcon,
   type MenuEntry,
 } from "@niloodev/frog-ui";
 import type { Ui } from "@/lib/content/types";
@@ -68,7 +68,8 @@ export function MenuBar({ data, mirrorHref }: { data: DesktopData; mirrorHref: s
   return (
     <header className="menubar">
       <a className="brand" href={base || "/"} aria-label={`niloo.dev, ${ui.home}`} aria-current={where === "home" ? "page" : undefined}>
-        <Logo name="NILOO" size="sm" cursor={false} mark={<TerminalIcon />} />
+        {/* NILoo in pixel art (career-kb canais/marca), our own build output: safe to inline. */}
+        <span className="brand__mark" aria-hidden="true" dangerouslySetInnerHTML={{ __html: data.brand }} />
       </a>
       <nav className="menus" aria-label={ui.mainNav}>
         <DropdownMenu label={ui.work} items={pages("work", ui.allWork)} trigger={trigger(ui.work, where === "work")} />

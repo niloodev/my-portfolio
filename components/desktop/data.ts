@@ -19,6 +19,8 @@ export type DesktopData = {
   next: NextEntry | null;
   /** The same page in the other language, and its section ids (the EN/PT link keeps the screen). */
   mirror: { slug: string; sections: string[] };
+  /** The brand name (NIL + the symbol for "oo"), as SVG at 2x: one pixel of it is one pixel of Silkscreen at 16 px. */
+  brand: string;
   /** The home's H1, printed by `whoami`. */
   whoami: string;
   date?: Dated;

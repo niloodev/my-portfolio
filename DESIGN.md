@@ -226,7 +226,7 @@ Package radii only: 3px for tabs, tree items, flow boxes, icons and split segmen
 ## Components
 
 ### Menu bar (pages)
-The formal route. Fixed at the top: the `NILOO_` brand (home, well background when current), Work and Projects dropdowns listing every page, About, EN/PT that keeps the current screen, and the São Paulo clock in meta type. The current menu is accent text on the well. Below 700px the menus fold into one compact menu showing the current page.
+The formal route. Fixed at the top: the **NILoo** brand (home, well background when current: `NIL` in Silkscreen with the pixel symbol for the "oo", at 2x so one pixel of it is one pixel of Silkscreen at 16 px), Work and Projects dropdowns listing every page, About, EN/PT that keeps the current screen, and the São Paulo clock in meta type. The current menu is accent text on the well. Below 700px the menus fold into one compact menu showing the current page.
 
 ### Task bar (screens)
 The "where am I" layer, always in the same place. A breadcrumb path (max 30% width, last 3 parts), one tab per screen of this page (label joins the sections on that desk), the N/M counter and up and down controls in the tray; on the last screen of a case or project, the down control becomes a primary "next case" button. Tabs are keys at rest; the active tab is pressed (well, accent-dim border, accent text, 2px down). Below 1024px the tabs and path become one menu of the screens.
@@ -347,3 +347,10 @@ At 700px and below, one window at a time: the front window fills the desk and th
 - **Caber sem rolar**: a mesa encolhe até 0,88 (piso de leitura); a cascata se achata antes de qualquer rolagem; só janelas realmente longas rolam, com esmaecido embaixo.
 - **Movimento**: CRT por janela; troca em ~320 ms (560 ms só na abertura); uma travessia só desliga a tela se segurar 60 ms; voltar logo não religa; um gesto, uma tela.
 - **Visuais (v6)**: fluxos desenhados (passo humano aceso), números em `StatTile`, medidores em `ProgressBar`, barras em `BarChart` com tabela, barras segmentadas com `--frog-series-*` e legenda, `Timeline` a partir do copy. Cada visual é uma janela (`flow.svg`, `numbers.csv`) na tela da seção que prova. Ver `design/VISUALS-STUDY.md`.
+
+### Símbolo próprio (2026-12-16, decisão do Ezequiel)
+- O `>_` em moldura (o `TerminalIcon` do frog-ui no `Logo`) saiu: é o mesmo ícone de Windows Terminal, PowerShell e Termux.
+- **Símbolo:** os olhos de um sapo saindo do rio, em pixel art 16 × 16. Os olhos são o "oo" de niloo; a barra embaixo é o `_` do cursor e a linha d'água do Nilo (no Egito antigo o sapo era o símbolo da cheia do Nilo). **Nome:** NILoo, `NIL` em Silkscreen com o símbolo no lugar do "oo".
+- **Fonte única:** `career-kb/canais/marca/simbolo/simbolo.txt`, com o estudo e as rodadas de crítica. `npm run content` traz a grade e os SVG gerados pelo kit para `content/content.json` e escreve `app/icon.svg`.
+- **Onde aparece:** barra de menu (2x), favicon (o ladrilho escuro, 16 × 16), apple-icon (10x), imagem OG (4x). Sempre em escala inteira, sem suavizar.
+

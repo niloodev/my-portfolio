@@ -57,7 +57,11 @@ export type SplitData = { label: T; parts: { label: T; value: number }[] };
 
 export type Ui = Record<string, string> & { icons: Record<string, string> };
 
+/** The brand from career-kb canais/marca: the symbol's 16 x 16 pixel grid and its generated SVGs (1 px per grid pixel). */
+export type Marca = { simbolo: string[]; "simbolo-tela": string; "nome-tela": string };
+
 export type Content = {
+  marca: Marca;
   pages: Record<string, Page>;
   visuals: Record<string, Visual[]>;
   ui: Record<Lang, Ui>;

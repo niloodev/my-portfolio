@@ -6,7 +6,8 @@
 // Usage:
 //   node scripts/build-content.mjs            write content/content.json
 //   node scripts/build-content.mjs --check    exit 1 if content/content.json is out of date
-// Copy dir: $COPY_DIR or ../career-kb/canais/portfolio/copy
+// Copy dir: $COPY_DIR or ../career-kb/canais/portfolio/copy. The brand symbol and name come from the brand kit
+// next to it (canais/marca: the pixel grid and the SVGs its `npm run icones` generates); app/icon.svg is written too.
 
 import { execFileSync } from "node:child_process";
 import { existsSync, readFileSync, readdirSync, statSync, writeFileSync, mkdirSync } from "node:fs";
@@ -173,19 +174,49 @@ if (problems.length) {
   process.exit(1);
 }
 
+// The brand (career-kb canais/marca): the symbol's pixel grid and the generated SVGs of the symbol and the name.
+const marcaDir = join(copyDir, "../../marca");
+const marcaSvg = (name) => {
+  const file = join(marcaDir, "icones/marca", `${name}.svg`);
+  if (!existsSync(file)) throw new Error(`${file} missing: run npm run icones in canais/marca`);
+  const svg = readFileSync(file, "utf8").trim();
+  // The site inlines this SVG: only plain drawing (svg, g, rect, path), never scripts, events or foreign content.
+  const tags = [...svg.matchAll(/<\/?([a-zA-Z][\w:-]*)/g)].map((m) => m[1].toLowerCase());
+  const bad = tags.filter((t) => !["svg", "g", "rect", "path"].includes(t));
+  if (bad.length || /\son\w+\s*=|javascript:|href\s*=/i.test(svg)) throw new Error(`${file}: only svg, g, rect and path without events or links (found ${bad[0] || "an event or link"})`);
+  return svg;
+};
+const symbolRows = readFileSync(join(marcaDir, "simbolo/simbolo.txt"), "utf8")
+  .split("\n")
+  .filter((l) => l.trim() && !l.startsWith("#"));
+if (symbolRows.length !== 16 || symbolRows.some((r) => r.length !== 16)) problems.push("canais/marca/simbolo/simbolo.txt: the grid is not 16 x 16");
+const marca = {
+  simbolo: symbolRows,
+  "simbolo-tela": marcaSvg("simbolo-tela"),
+  "nome-tela": marcaSvg("nome-tela"),
+};
+if (problems.length) {
+  console.error(problems.join("\n"));
+  process.exit(1);
+}
+
 const sorted = Object.fromEntries(Object.entries(pages).sort(([a], [b]) => a.localeCompare(b)));
-const json = JSON.stringify({ pages: sorted, visuals, ui, llms }, null, 1) + "\n";
+const json = JSON.stringify({ pages: sorted, visuals, ui, llms, marca }, null, 1) + "\n";
+// The favicon: the symbol on its dark tile, 16 x 16, crisp at any integer scale.
+const iconFile = join(root, "app/icon.svg");
+const icon = marca["simbolo-tela"] + "\n";
 
 if (check) {
   const current = existsSync(outFile) ? readFileSync(outFile, "utf8") : "";
-  if (current !== json) {
-    console.error("content/content.json is out of date: run npm run content");
+  if (current !== json || !existsSync(iconFile) || readFileSync(iconFile, "utf8") !== icon) {
+    console.error("content/content.json or app/icon.svg is out of date: run npm run content");
     process.exit(1);
   }
   console.log("content/content.json is up to date");
 } else {
   mkdirSync(dirname(outFile), { recursive: true });
   writeFileSync(outFile, json);
+  writeFileSync(iconFile, icon);
   const en = Object.values(pages).filter((p) => p.lang === "en").length;
   console.log(`content/content.json: ${Object.keys(pages).length} pages (${en} EN, ${Object.keys(pages).length - en} PT)`);
 }

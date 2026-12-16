@@ -11,6 +11,8 @@
 .brand { display: inline-flex; align-items: center; margin-right: var(--frog-space-3); padding: 2px var(--frog-space-1); border-radius: var(--frog-radius-sm); text-decoration: none; }
 .brand[aria-current="page"] { background: var(--frog-surface-well); }
 .brand:focus-visible { outline: var(--frog-focus-ring); outline-offset: 2px; }
+.brand { padding: 6px var(--frog-space-2); }
+.brand__mark svg { display: block; image-rendering: pixelated; }
 .menus { display: flex; align-items: center; gap: var(--frog-space-1); }
 .menu.is-on { color: var(--frog-accent-text); background: var(--frog-surface-well); }
 .menubar__end { margin-left: auto; display: flex; align-items: center; gap: var(--frog-space-4); }

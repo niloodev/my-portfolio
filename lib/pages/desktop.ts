@@ -1,6 +1,7 @@
 // Builds the desktop's data for one page on the server (see components/desktop/data.ts).
 import type { DesktopData } from "@/components/desktop/data";
 import { content, getPage, listing, mirrorOf } from "@/lib/content";
+import { scaleSvg } from "@/lib/brand";
 import { visualsFor } from "@/lib/desk/screens";
 import { datedOf } from "@/lib/seo";
 import { plain } from "@/lib/markdown";
@@ -24,6 +25,7 @@ export function desktopData(slug: string): DesktopData {
     projects,
     next: kind && at >= 0 ? { ...list[(at + 1) % list.length], kind } : null,
     mirror: { slug: mirror.slug, sections: mirror.sections.map((s) => s.id) },
+    brand: scaleSvg(content.marca["nome-tela"], 2),
     whoami: plain(getPage(inLang("/", page.lang)).h1),
     date: datedOf(page),
   };

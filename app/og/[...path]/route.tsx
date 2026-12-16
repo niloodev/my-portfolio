@@ -2,6 +2,7 @@ import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { ImageResponse } from "next/og";
 import { content } from "@/lib/content";
+import { scaleSvg } from "@/lib/brand";
 import { OG_SIZE, ogImagePath } from "@/lib/seo";
 
 // One Open Graph image per page and language (36), from the page's og_image_text. Built at build time.
@@ -20,11 +21,13 @@ export async function GET(_: Request, { params }: { params: Promise<{ path: stri
   const page = byPath().get(`/og/${path.join("/")}`);
   if (!page) return new Response("Not found", { status: 404 });
   const [lead, ...rest] = (page.meta.og_image_text || page.h1).split(/\s+·\s+/);
-  const [mono, monoBold, label] = await Promise.all([
+  const [mono, monoBold] = await Promise.all([
     font("jetbrains-mono/files/jetbrains-mono-latin-400-normal.woff"),
     font("jetbrains-mono/files/jetbrains-mono-latin-700-normal.woff"),
-    font("silkscreen/files/silkscreen-latin-400-normal.woff"),
   ]);
+  // The brand name (NIL + the symbol for "oo"), pixel art at 4x.
+  const brand = scaleSvg(content.marca["nome-tela"], 4);
+  const [bw, bh] = brand.match(/width="(\d+)" height="(\d+)"/)!.slice(1).map(Number);
   // frog-ui tokens, as literals (the image is rendered outside the page's CSS).
   const c = { app: "#0c0e12", card: "#14171d", border: "#3a414d", green: "#4ee98a", strong: "#e8ecf1", body: "#9aa4b2", dim: "#8791a1" };
   return new ImageResponse(
@@ -32,7 +35,8 @@ export async function GET(_: Request, { params }: { params: Promise<{ path: stri
       <div style={{ width: "100%", height: "100%", display: "flex", flexDirection: "column", background: c.app, padding: 56, fontFamily: "Mono" }}>
         <div style={{ display: "flex", flexDirection: "column", flexGrow: 1, background: c.card, border: `2px solid ${c.border}`, borderRadius: 12 }}>
           <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", padding: "18px 28px", borderBottom: `2px solid ${c.border}` }}>
-            <span style={{ fontFamily: "Label", fontSize: 30, color: c.green }}>{">_ NILOO"}</span>
+            {/* eslint-disable-next-line @next/next/no-img-element -- rendered by ImageResponse, not the page */}
+            <img src={`data:image/svg+xml;base64,${Buffer.from(brand).toString("base64")}`} width={bw} height={bh} alt="NILOO" />
             <span style={{ fontSize: 24, color: c.dim }}>{`www.niloo.dev${page.slug === "/" ? "" : page.slug}`}</span>
           </div>
           <div style={{ display: "flex", flexDirection: "column", justifyContent: "center", flexGrow: 1, padding: "0 48px", gap: 22 }}>
@@ -51,7 +55,6 @@ export async function GET(_: Request, { params }: { params: Promise<{ path: stri
       fonts: [
         { name: "Mono", data: mono, weight: 400, style: "normal" },
         { name: "Mono", data: monoBold, weight: 700, style: "normal" },
-        { name: "Label", data: label, weight: 400, style: "normal" },
       ],
     },
   );
