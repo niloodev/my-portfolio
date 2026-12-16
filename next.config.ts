@@ -5,6 +5,16 @@ const nextConfig: NextConfig = {
   experimental: { globalNotFound: true },
   poweredByHeader: false,
   // Markdown mirror of every page for agents (handoff-etapa2 §5): /about.md, /pt/work/x.md, /index.md.
+  // bootstrap-architecture-atomic was renamed tadpole-kit (2026-12-16): old links and the Markdown mirror keep working.
+  async redirects() {
+    return ["", "/pt"].flatMap((locale) =>
+      ["", ".md"].map((ext) => ({
+        source: `${locale}/projects/bootstrap-architecture-atomic${ext}`,
+        destination: `${locale}/projects/tadpole-kit${ext}`,
+        permanent: true,
+      })),
+    );
+  },
   async rewrites() {
     return [{ source: "/:path(.+)\\.md", destination: "/md/:path" }];
   },
