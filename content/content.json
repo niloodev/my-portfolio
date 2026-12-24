@@ -1255,6 +1255,7 @@
     "schema_type": "SoftwareSourceCode",
     "code_repository": "https://github.com/niloodev/my-portfolio",
     "programming_language": "TypeScript",
+    "license": "https://opensource.org/licenses/MIT",
     "published": "2026-12-24"
    },
    "h1": "niloo-mcp: a portfolio MCP server for your AI agent",
@@ -2979,6 +2980,7 @@
     "schema_type": "SoftwareSourceCode",
     "code_repository": "https://github.com/niloodev/my-portfolio",
     "programming_language": "TypeScript",
+    "license": "https://opensource.org/licenses/MIT",
     "published": "2026-12-24"
    },
    "h1": "niloo-mcp: o servidor MCP de um portfólio, para o seu agente de IA",

@@ -130,6 +130,10 @@ This application uses the following open-source packages:
 - [Vitest](https://vitest.dev/) and [Playwright](https://playwright.dev/) with [axe](https://github.com/dequelabs/axe-core) (unit, end-to-end and accessibility tests)
 - [ESLint](https://eslint.org/) (Javascript [linter](https://sourcelevel.io/blog/what-is-a-linter-and-why-your-team-should-use-it))
 
+## License
+
+The code is under the [MIT license](LICENSE). The rest is mine and stays out of it: the texts of the site (`content/`), my photo, my name and brand mark, and the images of the projects (`public/`). Use the code as you like, and put your own story in it.
+
 ## Author
 
 **made by niloodev | Ezequiel Nilo**
