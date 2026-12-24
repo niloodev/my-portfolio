@@ -77,7 +77,7 @@ describe("the tools", () => {
     for (const slug of Object.keys(content.pages)) {
       const { text, isError } = await call("get_page", { slug });
       expect(isError, slug).toBe(false);
-      expect(text, slug).toContain(`Canonical: https://www.niloo.dev${slug === "/" ? "" : slug}\n`);
+      expect(text, slug).toContain(`${content.mcp[content.pages[slug].lang].canonical}: https://www.niloo.dev${slug === "/" ? "" : slug}\n`);
       expect(text, slug).not.toMatch(/\]\(\//);
     }
   });
@@ -85,7 +85,7 @@ describe("the tools", () => {
     for (const raw of ["work/okn-news-portals", "/work/okn-news-portals/", "https://www.niloo.dev/work/okn-news-portals#result", "/work/okn-news-portals.md"])
       expect(toSlug(raw)).toBe("/work/okn-news-portals");
     for (const raw of ["/", "", "https://niloo.dev", "/index.md"]) expect(toSlug(raw)).toBe("/");
-    expect((await call("get_page", { slug: "/about", lang: "pt" })).text).toContain("Canonical: https://www.niloo.dev/pt/about");
+    expect((await call("get_page", { slug: "/about", lang: "pt" })).text).toContain("URL canônica: https://www.niloo.dev/pt/about");
     expect((await call("get_page", { slug: "/pt/about", lang: "en" })).text).toContain("Canonical: https://www.niloo.dev/about");
   });
   it("get_page only knows the pages of the site", async () => {
