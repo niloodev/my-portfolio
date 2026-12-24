@@ -74,6 +74,14 @@ export const useWm = () => {
 const FLOOR = 0.88; // reading floor: 14 px body text never goes below ~12 px
 export function fitDesk(desk: HTMLElement | null) {
   if (!desk) return 1;
+  // Measuring opens every window, and an open window has no scroll: each one goes back to where it was. Without this, the
+  // first press on a button of a scrolled window that was not in front misses it.
+  const tops = [...desk.querySelectorAll<HTMLElement>(".win__body")].filter((b) => b.scrollTop > 0).map((b) => [b, b.scrollTop] as const);
+  const s = fit(desk);
+  tops.forEach(([b, top]) => (b.scrollTop = top));
+  return s;
+}
+function fit(desk: HTMLElement) {
   const screen = desk.parentElement!; // a desk is always rendered inside its screen
   const H = desk.clientHeight ? screen.clientHeight - (desk.offsetTop || 0) : 0;
   const W = screen.clientWidth;

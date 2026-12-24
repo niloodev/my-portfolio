@@ -51,3 +51,10 @@ Uma tela = uma seção do copy (um `##`). Home: hero, featured work, open source
 - **Saída:** × na aba `devland.3d`, Esc (sem cartão aberto), a aba da própria tela, ou o último pedido do sapo, que abre "Technical decisions". Fechada sem trocar de tela, o foco volta para o botão que a ligou.
 - **Por baixo:** a tela fica `inert` e invisível. Se a página rolar nesse meio tempo, volta para a tela em que estava.
 - **Sem JS, com o não ou sem WebGL:** a janela mostra a imagem e a mesma história em texto. **Movimento reduzido:** corte seco.
+
+### O mapa do Onofre (`onofre.exe`, 2026-12-24)
+- **Mesma entrada e saída** da `devland.3d` (`components/desktop/useDeskApp.ts`), sem 3D e sem cartão de permissão: o botão "Ser o Onofre" já é o sim. A saída do fim abre "Result".
+- **Um papel só:** a pessoa é o agente do começo ao fim. Ela lê, escreve e propõe; quem aprova é outra pessoa, e o que vem depois acontece sozinho.
+- **O mapa:** Slack à esquerda, a caixa do agente no meio, o código e os sistemas de fora à direita, e embaixo o que está fora do alcance dele (banco, pessoa, worker, canal). Tudo que anda passa por uma linha.
+- **Setas e Page Up/Down** rolam a caixa em que estão, nunca trocam de tela. Em tela baixa o mapa inteiro rola; no celular as caixas em volta viram etiquetas.
+- **Movimento reduzido:** sem bytes; a linha e a caixa acesas contam o caminho.

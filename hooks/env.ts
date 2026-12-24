@@ -22,6 +22,8 @@ function useMedia(query: string) {
     () => false,
   );
 }
+/** A phone shows one window at a time. */
+export const usePhone = () => useMedia(MOBILE);
 export const useReducedMotion = () => useMedia(REDUCED);
 
 /** Read at event time (handlers and timers), never during render. */

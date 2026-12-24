@@ -8,7 +8,7 @@ import { Blocks, Entry, MailField, Para, Quote, inline } from "@/components/cont
 import { SceneWin } from "@/components/visuals/Scene";
 import { SimWin } from "@/components/visuals/Sim";
 import { VisualBody } from "@/components/visuals/Visuals";
-import { useHydrated } from "@/hooks/env";
+import { useHydrated, usePhone } from "@/hooks/env";
 import type { Ui } from "@/lib/content/types";
 import {
   IMAGES, VW, baseTitle, colsStyle, fileName, packColumns, projItems, shortName, visualHash,
@@ -51,6 +51,7 @@ function DocWin({ s, ui, order, folder, wide, lead }: { s: DeskSection; ui: Ui; 
 function PartsDesk({ s, data }: { s: DeskSection; data: DesktopData }) {
   const { api, refit } = useWm();
   const hydrated = useHydrated();
+  const phone = usePhone();
   const { ui } = data;
   const ps = parts(s.blocks);
   const lead = ps[0].title ? null : ps[0];
@@ -113,7 +114,10 @@ function PartsDesk({ s, data }: { s: DeskSection; data: DesktopData }) {
           <div className="parts-doc">
             {items.map((p, i) => (
               <article key={i} className={i === sel ? "is-on" : ""} aria-hidden={closed(i) ? "true" : undefined} inert={closed(i) || undefined}>
-                <h3 className="h3 h3--win">{p.title}</h3>
+                {/* On a phone the folder, with the title of the section, is behind this window. */}
+                <h3 className="h3 h3--win" aria-level={phone ? 2 : undefined}>
+                  {p.title}
+                </h3>
                 <Blocks blocks={p.blocks} k={`${s.id}${i}`} ui={ui} />
               </article>
             ))}

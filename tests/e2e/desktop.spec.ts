@@ -187,3 +187,14 @@ test("the server HTML already has a window in front (a phone shows it before hyd
   const html = await (await request.get("/")).text();
   expect(html).toMatch(/class="[^"]*\bwin is-front\b/);
 });
+
+for (const [width, height] of [[1350, 940], [412, 823]])
+  test(`the titles are in order and the names say what is on screen, at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height });
+    for (const url of ["/projects/niloo-mcp", "/pt/work/onofre-ai-sales-agent"]) {
+      await page.goto(url);
+      await expect(page.locator(".screen.is-on[data-settled]")).toBeVisible();
+      const { violations } = await new AxeBuilder({ page }).withRules(["heading-order", "label-content-name-mismatch"]).analyze();
+      expect(violations.map((v) => `${v.id}: ${v.nodes[0].html}`), url).toEqual([]);
+    }
+  });

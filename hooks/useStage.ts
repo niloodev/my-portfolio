@@ -26,7 +26,7 @@ const scrollBodies = (i: number, dir: number) =>
     b.scrollTop = dir > 0 ? 0 : b.scrollHeight;
   });
 
-/** What may be running over the screens (devland.3d): the wheel, the keys and the scroll are not for them meanwhile, only a deliberate move is. */
+/** What may be running over the screens (devland.3d, onofre.exe): the wheel, the keys and the scroll are not for them meanwhile, only a deliberate move is. */
 export type Over = {
   on: boolean;
   /** The stage goes to another screen. */

@@ -32,7 +32,7 @@
   - `llms.txt`, a Markdown mirror of each page (`/about.md`) and one Open Graph image per page.
 - It is also a **public MCP server**, at `https://www.niloo.dev/mcp`, with 6 read-only tools: five read the same content, and one only writes a draft of an email to me. To connect it: `claude mcp add --transport http niloo https://www.niloo.dev/mcp`. The code is in `lib/mcp/` and `app/mcp/`.
 - `curl -L niloo.dev` prints any page as text for a terminal, in windows drawn with box characters (`lib/ansi.ts`).
-- Two projects run inside their own pages: `onofre.exe`, a scripted simulation where the visitor approves or rejects what the agent proposed, and `devland.3d`, the islands of frog-devland drawn in blocks with three.js. The 3D takes the whole desk, and nothing of it is downloaded before a yes (`design/STAGE.md`).
+- Two projects run inside their own pages: `onofre.exe`, a scripted story where the visitor is the agent and sees, on a map, what it can read and what is out of its reach, and `devland.3d`, the islands of frog-devland drawn in blocks with three.js. Each one takes the whole desk, and nothing of it is downloaded before the visitor opens it (`design/STAGE.md`).
 - I designed it in a separate HTML prototype first, refined over seven critique rounds (`design/`), then ported it here with tests that prove it behaves the same.
 - I instrumented it with **Vercel Analytics** and **Speed Insights**.
 
@@ -84,7 +84,7 @@ app/
   robots.txt/, llms.txt/, sitemap.ts
   desktop.css          # the desktop, ported as is from the prototype
 components/
-  desktop/             # menu bar, task bar, windows, screens, desks, terminal, the 3D islands
+  desktop/             # menu bar, task bar, windows, screens, desks, terminal, the map of onofre.exe, the 3D islands
   content/             # the copy's blocks (paragraphs, lists, quotes, entries)
   visuals/             # flows, reports, meters, splits, bars, the timeline, onofre.exe and devland.3d
 hooks/                 # the stage (screen switching) and browser facts
@@ -94,7 +94,8 @@ lib/
   seo/                 # metadata, alternates and JSON-LD
   mcp/                 # the tools and the search of the MCP server
   devland/             # devland.3d: the story, the order of things and the drawing
-  ansi.ts, sim.ts      # the pages as terminal text; the states of onofre.exe
+  onofre/              # onofre.exe: the story and the lines of the map
+  ansi.ts              # the pages as terminal text
 content/content.json   # the copy, generated
 design/                # the HTML prototype, its critiques, the handoff to this app and the checker of the 3D scene
 scripts/               # content build, SEO check, parity and performance tools

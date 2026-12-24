@@ -34,7 +34,7 @@ Um dev fullstack que constrói servidores MCP e agentes de IA que agem com segur
 
 ## Brand Commitments
 - Nome da entidade: **"Ezequiel Nilo (niloodev)"**; `niloo` só como marca visual e no domínio.
-- **Sem sapo** no site (decisão de 2026-12-15): nem modelo 3D de enfeite, nem mascote. O frog-ui segue como a biblioteca, não como tema. **3D só como demonstração de projeto** (decisão de 2026-12-24): `devland.3d`, na página do frog-devland, carregado quando a pessoa diz sim ao cartão de permissão. Ligada, a cena toma a área de trabalho: as janelas saem e as ilhas flutuam no lugar, como o app faz no Windows. Na home, só o atalho. O Wooglet aparece ali porque é parte do app, não mascote do site.
+- **Sem sapo** no site (decisão de 2026-12-15): nem modelo 3D de enfeite, nem mascote. O frog-ui segue como a biblioteca, não como tema. **3D só como demonstração de projeto** (decisão de 2026-12-24): `devland.3d`, na página do frog-devland, carregado quando a pessoa diz sim ao cartão de permissão. Ligada, a cena toma a área de trabalho: as janelas saem e as ilhas flutuam no lugar, como o app faz no Windows. Na home, só o atalho. O `onofre.exe` também toma a mesa, sem 3D e sem personagem: um mapa em que a pessoa é o agente. O Wooglet aparece ali porque é parte do app, não mascote do site.
 - Destaque: **o verde do frog-ui** (decidido em 2026-12-15, depois de testar um vinho próprio).
 - Voz: primeira pessoa, fato logo depois da afirmação, humor como tempero, nunca no lugar da prova. Sem regra de negócio de clientes.
 

@@ -20,7 +20,7 @@ type Props = {
   resume: boolean;
   boot: boolean;
   quick: boolean;
-  /** Something else has the whole desk (devland.3d): nothing here can be reached. */
+  /** Something else has the whole desk (devland.3d, onofre.exe): nothing here can be reached. */
   covered: boolean;
   data: DesktopData;
   seed: TerminalLine[];

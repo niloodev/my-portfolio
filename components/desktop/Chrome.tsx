@@ -91,7 +91,7 @@ export function MenuBar({ data, mirrorHref }: { data: DesktopData; mirrorHref: s
             }
           />
         </span>
-        <Button variant="ghost" size="sm" className="lang" href={mirrorHref} hrefLang={other} lang={other} aria-label={ui.other}>
+        <Button variant="ghost" size="sm" className="lang" href={mirrorHref} hrefLang={other} lang={other} aria-label={`${ui.other} (${ui.otherShort})`}>
           {ui.otherShort}
         </Button>
         <Clock lang={page.lang} ui={ui} />
@@ -105,7 +105,7 @@ type TaskBarProps = {
   screens: TaskScreen[];
   target: number;
   goTo: (i: number) => void;
-  /** What has the whole desk now (devland.3d): it is the open task, and its × gives the desk back. */
+  /** What has the whole desk now (devland.3d, onofre.exe): it is the open task, and its × gives the desk back. */
   app: { name: string; close: () => void } | null;
 };
 export function TaskBar({ data, screens, target, goTo, app }: TaskBarProps) {
@@ -130,7 +130,6 @@ export function TaskBar({ data, screens, target, goTo, app }: TaskBarProps) {
             className={"task" + (i === target && !app ? " is-on" : "")}
             aria-current={i === target && !app ? "step" : undefined}
             title={s.full}
-            aria-label={s.full}
             onClick={(e) => {
               e.preventDefault();
               goTo(i);

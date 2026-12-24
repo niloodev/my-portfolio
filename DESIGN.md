@@ -257,7 +257,7 @@ Each visual is a window on the desk of the section it proves, tied to one decisi
 - **Segmented bar**: one whole in up to 6 parts, one hue (see The One Hue Split Rule), the amount printed on parts of 8% or more, a legend with every amount.
 - **Bars** (`BarChart` in rows): comparing magnitudes, with values and the data table.
 - **Timeline** (`Timeline`): built from the bold lead-ins of the copy itself.
-- **Simulator** (`onofre.exe`): a scripted approval in a terminal, with the states above it and a note that it is a simulation. Without JS it is an ordered list.
+- **Simulator** (`onofre.exe`): the start of the story and a button that opens the map, which takes the desk (`design/STAGE.md`). The visitor is the agent: its box is the only window of the map and the only one with the green edge. What travels over the lines is a train of bytes, amber on the way out, green when it brings something, red when it is refused; its name is written in the box of the code, never on the line. A note says that it is a made-up story. Without JS the same story is text.
 - **Scene** (`devland.3d`): a picture and a permission card; after a yes it takes the desk (`design/STAGE.md`). After a no, on failure or without JS, the same story is text.
 
 ### Named Rules
@@ -297,7 +297,7 @@ At 700px and below, one window at a time: the front window fills the desk and th
 - **Don't** draw a chart for a single number, a pie or donut, or any figure the copy does not carry.
 - **Don't** color a segmented bar with rival series.
 - **Don't** use the frog mark, a mascot or decorative 3D. The one 3D scene is `devland.3d`, in the frog-devland page: it demonstrates the project, loads only after a yes, and takes the colors of its labels, cards and screens from the tokens. While it runs it has the whole desk (see `design/STAGE.md`); amber marks the problems, and red the dangerous approval, as in the app.
-- **Don't** use danger red for anything but errors (and the dangerous approval of `devland.3d`), or cyan for anything but links.
+- **Don't** use danger red for anything but errors and refusals (`onofre.exe`, and the dangerous approval of `devland.3d`), or cyan for anything but links.
 - **Don't** replay the power on when returning to the screen that is still visible.
 
 ## Decisions log

@@ -2,7 +2,7 @@
 // onofre.exe over the whole desk: a map with the agent, which is the visitor, in the middle. At one side the people, at the
 // other the systems that it can only read, and below what is out of its reach. What can happen is in lib/onofre/story.ts
 // (scripted: no model, no network); here is how it looks, and what travels over the lines.
-import { type ReactNode, useCallback, useEffect, useLayoutEffect, useMemo, useReducer, useRef, useState } from "react";
+import { type KeyboardEvent, type ReactNode, useCallback, useEffect, useLayoutEffect, useMemo, useReducer, useRef, useState } from "react";
 import { Button, Window } from "@niloodev/frog-ui";
 import { prefersReduced } from "@/hooks/env";
 import { inLanguage } from "@/lib/content/language";
@@ -17,6 +17,8 @@ const STEP: Partial<Record<Phase, number>> = { reading: 900, calling: 1700, deci
 const WAY: Partial<Record<Phase, number>> = { reading: 800, calling: 1600, deciding: 900, returned: 1100, approved: 900, executing: 900 };
 /** The bytes that go over a line, and the ms between one and the next. */
 const BYTES = 14, GAP = 17;
+/** The keys of the stage change screens, so here the ones that scroll are answered by the box they are pressed in. */
+const SCROLL: Record<string, number> = { ArrowDown: 48, ArrowUp: -48, PageDown: 200, PageUp: -200 };
 const LANE = ["db", "person", "worker", "channel"] as const;
 
 function Head({ s, t }: { s: State; t: SimText }) {
@@ -72,7 +74,7 @@ export default function Xray({ v, lang, on, onReady, onClose, onLeave }: AppProp
   }, [on, phase]);
   useEffect(() => {
     if (!on) return undefined;
-    const key = (e: KeyboardEvent) => {
+    const key = (e: globalThis.KeyboardEvent) => {
       const el = document.activeElement;
       if (e.key !== "Escape" || e.repeat || e.defaultPrevented || (el && el !== document.body && !layer.current?.contains(el))) return; // the bars have their own Esc
       onClose();
@@ -121,6 +123,11 @@ export default function Xray({ v, lang, on, onReady, onClose, onLeave }: AppProp
   const last = s.proposals[s.proposals.length - 1];
   const draft = last ? t.drafts[last.menu ? "menu" : "clean"] : null;
 
+  const scroll = (e: KeyboardEvent<HTMLDivElement>) => {
+    if (!(e.key in SCROLL)) return;
+    e.preventDefault();
+    ((e.target as HTMLElement).closest(".head") ?? e.currentTarget).scrollBy({ top: SCROLL[e.key] });
+  };
   const small = (n: Exclude<Node, "slack" | "me">, body?: ReactNode, lit?: boolean) => (
     <section data-node={n} className={`node node--${n}` + (lit ? " is-lit" : "")} aria-label={nodes[n].name}>
       <h3>{nodes[n].name}</h3>
@@ -146,7 +153,7 @@ export default function Xray({ v, lang, on, onReady, onClose, onLeave }: AppProp
   };
 
   return (
-    <div ref={layer} className={"xray" + (on ? " is-on" : "")} role="region" aria-label={v.file} tabIndex={-1} inert={!on || undefined}>
+    <div ref={layer} className={"xray" + (on ? " is-on" : "")} role="region" aria-label={v.file} tabIndex={-1} inert={!on || undefined} onKeyDown={scroll}>
       <div className="xray__top">
         <p className="xray__say" role="status">
           {s.say.map((k) => t.says[k]).join(" ")}
