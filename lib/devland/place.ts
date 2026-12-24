@@ -62,9 +62,11 @@ export function place({ where, room: { w, h }, far, by, marks, size }: Input) {
   for (const id of NAMED) pin(`name:${id}`, id, (box) => (id === "tasks" ? box.h : -14));
   for (const id of SECRETS) pin(`secret:${id}`, id, (box) => (id === "frog" ? 0 : box.h / 2));
   const card = size("card");
+  // From far the frog is at the right end: a card with no room there opens on its other side, never over it.
+  const left = 2 * where.frog.x - where.side.x - (card?.w ?? 0), flip = far && card && where.side.x + card.w + 16 > w && left >= 8;
   if (card)
     out.set("card", {
-      x: narrow ? 8 : Math.min(w - card.w - 16, where.side.x),
+      x: narrow ? 8 : flip ? left : Math.min(w - card.w - 16, where.side.x),
       y: narrow ? Math.max(8, h - card.h - 8) : Math.max(8, Math.min(h - card.h - 16, Math.max(16, where.side.y - card.h * 0.4))),
     });
   return out;

@@ -230,7 +230,9 @@
 .sim__actions [aria-disabled="true"] { opacity: .5; cursor: progress; }
 .sim__script { padding: var(--frog-space-5); }
 /* devland.3d before it runs: a picture, and the card that asks for permission */
-.scene__picture { display: block; width: 100%; height: auto; aspect-ratio: 2 / 1; object-fit: cover; background: var(--frog-surface-sunken); }
+/* On a short screen the picture gives way: the two buttons are always in sight. */
+.scene__picture { display: block; width: 100%; height: auto; aspect-ratio: 2 / 1; max-height: max(120px, 100vh - 470px); object-fit: cover; background: var(--frog-surface-sunken); }
+@media (max-width: 700px) { .scene__picture { max-height: max(100px, 100vh - 530px); } }
 .scene__text { padding: var(--frog-space-4) var(--frog-space-5) var(--frog-space-5); }
 .scene__ask { display: grid; gap: var(--frog-space-2); margin-top: var(--frog-space-4); padding: var(--frog-space-4); border: 1px solid var(--frog-accent-dim); border-radius: var(--frog-radius-sm); background: var(--frog-surface-well); }
 .scene__ask strong { color: var(--frog-text-strong); font-weight: 500; }

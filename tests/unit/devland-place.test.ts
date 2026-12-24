@@ -37,6 +37,14 @@ describe("devland.3d labels", () => {
       }
   });
 
+  it("opens the card on the other side of the frog when there is no room, instead of over it", () => {
+    const room = { w: 1000, h: 550 }, where = { ...points(7, room), frog: { x: 640, y: 300 }, side: { x: 700, y: 330 } };
+    const x = (far: boolean, w: number) => place({ where, room: { ...room, w }, far, by: "frog", marks: [], size: (id) => (id === "card" ? { w: 330, h: 260 } : undefined) }).get("card")!.x;
+    expect(x(true, 1000)).toBe(250);
+    expect(x(true, 1200)).toBe(700);
+    expect(x(false, 1000)).toBe(654);
+  });
+
   it("puts the words over who speaks, and beside the frog when it is close", () => {
     const room = { w: 1440, h: 812 }, where = { ...points(7, room), frog: { x: 900, y: 500 }, robot: { x: 300, y: 400 }, side: { x: 960, y: 480 } };
     const bubble = (far: boolean, by: "frog" | "robot") => place({ where, room, far, by, marks: [], size: (id) => (id === "bubble" ? SIZES.bubble : undefined) }).get("bubble")!;

@@ -140,6 +140,17 @@ test("the home leads to it: the icon and run devland", async ({ page }) => {
   await expect(page.locator(".screen.is-on .win--scene")).toHaveAttribute("data-state", "shown");
 });
 
+test("the permission is whole in sight on a short screen", async ({ page }) => {
+  for (const [width, height] of [[1280, 720], [1366, 768], [1440, 900], [390, 667]] as const) {
+    await page.setViewportSize({ width, height });
+    const win = await open(page, "/pt/projects/frog-devland#devland-3d");
+    await page.waitForTimeout(300);
+    await expect(win.locator(".win__body")).not.toHaveAttribute("data-scroll", "more");
+    await expect(win.getByRole("button", { name: "Não rodar" })).toBeInViewport({ ratio: 1 });
+    await page.goto("about:blank");
+  }
+});
+
 test("on a phone the window of the scene comes to the front", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await open(page);

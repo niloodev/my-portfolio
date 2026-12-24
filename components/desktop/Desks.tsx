@@ -310,7 +310,7 @@ export function HeroDesk({ sc, data, seed }: { sc: Screen; data: DesktopData; se
     </Heading>
   );
   const lead = (
-    <Win id="hero" title={title} order={0} lead className={"win--who" + (home ? " win--home" : "")}>
+    <Win key="hero" id="hero" title={title} order={0} lead className={"win--who" + (home ? " win--home" : "")}>
       {h1}
       <div className="hero__body">
         <Blocks blocks={body} k="intro" ui={ui} date={date} />
