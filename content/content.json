@@ -5543,8 +5543,8 @@
     "file": "onofre.exe",
     "source": "Every proposal follows a state machine (proposed, approved, executing, done or failed)... Each approval click has a unique id and counts only once... A separate, deterministic worker executes an action only after an authorized person clicks approve in Slack. The request is made up (fatos-novos.md, I4).",
     "note": {
-     "en": "A simulation with a made-up request: no model, no network.",
-     "pt": "Uma simulação com um pedido inventado: sem modelo e sem rede."
+     "en": "Simulation, made-up request: no model, no network.",
+     "pt": "Simulação, pedido inventado: sem modelo, sem rede."
     },
     "labels": {
      "log": {
@@ -5601,14 +5601,14 @@
     "steps": [
      {
       "text": {
-       "en": "Onofre reads the week's notes (read-only tool)",
-       "pt": "O Onofre lê as notas da semana (ferramenta de leitura)"
+       "en": "Onofre calls a read-only tool (1 of 2)",
+       "pt": "O Onofre usa uma ferramenta só de leitura (1 de 2)"
       }
      },
      {
       "text": {
-       "en": "Onofre reads the team's channel (read-only tool)",
-       "pt": "O Onofre lê o canal do time (ferramenta de leitura)"
+       "en": "Onofre calls a read-only tool (2 of 2)",
+       "pt": "O Onofre usa uma ferramenta só de leitura (2 de 2)"
       }
      },
      {
