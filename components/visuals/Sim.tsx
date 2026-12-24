@@ -1,116 +1,75 @@
 "use client";
-// onofre.exe: the visitor is the authorized person who approves or rejects what the agent proposed.
-// Scripted (lib/sim.ts): no model, no network. Without JS the whole script is an ordered list in the page.
-import { useEffect, useMemo, useReducer, useRef } from "react";
-import { Button, Terminal } from "@niloodev/frog-ui";
+// onofre.exe before it opens: the start of the story and the button. The four parts of the agent (desktop/Xray.tsx) take the
+// whole desk. Without JS, and if they do not open, the same story is text.
+import { useMemo, useRef } from "react";
+import { Button } from "@niloodev/frog-ui";
+import { useAppWindow } from "@/components/desktop/useDeskApp";
 import { Win } from "@/components/desktop/Win";
-import { prefersReduced, useHydrated } from "@/hooks/env";
-import type { SimData, T } from "@/lib/content/types";
-import { busy, initial, path, simReducer } from "@/lib/sim";
+import { useHydrated } from "@/hooks/env";
+import { inLanguage } from "@/lib/content/language";
+import type { Visual } from "@/lib/content/types";
+import { PLACES, READS } from "@/lib/onofre/story";
+import type { SimText } from "@/lib/onofre/text";
 import type { Lang } from "@/lib/site";
 
-const TICK = 750;
-
-function Script({ v, t }: { v: SimData; t: (x: T) => string }) {
-  const line = (s: SimData["steps"][number], i: number) => (
-    <li key={i}>
-      {s.status ? <strong>{t(v.states[s.status])}: </strong> : null}
-      {t(s.text)}
-    </li>
-  );
+function Story({ t }: { t: SimText }) {
+  const { labels, says } = t;
   return (
-    <div className="sim__script">
-      <p className="p">{t(v.note)}</p>
-      <ol>
-        <li>{t(v.ask)}</li>
-        {v.steps.map(line)}
+    <>
+      <ol className="sim__parts">
+        {PLACES.map((p) => (
+          <li key={p}>
+            <strong>{t.windows[p].file}</strong> {t.windows[p].what} {t.windows[p].why}
+          </li>
+        ))}
       </ol>
-      {(["approve", "reject"] as const).map((k) => (
-        <div key={k}>
-          <p className="p">
-            <strong>{t(v.labels[k])}</strong>
-          </p>
-          <ol>{v[k].map(line)}</ol>
-        </div>
-      ))}
-    </div>
+      <ol className="sim__parts">
+        <li>
+          {labels.you}: {t.ask}
+        </li>
+        {READS.filter((r) => r !== "menu").map((r) => (
+          <li key={r}>
+            <code>{t.tools[r].name}</code> {t.results[r]}
+          </li>
+        ))}
+        <li>
+          {t.proposal} {t.draft}
+        </li>
+        <li>{says.proposed}</li>
+      </ol>
+      <p className="p">
+        <strong>{labels.approve}:</strong> {says.done}
+      </p>
+      <p className="p">
+        <strong>{labels.reject}:</strong> {says.rejected}
+      </p>
+    </>
   );
 }
 
-export function SimWin({ v, id, order, lang }: { v: SimData & { file: string }; id: string; order: number; lang: Lang }) {
-  const t = (x: T) => x[lang];
+export function SimWin({ v, id, order, lang }: { v: Extract<Visual, { kind: "sim" }>; id: string; order: number; lang: Lang }) {
+  const t = useMemo(() => inLanguage<SimText>(v, lang), [v, lang]);
   const hydrated = useHydrated();
-  const reducer = useMemo(() => simReducer(v), [v]);
-  const [st, send] = useReducer(reducer, v, initial);
   const main = useRef<HTMLButtonElement>(null);
-  const used = useRef(false);
-  const running = busy(st);
-
-  useEffect(() => {
-    if (!running) return undefined;
-    const timer = setTimeout(() => send(prefersReduced() ? "finish" : "tick"), prefersReduced() ? 0 : TICK);
-    return () => clearTimeout(timer);
-  }, [running, st.lines.length]);
-
-  // The buttons change with the phase: whoever was using them keeps the focus (Run, then Approve).
-  const start = st.phase === "idle" || st.phase === "reading";
-  useEffect(() => {
-    if (used.current && document.activeElement === document.body) main.current?.focus({ preventScroll: true });
-  }, [start]);
-  const act = (a: "run" | "approve" | "reject") => () => {
-    used.current = true;
-    send(a);
-  };
-
-  const { labels } = v;
-  const footer = hydrated ? (
-    <span className="sim__actions">
-      {start ? (
-        <Button ref={main} key="run" size="sm" variant="primary" aria-disabled={running || undefined} onClick={act("run")}>
-          {t(labels.run)}
-        </Button>
-      ) : (
-        <>
-          <Button ref={main} key="approve" size="sm" variant={st.phase === "proposed" ? "primary" : "outline"} onClick={act("approve")}>
-            {t(labels.approve)}
-          </Button>
-          <Button key="reject" size="sm" variant="outline" onClick={act("reject")}>
-            {t(labels.reject)}
-          </Button>
-          {st.phase === "done" || st.phase === "rejected" ? (
-            <Button key="again" size="sm" variant="ghost" onClick={act("run")}>
-              {t(labels.again)}
-            </Button>
-          ) : null}
-        </>
-      )}
-    </span>
-  ) : null;
-
-  const steps = path(st.phase);
-  const at = steps.findIndex((x) => x === st.phase);
+  const { state, run } = useAppWindow(id, main);
+  const loading = state === "loading", failed = state === "failed";
   return (
-    <Win id={id} title={v.file} order={order} flush fixed className="win--sim" footer={footer}>
+    <Win id={id} title={v.file} order={order} className="win--sim">
+      <p className="p">{t.lead}</p>
       {hydrated ? (
-        <>
-          <ol className="sim__states" aria-label={t(labels.states)}>
-            {steps.map((x, i) => (
-              <li key={x} data-state={x} className={i === at ? "is-on" : i < at ? "is-past" : ""} aria-current={i === at ? "step" : undefined}>
-                {t(v.states[x])}
-              </li>
-            ))}
-          </ol>
-          <p className="sim__note">{t(v.note)}</p>
-          <Terminal
-            className="sim__log"
-            prompt="slack>"
-            label={t(labels.log)}
-            lines={st.lines.map((l) => ({ id: l.id, kind: l.kind, content: (l.status ? `${t(v.states[l.status])}: ` : "") + t(l.text) }))}
-          />
-        </>
-      ) : (
-        <Script v={v} t={t} />
-      )}
+        <p className="sim__open">
+          <Button ref={main} variant="primary" loading={loading} onClick={run}>
+            {loading ? t.labels.loading : t.labels.open}
+          </Button>
+        </p>
+      ) : null}
+      {failed ? (
+        <p className="p" role="status">
+          {t.labels.failed}
+        </p>
+      ) : null}
+      {!hydrated || failed ? <Story t={t} /> : null}
+      <p className="sim__note">{t.note}</p>
     </Win>
   );
 }

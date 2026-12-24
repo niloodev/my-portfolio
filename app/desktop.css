@@ -214,22 +214,14 @@
   .flow__link { height: auto; width: var(--frog-space-6); flex: none; align-self: center; }
   .flow__link > * { transform: none; }
 }
-/* onofre.exe: the states of the proposal, its log and the decision in the footer */
-.sim__states { list-style: none; margin: 0; padding: var(--frog-space-2) var(--frog-space-4) 0; display: flex; flex-wrap: wrap; gap: 0 var(--frog-space-2); font-size: var(--frog-text-xs); color: var(--frog-text-dim); }
-.sim__states li + li::before { content: ">"; content: ">" / ""; margin-right: var(--frog-space-2); color: var(--frog-text-dim); }
-.sim__states .is-past { color: var(--frog-text-body); }
-.sim__states .is-on { color: var(--frog-accent-text); font-weight: 700; }
-.sim__states .is-on[data-state="proposed"] { color: var(--frog-amber); }
-.sim__states .is-on[data-state="rejected"] { color: var(--frog-danger); }
-.sim__note { margin: 0; padding: 0 var(--frog-space-4) var(--frog-space-2); border-bottom: 1px solid var(--frog-border); font-size: var(--frog-text-xs); color: var(--frog-text-dim); }
-.sim__log.frog-terminal { height: 13rem; border: 0; border-radius: 0; }
-.win--sim .frog-window__footer { padding-inline: var(--frog-space-4); }
+/* onofre.exe before it opens */
+.sim__open { margin: var(--frog-space-4) 0 calc(var(--frog-space-3) + var(--frog-key-depth)); }
+.sim__note { margin: var(--frog-space-3) 0 0; font-size: var(--frog-text-xs); color: var(--frog-text-dim); }
+.sim__parts { margin: var(--frog-space-3) 0; padding-left: var(--frog-space-5); display: grid; gap: var(--frog-space-2); font-size: var(--frog-text-sm); }
+.sim__parts strong { color: var(--frog-text-strong); font-weight: 500; }
 /* Beside the decisions it keeps clear of the documents, which overlap the folder on purpose. */
 .desk--parts .col--folder .win--sim { margin-right: var(--overlap); }
-.desk--parts .col--folder .win--sim .win__body { padding-right: 0; }
-.sim__actions { display: flex; flex-wrap: wrap; gap: var(--frog-space-2); padding-block: var(--frog-space-1); }
-.sim__actions [aria-disabled="true"] { opacity: .5; cursor: progress; }
-.sim__script { padding: var(--frog-space-5); }
+.desk--parts .col--folder .win--sim .win__body { padding-right: var(--frog-space-5); }
 /* devland.3d before it runs: a picture, and the card that asks for permission */
 /* On a short screen the picture gives way: the two buttons are always in sight. */
 .scene__picture { display: block; width: 100%; height: auto; aspect-ratio: 2 / 1; max-height: max(120px, 100vh - 470px); object-fit: contain; background: var(--frog-surface-sunken); }
@@ -317,6 +309,108 @@
   .islands__sign { display: grid; }
   .ask { width: calc(100% - 16px); }
   .islands .islands__again { left: 8px; right: 8px; bottom: 8px; }
+}
+
+/* onofre.exe running: the four parts of the agent, one window each. Lit is the one where the story goes on. */
+.xray { position: absolute; z-index: 0; inset: var(--top) 0 var(--task) 0; overflow: hidden; outline: none; opacity: 0; box-sizing: border-box; padding: var(--gap); display: grid; grid-template: auto minmax(0, 660px) auto / minmax(0, 1360px); justify-content: center; align-content: center; gap: var(--frog-space-5) 0; color: var(--frog-text-body); }
+.xray.is-on { opacity: 1; }
+.xray p, .xray ol, .xray blockquote { margin: 0; }
+.xray ol { list-style: none; padding: 0; }
+.xray__top { display: flex; align-items: center; gap: var(--frog-space-5); min-height: 5.25rem; box-sizing: border-box; padding: var(--frog-space-3) var(--frog-space-5); background: var(--frog-surface-sunken); border: 1px solid var(--frog-border-strong); border-radius: var(--frog-radius-sm); }
+.xray__say { flex: 1; font-size: var(--frog-text-lg); line-height: 1.5; color: var(--frog-text-strong); text-wrap: pretty; }
+.xray__say strong { color: var(--frog-accent-text); font-weight: 700; }
+.xray__say::after { content: ""; display: inline-block; width: .55em; height: 1em; margin-left: .4em; vertical-align: -.12em; background: var(--frog-accent-text); }
+.xray__clock { flex: none; font-size: var(--frog-text-xl); font-variant-numeric: tabular-nums; color: var(--frog-amber); }
+.xray__acts { display: flex; flex-wrap: wrap; gap: var(--frog-space-2); padding-bottom: var(--frog-key-depth); }
+.xray__top .xray__acts { flex: none; }
+.xray__note { font-size: var(--frog-text-xs); color: var(--frog-text-dim); text-align: center; }
+.xray__tabs { display: none; }
+.xray__desk { display: grid; grid-template: minmax(0, 1.15fr) minmax(0, 1fr) / minmax(0, 1fr) minmax(0, 1.35fr) minmax(0, .95fr); gap: var(--frog-space-5) var(--gap); min-height: 0; }
+.xwin { min-width: 0; min-height: 0; display: flex; outline: none; }
+.xwin > * { flex: 1; min-width: 0; min-height: 0; display: flex; flex-direction: column; }
+.xwin--chat, .xwin--model { grid-row: span 2; }
+.xwin--worker { grid-column: 3; }
+.xwin:focus-visible > * { outline: var(--frog-focus-ring); outline-offset: 2px; }
+.xwin__body { box-sizing: border-box; height: 100%; min-height: 0; overflow: auto; padding: var(--frog-space-4); display: flex; flex-direction: column; gap: var(--frog-space-3); font-size: var(--frog-text-sm); line-height: 1.5; }
+.xwin > * > :last-child { flex: 1; min-height: 0; }
+.xwin__what { color: var(--frog-text-strong); font-size: var(--frog-text-md); text-wrap: balance; }
+.xwin__inside { all: unset; box-sizing: border-box; margin-right: var(--frog-space-2); min-height: 24px; padding: 0 var(--frog-space-2); display: inline-grid; place-items: center; cursor: pointer; font-size: var(--frog-text-xs); color: var(--frog-text-body); border: 1px solid var(--frog-border-control); border-radius: var(--frog-radius-sm); white-space: nowrap; }
+.xwin__inside:hover { color: var(--frog-text-strong); background: var(--frog-surface-raised); }
+.xwin__inside:focus-visible, .xray__tab:focus-visible, .tool:focus-visible { outline: var(--frog-focus-ring); outline-offset: 2px; }
+.xray__label { font-size: var(--frog-text-xs); color: var(--frog-text-dim); }
+.xray__idle { color: var(--frog-text-dim); }
+.xray__no { color: var(--frog-danger); }
+.xcode { display: grid; gap: var(--frog-space-3); }
+.xcode pre { margin: 0; font-family: inherit; padding: var(--frog-space-3); overflow: auto; background: var(--frog-surface-sunken); border: 1px solid var(--frog-border); font-size: var(--frog-text-sm); line-height: 1.6; color: var(--frog-accent-text); }
+.xcode code { font: inherit; }
+/* the request, on the top edge of the window where it is */
+.xray__packet { position: absolute; z-index: 2; left: 0; top: 0; padding: 3px var(--frog-space-3); font-size: var(--frog-text-xs); font-weight: 700; pointer-events: none; background: var(--frog-amber); color: var(--frog-amber-on); box-shadow: 3px 3px 0 var(--frog-surface-sunken); }
+.xray__packet.is-approved, .xray__packet.is-executing, .xray__packet.is-done { background: var(--frog-green); color: var(--frog-green-on); }
+.xray__packet.is-rejected { background: var(--frog-danger); color: var(--frog-surface-sunken); }
+/* chat */
+.chat { display: grid; gap: var(--frog-space-4); }
+.chat li { display: grid; gap: var(--frog-space-2); }
+.chat__who { color: var(--frog-accent-text); font-weight: 700; }
+.chat__who small { margin-left: var(--frog-space-2); font-size: var(--frog-text-xs); font-weight: 400; color: var(--frog-text-dim); }
+.chat blockquote { padding: var(--frog-space-3); background: var(--frog-surface-well); border: 1px solid var(--frog-border); color: var(--frog-text-strong); }
+.chat__post p { color: var(--frog-text-strong); }
+.chat__post { padding: var(--frog-space-3); border: 1px solid var(--frog-green); }
+.chat__write { margin-top: auto; display: grid; gap: var(--frog-space-3); justify-items: start; padding: var(--frog-space-3) var(--frog-space-3) calc(var(--frog-space-3) + var(--frog-key-depth)); background: var(--frog-surface-sunken); border: 1px solid var(--frog-border-control); }
+.chat__write p { color: var(--frog-text-strong); }
+.xstate { font-weight: 700; color: var(--frog-green); }
+.xstate.is-proposed { color: var(--frog-amber); }
+.xstate.is-rejected { color: var(--frog-danger); }
+/* model: the calls, what it reads and what it may ask for */
+.calls { display: flex; align-items: center; gap: var(--frog-space-3); }
+.calls__pips { display: flex; gap: 4px; }
+.calls__pips i { width: 14px; height: 10px; box-sizing: border-box; border: 1px solid var(--frog-border-control); }
+.calls__pips .is-used { background: var(--frog-amber); border-color: var(--frog-amber); }
+.stack { flex: 1 1 0; min-height: 5.5rem; overflow: auto; border: 1px solid var(--frog-border); background: var(--frog-surface-sunken); }
+.stack li { display: grid; grid-template-columns: 9.5rem minmax(0, 1fr); gap: var(--frog-space-3); padding: var(--frog-space-2) var(--frog-space-3); border-bottom: 1px solid var(--frog-border); }
+.stack small { font-size: var(--frog-text-xs); line-height: inherit; color: var(--frog-text-dim); overflow-wrap: anywhere; }
+.stack__call span { color: var(--frog-text-strong); }
+.stack small b { display: block; font-size: var(--frog-text-sm); font-weight: 700; color: var(--frog-text-strong); }
+.stack__call.is-result b, .stack__call.is-filed b { color: var(--frog-accent-text); }
+.stack__call.is-early span { color: var(--frog-danger); }
+.tools { display: grid; grid-template-columns: 1fr 1fr; gap: var(--frog-space-2); }
+.tools > p { grid-column: 1 / -1; }
+.tools__missing { font-size: var(--frog-text-xs); color: var(--frog-text-dim); }
+.tool { all: unset; box-sizing: border-box; min-height: 52px; padding: var(--frog-space-2) var(--frog-space-3); cursor: pointer; display: grid; align-content: center; gap: 2px; background: var(--frog-surface-raised); border: 1px solid var(--frog-border-strong); border-radius: var(--frog-radius-sm); box-shadow: 0 var(--frog-key-depth) 0 var(--frog-black); margin-bottom: var(--frog-key-depth); }
+.tool code { font: inherit; font-weight: 700; color: var(--frog-text-strong); }
+.tool small { font-size: var(--frog-text-xs); color: var(--frog-text-body); }
+.tool--propose { border-color: var(--frog-amber); }
+.tool--propose code { color: var(--frog-amber); }
+.tool:active { translate: 0 var(--frog-key-depth); box-shadow: none; }
+@media (hover: hover) { .tool:hover { border-color: var(--frog-accent-dim); background: var(--frog-surface-well); } .tool--propose:hover { border-color: var(--frog-amber); } }
+/* database and worker */
+.rows li { display: grid; grid-template-columns: 3.5rem minmax(0, 1fr) auto; gap: var(--frog-space-2); padding: 5px 0; border-bottom: 1px solid var(--frog-border); font-variant-numeric: tabular-nums; }
+.job li::before { content: "> "; content: "> " / ""; color: var(--frog-text-dim); }
+.job .is-ok { color: var(--frog-green); }
+@media (prefers-reduced-motion: no-preference) {
+  .xray.is-on { transition: opacity 320ms var(--frog-ease-out) 120ms; }
+  .xray__say::after { animation: xray-blink 1.1s step-end 5; }
+  .xray__packet { transition: transform 520ms var(--frog-ease-out); }
+  .stack__call, .rows li, .chat li, .job li { animation: xray-in 260ms var(--frog-ease-out); }
+}
+@keyframes xray-blink { 50% { opacity: 0; } }
+@keyframes xray-in { from { opacity: .2; transform: translateY(8px); } }
+@media (max-width: 999px), (max-height: 620px) {
+  .xray { gap: var(--frog-space-3); grid-template-rows: auto auto minmax(0, 1fr) auto; align-content: stretch; }
+  .xray__top { padding: var(--frog-space-3); min-height: 0; gap: var(--frog-space-3); }
+  .xray__say { font-size: var(--frog-text-md); }
+  .xray__clock { font-size: var(--frog-text-md); }
+  .xray__tabs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; }
+  .xray__tab { all: unset; box-sizing: border-box; min-height: 44px; display: grid; place-items: center; cursor: pointer; font-size: var(--frog-text-xs); color: var(--frog-text-body); border: 1px solid var(--frog-border-control); border-radius: var(--frog-radius-sm); }
+  .xray__tab.is-on { background: var(--frog-surface-raised); color: var(--frog-text-strong); }
+  .xray__tab.is-next { border-color: var(--frog-amber); color: var(--frog-amber); }
+  .xray__desk { display: block; }
+  .xwin { height: 100%; }
+  .xwin:not(.is-shown), .xray__packet { display: none; }
+}
+@media (max-width: 639px) {
+  .xray { padding: var(--frog-space-2); }
+  .xray__top:has(.xray__acts) { display: grid; }
+  .stack li { grid-template-columns: minmax(0, 1fr); gap: 0; }
 }
 
 /* what has the whole desk is the open task, with a × */
@@ -411,7 +505,6 @@
   .desk--parts .col--folder .win__body { padding-right: var(--frog-space-5); }
   .win--photo { width: auto; }
   .desk--parts .col--folder .win--sim { margin-right: 0; }
-  .sim__log.frog-terminal { height: min(50vh, 22rem); }
   .win--term .win__body { overflow: auto; }
   .crumbs { display: none; }
   .tasks { display: none; }

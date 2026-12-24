@@ -1,30 +1,19 @@
 "use client";
 // devland.3d over the whole desk: the islands of frog-devland float where the windows were, as the app does on Windows.
-// The only file that brings three.js along, so it is never in the first bundle (see useIslands.ts). The order of things is
+// The only file that brings three.js along, so it is never in the first bundle (see useDeskApp.ts). The order of things is
 // in lib/devland/play.ts and the drawing in scene.ts; here is what the page puts over them. Labels follow the scene at
 // every frame, so their places are written straight to the elements, never kept in state.
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { prefersReduced } from "@/hooks/env";
+import { inLanguage } from "@/lib/content/language";
 import { holdable } from "@/lib/devland/hold";
 import { type Box, NAMED, type PinId, place, SECRETS } from "@/lib/devland/place";
 import { createPlay, EMPTY, type Play, type View } from "@/lib/devland/play";
 import { createDevland, type Devland, type Spots } from "@/lib/devland/scene";
 import { HOME, type Problem, PROBLEMS } from "@/lib/devland/story";
-import { inLanguage, type SceneData, type SceneText } from "@/lib/devland/text";
-import type { Lang } from "@/lib/site";
+import type { SceneText } from "@/lib/devland/text";
+import type { AppProps, AppVisual } from "./useDeskApp";
 
-export type IslandsProps = {
-  v: SceneData & { file: string };
-  lang: Lang;
-  /** The windows are gone and the visitor is here. Before that it only gets ready. */
-  on: boolean;
-  onReady: () => void;
-  /** No WebGL, or the browser took it away. */
-  onFail: () => void;
-  onClose: () => void;
-  /** After a yes to the last request. */
-  onLeave: () => void;
-};
 type Game = { scene: Devland; play: Play };
 /** An Esc this soon after an answer was still meant for the card. */
 const ESC_CALM = 600;
@@ -77,7 +66,7 @@ function Card({ card, t, game, fit }: { card: NonNullable<View["card"]>; t: Scen
   );
 }
 
-export default function Islands({ v, lang, on, onReady, onFail, onClose, onLeave }: IslandsProps) {
+export default function Islands({ v, lang, on, onReady, onFail, onClose, onLeave }: AppProps<Extract<AppVisual, { kind: "scene" }>>) {
   const t = useMemo(() => inLanguage<SceneText>(v, lang), [v, lang]);
   const [view, setView] = useState<View>(EMPTY);
   const layer = useRef<HTMLDivElement>(null), canvas = useRef<HTMLCanvasElement>(null), game = useRef<Game | null>(null);

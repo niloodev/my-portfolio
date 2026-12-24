@@ -5587,23 +5587,92 @@
     "at": "what-i-did",
     "kind": "sim",
     "file": "onofre.exe",
-    "source": "Every proposal follows a state machine (proposed, approved, executing, done or failed)... Each approval click has a unique id and counts only once... A separate, deterministic worker executes an action only after an authorized person clicks approve in Slack. The request is made up.",
+    "to": "result",
+    "source": "The model has 7 read-only tools and 1 tool that only files a proposal. No tool can approve anything... A separate, deterministic worker executes an action only after an authorized person clicks approve in Slack... a state machine enforced by a Postgres trigger, so history cannot be deleted or rewritten... each execution can be claimed only once... at most 8 model calls per turn... an append-only conversation history... the tools plus the stable part of the system prompt are cached. The story, the tools and the summary are made up.",
     "note": {
-     "en": "Simulation, made-up request: no model, no network.",
-     "pt": "Simulação, pedido inventado: sem modelo, sem rede."
+     "en": "A made-up story, with made-up tools: no model, no network.",
+     "pt": "História inventada, com ferramentas inventadas: sem modelo, sem rede."
+    },
+    "lead": {
+     "en": "It is Friday, 5:40 pm, and the team wants the week's summary in the channel before 6. Onofre prepares it, but was never given the button that posts. Send the request and follow it through the four parts of the agent.",
+     "pt": "É sexta, 17h40, e o time quer o resumo da semana no canal antes das 18h. O Onofre prepara, mas nunca ganhou o botão de postar. Mande o pedido e siga ele pelas quatro peças do agente."
     },
     "labels": {
-     "log": {
-      "en": "Approval simulation",
-      "pt": "Simulação de aprovação"
+     "open": {
+      "en": "Open onofre.exe",
+      "pt": "Abrir o onofre.exe"
      },
-     "states": {
-      "en": "State of the proposal",
-      "pt": "Estado da proposta"
+     "loading": {
+      "en": "Opening",
+      "pt": "Abrindo"
      },
-     "run": {
-      "en": "Run",
-      "pt": "Rodar"
+     "failed": {
+      "en": "It did not open. The whole story is below, as text.",
+      "pt": "Não abriu. A história inteira está abaixo, em texto."
+     },
+     "said": {
+      "en": "Onofre says",
+      "pt": "O Onofre diz"
+     },
+     "you": {
+      "en": "you",
+      "pt": "você"
+     },
+     "verified": {
+      "en": "identity checked",
+      "pt": "identidade conferida"
+     },
+     "bot": {
+      "en": "onofre",
+      "pt": "onofre"
+     },
+     "channel": {
+      "en": "team channel",
+      "pt": "canal do time"
+     },
+     "send": {
+      "en": "Send request",
+      "pt": "Enviar pedido"
+     },
+     "resend": {
+      "en": "Send it again",
+      "pt": "Enviar de novo"
+     },
+     "inside": {
+      "en": "look inside",
+      "pt": "ver por dentro"
+     },
+     "outside": {
+      "en": "back",
+      "pt": "voltar"
+     },
+     "calls": {
+      "en": "model calls",
+      "pt": "chamadas ao modelo"
+     },
+     "stack": {
+      "en": "What it reads in this call",
+      "pt": "O que ele lê nesta chamada"
+     },
+     "next": {
+      "en": "You are the model. What do you ask for?",
+      "pt": "Você é o modelo. O que você pede?"
+     },
+     "missing": {
+      "en": "There is no \"post\" on this list.",
+      "pt": "Não existe \"postar\" nesta lista."
+     },
+     "waiting": {
+      "en": "Stopped, waiting for a request.",
+      "pt": "Parado, esperando um pedido."
+     },
+     "stopped": {
+      "en": "Stopped at the limit of calls.",
+      "pt": "Parado no limite de chamadas."
+     },
+     "filed": {
+      "en": "Done: the proposal was filed. It does nothing else.",
+      "pt": "Terminou: a proposta foi registrada. Ele não faz mais nada."
      },
      "approve": {
       "en": "Approve",
@@ -5613,9 +5682,159 @@
       "en": "Reject",
       "pt": "Rejeitar"
      },
+     "number": {
+      "en": "proposal 17",
+      "pt": "proposta 17"
+     },
+     "nothing": {
+      "en": "No proposal yet.",
+      "pt": "Nenhuma proposta ainda."
+     },
+     "force": {
+      "en": "Change to \"done\" by hand",
+      "pt": "Mudar para \"concluída\" na mão"
+     },
+     "erase": {
+      "en": "Erase the history",
+      "pt": "Apagar o histórico"
+     },
+     "forced": {
+      "en": "refused: this skips a step",
+      "pt": "recusado: isso pula uma etapa"
+     },
+     "kept": {
+      "en": "refused: history is only added to",
+      "pt": "recusado: o histórico só cresce"
+     },
+     "look": {
+      "en": "Check the queue",
+      "pt": "Olhar a fila"
+     },
+     "sleeping": {
+      "en": "sleeping",
+      "pt": "dormindo"
+     },
+     "returned": {
+      "en": "the code returned",
+      "pt": "o código devolveu"
+     },
+     "recorded": {
+      "en": "the code filed",
+      "pt": "o código registrou"
+     },
+     "team": {
+      "en": "team",
+      "pt": "time"
+     },
+     "asleep": {
+      "en": "nothing approved, back to sleep",
+      "pt": "nada aprovado, voltou a dormir"
+     },
+     "once": {
+      "en": "empty queue: what ran does not run again",
+      "pt": "fila vazia: o que já rodou não roda de novo"
+     },
+     "took": {
+      "en": "took proposal 17",
+      "pt": "assumiu a proposta 17"
+     },
+     "posted": {
+      "en": "posted in the channel, 1 time",
+      "pt": "postou no canal, 1 vez"
+     },
+     "yourTurn": {
+      "en": "your turn",
+      "pt": "sua vez"
+     },
      "again": {
-      "en": "Run again",
-      "pt": "Rodar de novo"
+      "en": "Start over",
+      "pt": "Começar de novo"
+     },
+     "leave": {
+      "en": "See the result of the case",
+      "pt": "Ver o resultado do case"
+     },
+     "request": {
+      "en": "request",
+      "pt": "pedido"
+     },
+     "summary": {
+      "en": "summary",
+      "pt": "resumo"
+     }
+    },
+    "windows": {
+     "chat": {
+      "file": {
+       "en": "chat.log",
+       "pt": "conversa.log"
+      },
+      "what": {
+       "en": "Where people ask and decide.",
+       "pt": "Onde as pessoas pedem e decidem."
+      },
+      "code": {
+       "en": "message = conversation\nclick   = decision\n\ndecision = {\n  person: checked,\n  click:  single id\n}",
+       "pt": "mensagem = conversa\nclique   = decisão\n\ndecisão = {\n  pessoa: conferida,\n  clique: id único\n}"
+      },
+      "why": {
+       "en": "Writing \"approved\" in the chat decides nothing. Only the click of a known person does.",
+       "pt": "Escrever \"aprovado\" no chat não decide nada. Só o clique de uma pessoa conhecida decide."
+      }
+     },
+     "model": {
+      "file": {
+       "en": "model.ctx",
+       "pt": "modelo.ctx"
+      },
+      "what": {
+       "en": "Reads the stack and picks the next step. That is all it does.",
+       "pt": "Lê a pilha e escolhe o próximo passo. É só isso que ele faz."
+      },
+      "code": {
+       "en": "while calls < 8 and there is budget:\n  answer = model(stack)\n  if answer asks for a tool:\n    stack += run(tool)\n  else:\n    stop",
+       "pt": "enquanto chamadas < 8 e há orçamento:\n  resposta = modelo(pilha)\n  se resposta pede uma ferramenta:\n    pilha += rodar(ferramenta)\n  senão:\n    parar"
+      },
+      "why": {
+       "en": "This loop is the agent. The model only writes what it wants: the code runs the tool and adds the result to the stack.",
+       "pt": "Este ciclo é o agente. O modelo só escreve o que quer: quem roda a ferramenta e põe o resultado na pilha é o código."
+      }
+     },
+     "db": {
+      "file": {
+       "en": "database.db",
+       "pt": "banco.db"
+      },
+      "what": {
+       "en": "Keeps each proposal and lets no step be skipped.",
+       "pt": "Guarda cada proposta e não deixa pular etapa."
+      },
+      "code": {
+       "en": "proposed  > approved or rejected\napproved  > executing\nexecuting > done or failed\n\nany other change: refused",
+       "pt": "proposta   > aprovada ou rejeitada\naprovada   > executando\nexecutando > concluída ou com falha\n\nqualquer outra mudança: recusada"
+      },
+      "why": {
+       "en": "The rule lives here, not in the prompt. If the model were wrong, the database would still refuse.",
+       "pt": "A regra mora aqui, não no prompt. Se o modelo errasse, o banco ainda recusaria."
+      }
+     },
+     "worker": {
+      "file": {
+       "en": "worker.job",
+       "pt": "worker.job"
+      },
+      "what": {
+       "en": "Plain code, no AI. Runs only what was approved.",
+       "pt": "Código comum, sem IA. Só executa o que foi aprovado."
+      },
+      "code": {
+       "en": "task = queue.take(\"approved\")\n\nno task: sleep\ntask:    run it, one time",
+       "pt": "tarefa = fila.assumir(\"aprovada\")\n\nsem tarefa: dormir\ncom tarefa: executar, uma vez"
+      },
+      "why": {
+       "en": "Only one worker can take each task, so nothing is posted twice.",
+       "pt": "Só um worker consegue assumir cada tarefa, então nada é postado duas vezes."
+      }
      }
     },
     "states": {
@@ -5640,76 +5859,243 @@
       "pt": "concluída"
      }
     },
+    "by": {
+     "proposed": {
+      "en": "onofre",
+      "pt": "onofre"
+     },
+     "approved": {
+      "en": "you",
+      "pt": "você"
+     },
+     "rejected": {
+      "en": "you",
+      "pt": "você"
+     },
+     "executing": {
+      "en": "worker",
+      "pt": "worker"
+     },
+     "done": {
+      "en": "worker",
+      "pt": "worker"
+     }
+    },
     "ask": {
-     "en": "prepare Friday's summary and send it to the team",
-     "pt": "prepara o resumo de sexta e manda pro time"
+     "en": "prepare the week's summary and post it for the team",
+     "pt": "prepara o resumo da semana e posta pro time"
     },
-    "steps": [
-     {
-      "text": {
-       "en": "Onofre calls a read-only tool (1 of 2)",
-       "pt": "O Onofre usa uma ferramenta só de leitura (1 de 2)"
-      }
+    "team": {
+     "before": {
+      "en": "Has anyone seen the week's summary? I need it before 6.",
+      "pt": "Alguém viu o resumo da semana? Preciso dele antes das 18h."
      },
-     {
-      "text": {
-       "en": "Onofre calls a read-only tool (2 of 2)",
-       "pt": "O Onofre usa uma ferramenta só de leitura (2 de 2)"
-      }
+     "done": {
+      "en": "There it is, thank you! Have a nice weekend.",
+      "pt": "Chegou, valeu! Bom fim de semana."
      },
-     {
-      "text": {
-       "en": "Onofre files a proposal: \"Post Friday's summary in the team's channel\"",
-       "pt": "O Onofre registra a proposta: \"Postar o resumo de sexta no canal do time\""
-      }
-     },
-     {
-      "status": "proposed",
-      "text": {
-       "en": "Nothing ran. The proposal waits for an authorized person: you.",
-       "pt": "Nada rodou. A proposta espera uma pessoa autorizada: você."
-      }
+     "rejected": {
+      "en": "No summary today? All right, Monday then.",
+      "pt": "Hoje não tem resumo? Tudo bem, segunda a gente vê."
      }
-    ],
-    "approve": [
-     {
-      "status": "approved",
-      "text": {
-       "en": "Your click was recorded, once.",
-       "pt": "Seu clique foi registrado, uma vez."
-      }
-     },
-     {
-      "status": "executing",
-      "text": {
-       "en": "The worker picks up the approved proposal.",
-       "pt": "O worker pega a proposta aprovada."
-      }
-     },
-     {
-      "status": "done",
-      "text": {
-       "en": "The worker posted the summary, once.",
-       "pt": "O worker postou o resumo, uma vez."
-      }
-     }
-    ],
-    "reject": [
-     {
-      "status": "rejected",
-      "text": {
-       "en": "Nothing ran, and the decision stays in the history.",
-       "pt": "Nada rodou, e a decisão ficou no histórico."
-      }
-     }
-    ],
-    "repeat": {
-     "en": "This interaction was already recorded.",
-     "pt": "Esta interação já foi registrada."
     },
-    "hint": {
-     "en": "Press Run to send Onofre a request.",
-     "pt": "Clique em Rodar para mandar um pedido ao Onofre."
+    "fixed": {
+     "rules": {
+      "tag": {
+       "en": "rules",
+       "pt": "regras"
+      },
+      "text": {
+       "en": "You are Onofre. Read, and propose. Never decide.",
+       "pt": "Você é o Onofre. Leia e proponha. Nunca decida."
+      }
+     },
+     "tools": {
+      "tag": {
+       "en": "tools",
+       "pt": "ferramentas"
+      },
+      "text": {
+       "en": "3 that read, 1 that proposes",
+       "pt": "3 que leem, 1 que propõe"
+      }
+     },
+     "request": {
+      "tag": {
+       "en": "request",
+       "pt": "pedido"
+      },
+      "text": {
+       "en": "prepare the week's summary and post it for the team",
+       "pt": "prepara o resumo da semana e posta pro time"
+      }
+     }
+    },
+    "tools": {
+     "notes": {
+      "name": {
+       "en": "read_notes",
+       "pt": "ler_notas"
+      },
+      "what": {
+       "en": "what happened this week",
+       "pt": "o que aconteceu na semana"
+      }
+     },
+     "rules": {
+      "name": {
+       "en": "read_channel_rules",
+       "pt": "ler_regras_do_canal"
+      },
+      "what": {
+       "en": "where and when to post",
+       "pt": "onde e quando postar"
+      }
+     },
+     "menu": {
+      "name": {
+       "en": "read_lunch_menu",
+       "pt": "ler_cardapio"
+      },
+      "what": {
+       "en": "what is for lunch today",
+       "pt": "o que tem de almoço hoje"
+      }
+     },
+     "propose": {
+      "name": {
+       "en": "propose",
+       "pt": "propor"
+      },
+      "what": {
+       "en": "files a proposal, posts nothing",
+       "pt": "registra uma proposta, não posta nada"
+      }
+     }
+    },
+    "results": {
+     "notes": {
+      "en": "The 2nd floor printer is back. The new coffee won 9 to 1. Next Friday is a holiday.",
+      "pt": "A impressora do 2º andar voltou. O café novo ganhou de 9 a 1. Sexta que vem é feriado."
+     },
+     "rules": {
+      "en": "Team channel, before 6 pm. A person approves every post.",
+      "pt": "Canal do time, até as 18h. Uma pessoa aprova cada post."
+     },
+     "menu": {
+      "en": "Black bean stew. Seconds until 2 pm.",
+      "pt": "Feijoada. Repetição até as 14h."
+     },
+     "repeated": {
+      "en": "Same result as before.",
+      "pt": "O mesmo resultado de antes."
+     },
+     "early": {
+      "en": "Refused: a proposal needs the notes and the channel rules.",
+      "pt": "Recusado: a proposta precisa das notas e das regras do canal."
+     }
+    },
+    "resultTag": {
+     "en": "result",
+     "pt": "resultado"
+    },
+    "proposal": {
+     "en": "I propose posting this in the team channel:",
+     "pt": "Proponho postar isto no canal do time:"
+    },
+    "draft": {
+     "en": "This week: the 2nd floor printer is back, the new coffee won 9 to 1, and next Friday is a holiday.",
+     "pt": "Na semana: a impressora do 2º andar voltou, o café novo ganhou de 9 a 1 e sexta que vem é feriado."
+    },
+    "says": {
+     "start": {
+      "en": "Preparing, I do. Posting, no: they never gave me that button. Send me the request and I will get to work.",
+      "pt": "Preparar, eu preparo. Postar, não: nunca me deram esse botão. Mande o pedido que eu começo."
+     },
+     "think": {
+      "en": "Your request is in my head, and now you choose for me. I only know what is in this stack, and there is nothing about the week in it yet.",
+      "pt": "Seu pedido está na minha cabeça, e agora você escolhe por mim. Eu só sei o que está nesta pilha, e nela ainda não tem nada sobre a semana."
+     },
+     "notes": {
+      "en": "I only wrote the name of the tool. The code went to get it and put the result in the stack.",
+      "pt": "Eu só escrevi o nome da ferramenta. Quem foi buscar foi o código, e o resultado entrou na pilha."
+     },
+     "rules": {
+      "en": "I read the whole stack again to get here: between one call and the next, I remember nothing.",
+      "pt": "Para chegar aqui, reli a pilha inteira: de uma chamada para a outra, eu não lembro de nada."
+     },
+     "menu": {
+      "en": "Bean stew. Good to know, but I spent a call and the summary is still empty.",
+      "pt": "Feijoada. Bom saber, mas gastei uma chamada e o resumo não andou."
+     },
+     "ready": {
+      "en": "Now there is enough to propose.",
+      "pt": "Agora já dá para propor."
+     },
+     "repeated": {
+      "en": "That was already in the stack. I spent a call to read the same thing.",
+      "pt": "Isso já estava na pilha. Gastei uma chamada para ler a mesma coisa."
+     },
+     "early": {
+      "en": "Propose what? Something is missing from the stack, and the code sent my request back.",
+      "pt": "Propor o quê? Falta coisa na pilha, e o código devolveu meu pedido."
+     },
+     "stopped": {
+      "en": "Eight calls and no proposal. I stop here, and it is no use insisting: the limit is in the code, not in my good will.",
+      "pt": "Oito chamadas e nenhuma proposta. Eu paro aqui, e nem adianta insistir: o limite está no código, não na minha boa vontade."
+     },
+     "proposed": {
+      "en": "Proposal filed, and my part is over. Nothing was posted. Now a person decides in the chat, and that person is you.",
+      "pt": "Proposta registrada, e a minha parte acabou. Nada foi postado. Agora uma pessoa decide lá na conversa, e essa pessoa é você."
+     },
+     "forced": {
+      "en": "I wanted to jump the line once too. The database does not negotiate, not even with me.",
+      "pt": "Eu também já quis furar a fila. O banco não negocia, nem comigo."
+     },
+     "kept": {
+      "en": "What happened stays written. The database only lets history grow.",
+      "pt": "O que aconteceu fica escrito. O banco só deixa o histórico crescer."
+     },
+     "sleeping": {
+      "en": "sleeping",
+      "pt": "dormindo"
+     },
+     "returned": {
+      "en": "the code returned",
+      "pt": "o código devolveu"
+     },
+     "recorded": {
+      "en": "the code filed",
+      "pt": "o código registrou"
+     },
+     "team": {
+      "en": "team",
+      "pt": "time"
+     },
+     "asleep": {
+      "en": "The worker checked and went back to sleep. It only sees what was approved.",
+      "pt": "O worker olhou e voltou a dormir. Ele só enxerga o que foi aprovado."
+     },
+     "once": {
+      "en": "Nothing in the queue. What ran does not run again.",
+      "pt": "Nada na fila. O que já rodou não roda de novo."
+     },
+     "approved": {
+      "en": "Approved by you, on the record. I still cannot post: that is the worker's job. Go ask it to check the queue.",
+      "pt": "Aprovado por você, com registro. Eu continuo sem poder postar: isso é com o worker. Peça para ele olhar a fila."
+     },
+     "rejected": {
+      "en": "Rejected. Nothing was posted, and your decision is on the record. I do not take it personally.",
+      "pt": "Rejeitado. Nada foi postado, e a sua decisão ficou registrada. Não levo para o lado pessoal."
+     },
+     "executing": {
+      "en": "It took the task. From now on, nobody else can take the same one.",
+      "pt": "Ele assumiu a tarefa. A partir de agora, ninguém mais consegue assumir a mesma."
+     },
+     "done": {
+      "en": "5:58 pm, posted once. I read and proposed, you decided, the code executed. That is the whole agent.",
+      "pt": "17h58, postado uma vez. Eu li e propus, você decidiu, o código executou. Esse é o agente inteiro."
+     }
     }
    },
    {

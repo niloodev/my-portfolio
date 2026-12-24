@@ -1,5 +1,6 @@
 import type { AnsiText } from "@/lib/ansi";
 import type { SceneData } from "@/lib/devland/text";
+import type { SimData } from "@/lib/onofre/text";
 import type { Lang } from "@/lib/site";
 
 export type Block =
@@ -57,21 +58,6 @@ export type Visual =
   | (VisualBase & { kind: "timeline" })
   | (VisualBase & SimData & { kind: "sim" })
   | (VisualBase & SceneData & { kind: "scene" });
-/** onofre.exe: a scripted approval. The proposal waits for the visitor, who approves or rejects it. */
-export type SimStatus = "proposed" | "approved" | "rejected" | "executing" | "done";
-export type SimStep = { text: T; status?: SimStatus };
-export type SimData = {
-  /** Always on screen: this is a simulation. */
-  note: T;
-  hint: T;
-  labels: Record<"log" | "states" | "run" | "approve" | "reject" | "again", T>;
-  states: Record<SimStatus, T>;
-  ask: T;
-  steps: SimStep[];
-  approve: SimStep[];
-  reject: SimStep[];
-  repeat: T;
-};
 export type SplitData = { label: T; parts: { label: T; value: number }[] };
 
 export type Ui = Record<string, string> & { icons: Record<string, string> };

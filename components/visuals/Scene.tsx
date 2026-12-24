@@ -4,14 +4,15 @@
 import Image from "next/image";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { Button } from "@niloodev/frog-ui";
-import { useIslandsContext } from "@/components/desktop/useIslands";
+import { useAppWindow } from "@/components/desktop/useDeskApp";
 import { Win } from "@/components/desktop/Win";
 import { useWm } from "@/components/desktop/wm";
 import { useHydrated } from "@/hooks/env";
+import { inLanguage } from "@/lib/content/language";
 import type { Visual } from "@/lib/content/types";
 import { visualHash } from "@/lib/desk/screens";
 import { ASKS, HOME, PROBLEMS } from "@/lib/devland/story";
-import { inLanguage, type SceneText } from "@/lib/devland/text";
+import type { SceneText } from "@/lib/devland/text";
 import type { Lang } from "@/lib/site";
 
 const PICTURE = { src: "/projects/devland-3d.png", width: 1600, height: 800 };
@@ -42,10 +43,10 @@ function Story({ t }: { t: SceneText }) {
 export function SceneWin({ v, id, order, lang }: { v: Extract<Visual, { kind: "scene" }>; id: string; order: number; lang: Lang }) {
   const t = useMemo(() => inLanguage<SceneText>(v, lang), [v, lang]);
   const hydrated = useHydrated();
-  const { state, returned, run } = useIslandsContext();
+  const main = useRef<HTMLButtonElement>(null);
+  const { state, run } = useAppWindow(id, main);
   const { api, on, refit } = useWm();
   const [refused, setRefused] = useState(false);
-  const main = useRef<HTMLButtonElement>(null);
   const used = useRef(false);
   const failed = state === "failed", text = !hydrated || refused || failed;
   const hash = visualHash(v);
@@ -66,15 +67,6 @@ export function SceneWin({ v, id, order, lang }: { v: Extract<Visual, { kind: "s
     return () => removeEventListener("hashchange", look);
   }, [on, api, id, hash]);
 
-  // Back from the islands, the focus is where it was: on the button that turned them on.
-  const seen = useRef(returned);
-  useEffect(() => {
-    if (seen.current === returned) return undefined;
-    seen.current = returned;
-    api.front(id);
-    const timer = setTimeout(() => main.current?.focus({ preventScroll: true }), 120); // the window is powering on
-    return () => clearTimeout(timer);
-  }, [returned, api, id]);
   useEffect(() => {
     if (used.current && text && document.activeElement === document.body) main.current?.focus({ preventScroll: true });
   }, [text]);
