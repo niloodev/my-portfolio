@@ -40,31 +40,45 @@ export const HOLD = 0.9;
 const EMPTY: View = { problems: [], bubble: null, card: null, marks: [], feed: false, far: false, idle: false, end: false };
 
 export function createPlay(scene: Devland, words: Words, show: (v: View) => void) {
-  let state: State = initial, view = EMPTY, run = 0, playing = false, pets = 0, bite: (() => void) | null = null;
+  let state: State = initial, view = EMPTY, pets = 0, bite: (() => void) | null = null;
+  /** `era` goes up when everything starts again, `run` with each thing that is said. */
+  let era = 0, run = 0, playing = false, later: Problem | null = null;
   const put = (part: Partial<View>) => show((view = { ...view, ...part }));
   const reading = (text: string) => 1.1 + text.length * 0.045;
+  /** Waits for the scene. What was waiting when the story started again, or was closed, never goes on. */
+  const after = <T>(what: Promise<T>) =>
+    new Promise<T>((next) => {
+      const mine = era;
+      void what.then((v) => mine === era && next(v));
+    });
   const say = (text: string) => {
     const mine = ++run;
     put({ bubble: text });
     scene.talk(true);
-    void scene.wait(Math.min(1.8, text.length * 0.035)).then(() => mine === run && scene.talk(false));
+    void after(scene.wait(Math.min(1.8, text.length * 0.035))).then(() => mine === run && scene.talk(false));
   };
 
   const ask = (found: string) => {
-    const a = state.ask!;
+    const a = state.ask!, danger = DANGER.includes(a);
     run++;
     scene.talk(false);
-    scene.freeze(true);
-    put({ bubble: null, card: { ask: a, danger: DANGER.includes(a), found } });
+    scene.freeze(true, danger);
+    put({ bubble: null, card: { ask: a, danger, found } });
+  };
+  /** Every problem at hand again, seen from far. */
+  const settle = () => {
+    const away = !view.far;
+    put({ bubble: null, marks: [], problems: open(state.world), idle: true, far: true });
+    if (away) scene.focus(null);
   };
   /** Back to the visitor, or to the next question about the same problem. */
   const onward = async (text: string, from: Problem | null) => {
     if (state.phase === "asking") return ask(text);
     if (state.phase === "end") {
       say(text);
-      await scene.wait(reading(text));
+      await after(scene.wait(reading(text)));
       put({ bubble: null, marks: [] });
-      await scene.go("home");
+      await after(scene.go("home"));
       put({ far: true, idle: true, end: true });
       return say(words.end);
     }
@@ -72,25 +86,24 @@ export function createPlay(scene: Devland, words: Words, show: (v: View) => void
     put({ problems: open(state.world).filter((p) => from && HOME[p] === HOME[from]), idle: true });
     say(text);
     const mine = run;
-    await scene.wait(reading(text));
-    if (mine !== run) return;
-    put({ bubble: null, marks: [], problems: open(state.world), far: true });
-    scene.focus(null);
+    await after(scene.wait(reading(text)));
+    if (mine === run) settle();
   };
 
   async function go(p: Problem) {
+    if (playing) return void (later = p); // as soon as the frog is done with what it is doing
     const next = reduce(state, { go: p });
-    if (next === state || playing) return;
+    if (next === state) return;
     state = next;
     run++;
     scene.talk(false);
     scene.hint(null);
     put({ ...EMPTY });
-    await scene.go(p);
-    if (p === "sessions") put({ marks: words.sessions.map((text, i) => ({ spot: `window${i}` as Spot, text })).filter((_, i) => i < 3 || !state.world.noted) });
-    await scene.scan(p);
+    await after(scene.go(p));
+    if (p === "sessions") put({ marks: words.sessions.map((text, i) => ({ spot: `window${i}` as Spot, text })).filter((_, i) => i === 3 || state.world.idle) });
+    await after(scene.scan(p));
     say(words.found[p]);
-    await scene.wait(1.5);
+    await after(scene.wait(1.5));
     state = reduce(state, "looked");
     ask(words.found[p]);
   }
@@ -102,20 +115,20 @@ export function createPlay(scene: Devland, words: Words, show: (v: View) => void
     scene.freeze(false);
     put({ card: null });
     if (!yes) {
-      await scene.react("no");
+      await after(scene.react("no"));
       return onward(words.refused[a], at);
     }
     if (a === "close") put({ marks: view.marks.slice(3) });
     if (a === "note") put({ marks: [] });
     if (a === "clean") {
       put({ feed: true });
-      do await Promise.race([new Promise<void>((done) => (bite = done)), scene.wait(1.5)]);
-      while (await scene.eat());
+      do await after(Promise.race([new Promise<void>((done) => (bite = done)), scene.wait(1.5)]));
+      while (await after(scene.eat()));
       bite = null;
       put({ feed: false });
-    } else await scene.act(a);
+    } else await after(scene.act(a));
     if (a === "note") put({ marks: [{ spot: "card", text: words.board }] });
-    await scene.react("yes");
+    await after(scene.react("yes"));
     state = reduce(state, "done");
     await onward(a === "shutdown" && had.containers ? words.together : words.done[a], a === "note" ? null : at); // the note took the frog to the board
   }
@@ -128,22 +141,34 @@ export function createPlay(scene: Devland, words: Words, show: (v: View) => void
     playing = true;
     if (what === "frog") {
       say(words.pet[pets++ % words.pet.length]);
-      await scene.pet();
+      await after(scene.pet());
     } else if (what === "bug") {
-      await scene.snap();
+      await after(scene.snap());
       say(words.bug);
     } else {
       say(words.duck);
-      await scene.react("no");
+      await after(scene.react("no"));
     }
     playing = false;
+    if (later) {
+      const p = later;
+      later = null;
+      return go(p);
+    }
     const mine = run;
-    await scene.wait(2.6);
-    if (mine === run && !view.end) put({ bubble: null });
+    await after(scene.wait(2.6));
+    if (mine === run && !view.end) settle();
   }
 
+  const stop = () => {
+    era++;
+    run++;
+    playing = false;
+    bite = later = null;
+  };
   return {
     start() {
+      stop();
       state = initial;
       scene.set(state.world);
       scene.focus(null);
@@ -154,33 +179,43 @@ export function createPlay(scene: Devland, words: Words, show: (v: View) => void
     answer,
     pick,
     feed: () => bite?.(),
+    /** Nothing else is said or shown. The scene is let go by who created it. */
+    dispose: stop,
   };
 }
 export type Play = ReturnType<typeof createPlay>;
 
+/** A second press only confirms after this long, so a double click is not a yes. */
+const APART = 500;
 /**
- * "Hold to run", as in the app: the yes only counts after the whole time, and letting go cancels it. For who cannot hold
- * a button down, a short press arms it and a second one confirms.
+ * "Hold to run", as in the app: the yes only counts after the whole time. For who cannot hold a button down, letting go
+ * arms it and another press confirms. Going out of the button, by pointer or by focus, cancels it all.
  */
 export function holdable(button: HTMLElement, { progress, armed, done }: { progress: (k: number) => void; armed: (on: boolean) => void; done: () => void }) {
-  let from = 0, raf = 0, timer = 0, ready = false;
+  let from = 0, raf = 0, ready = 0;
   const arm = (on: boolean) => {
-    clearTimeout(timer);
-    ready = on;
+    if (on === !!ready) return;
+    ready = on ? performance.now() : 0;
     armed(on);
-    if (on) timer = window.setTimeout(() => arm(false), 4000);
   };
   const stop = () => {
     cancelAnimationFrame(raf);
     from = 0;
   };
+  const cancel = () => {
+    if (from) {
+      stop();
+      progress(0);
+    }
+    arm(false);
+  };
   const finish = () => {
     stop();
-    clearTimeout(timer);
+    ready = 0;
     done();
   };
   const step = (now: number) => {
-    const k = Math.min(1, (now - from) / (HOLD * 1000));
+    const k = Math.min(1, Math.max(0, now - from) / (HOLD * 1000));
     progress(k);
     if (k === 1) finish();
     else raf = requestAnimationFrame(step);
@@ -190,39 +225,42 @@ export function holdable(button: HTMLElement, { progress, armed, done }: { progr
     from = performance.now();
     raf = requestAnimationFrame(step);
   };
-  const release = (e: Event) => {
+  const confirm = (at: number) => {
+    if (!ready) arm(true);
+    else if (at - ready > APART) finish();
+  };
+  const release = () => {
     if (!from) return;
-    const short = performance.now() - from < 260;
+    const at = from;
     stop();
     progress(0);
-    if (!short || e.type === "pointercancel") return;
-    if (ready) finish();
-    else arm(true);
+    confirm(at);
   };
   const down = (e: PointerEvent) => {
-    if (e.button) return;
+    if (e.button || !e.isPrimary) return;
+    button.focus({ preventScroll: true }); // not every browser does it, and the blur is what cancels
     button.setPointerCapture(e.pointerId);
     press();
   };
+  const move = (e: PointerEvent) => {
+    if (!from || !e.isPrimary) return;
+    const box = button.getBoundingClientRect();
+    if (e.clientX < box.left || e.clientX > box.right || e.clientY < box.top || e.clientY > box.bottom) cancel();
+  };
+  const up = (e: PointerEvent) => e.isPrimary && release();
   const key = (e: KeyboardEvent) => {
     if (e.key !== "Enter" && e.key !== " ") return;
     e.preventDefault();
-    if (e.type === "keyup") release(e);
+    if (e.type === "keyup") release();
     else if (!e.repeat) press();
   };
   // a screen reader sends a click with nothing pressed before it
-  const click = (e: MouseEvent) => {
-    if (e.detail === 0 && !from) {
-      if (ready) finish();
-      else arm(true);
-    }
-  };
+  const click = (e: MouseEvent) => e.detail === 0 && !from && confirm(performance.now());
   const menu = (e: Event) => e.preventDefault(); // a long touch must not open one
-  const on = { pointerdown: down, pointerup: release, pointercancel: release, keydown: key, keyup: key, blur: release, click, contextmenu: menu };
+  const on = { pointerdown: down, pointermove: move, pointerup: up, pointercancel: cancel, keydown: key, keyup: key, blur: cancel, click, contextmenu: menu };
   for (const [name, f] of Object.entries(on)) button.addEventListener(name, f as EventListener);
   return () => {
     stop();
-    clearTimeout(timer);
     for (const [name, f] of Object.entries(on)) button.removeEventListener(name, f as EventListener);
   };
 }

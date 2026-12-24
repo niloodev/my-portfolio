@@ -4,49 +4,50 @@ import { createDevland, ISLANDS, type IslandId, type Pick, type Spot, type Spots
 import { type Ask, HOME, type Problem, PROBLEMS } from "../../lib/devland/story";
 
 const WORDS: Words = {
-  hello: "Oi! Seu PC está sufocando. Escolha um problema e eu vou até lá.",
+  hello: "Oi! Eu sou o Wooglet. Escolha um problema deste PC e eu vou até lá.",
   found: {
-    ram: "O WSL está com quase toda a memória.",
-    containers: "Três contêineres ligados, e ninguém usando.",
-    disk: "Seis caixas de cache. O que fizer falta é baixado de novo.",
-    sessions: "Três sessões paradas, uma esperando você e uma trabalhando.",
+    ram: "O WSL, o Linux dentro do Windows, está com quase toda a memória.",
+    containers: "Três containers ligados há dias. Se não estiver usando, eu paro.",
+    disk: "Cache do npm: pacotes já baixados. O que fizer falta é baixado de novo.",
+    sessions: "Três sessões do Claude Code paradas, uma esperando você e uma trabalhando.",
   },
   done: {
     shutdown: "WSL desligado, memória de volta. Até servidor merece um cochilo.",
     stop: "Os três pararam. Estavam ligados só de companhia.",
-    clean: "Disco livre. Tinha gosto de download antigo.",
-    close: "Três a menos. Dá para retomar quando quiser.",
+    clean: "Espaço de volta. Tinha gosto de download antigo.",
+    close: "Três encerradas. A conversa fica salva para retomar quando quiser.",
     note: "Anotado na Task Land. Agora você não tem desculpa.",
   },
   refused: {
-    shutdown: "Tudo bem, o WSL fica ligado.", stop: "Tudo bem, eles ficam ligados.", clean: "Tudo bem, não apago nada.",
-    close: "Tudo bem, elas ficam abertas.", note: "Tudo bem, não anoto nada.",
+    shutdown: "Sem pressa, o WSL fica ligado.", stop: "Certo, eles ficam ligados.", clean: "Combinado, não apago nada.",
+    close: "Tudo bem, elas ficam abertas.", note: "Ok, não anoto nada.",
   },
-  together: "WSL desligado, e os contêineres foram junto. Até servidor merece um cochilo.",
+  together: "WSL desligado, e os containers foram junto. Até servidor merece um cochilo.",
   sessions: ["parada", "parada", "parada", "esperando você"],
   board: "tarefa nova",
   pet: ["Assim eu derreto.", "Mais um pouco. É pelo bem do projeto.", "Verde é a minha cor, mas isso me deixa rosa."],
-  bug: "Um mosquito a menos. No seu código deve ter mais.",
+  bug: "Mosquito aqui é bug, e bug é comida. Menos um.",
   duck: "Pato? Isso aí é um impostor de bico.",
   end: "Folha limpa! E reparou? Nada mudou sem o seu sim.",
 };
-const CHIPS: Record<Problem, string> = { ram: "RAM no talo", containers: "3 contêineres à toa", disk: "Disco cheio", sessions: "5 terminais abertos" };
+const CHIPS: Record<Problem, string> = { ram: "RAM no talo", containers: "3 containers ligados", disk: "Disco cheio", sessions: "5 terminais abertos" };
 const NAMES: Record<IslandId, string> = { dev: "Dev", tasks: "Task Land", agents: "Agent Land", swamp: "Swamp Land" };
 const RUN = "Rodar este comando?";
 const CARDS: Record<Ask, { title: string; effect: string; command: string; yes: string; no: string }> = {
-  shutdown: { title: RUN, effect: "Desliga o WSL: tudo o que roda nele para.", command: "wsl --shutdown", yes: "Segure para rodar", no: "Não rodar" },
-  stop: { title: RUN, effect: "Para os três contêineres. Dá para ligar de novo.", command: "docker stop api banco fila", yes: "Rodar", no: "Não rodar" },
-  clean: { title: RUN, effect: "Apaga arquivos sem passar pela lixeira.", command: 'rm -rf "$LOCALAPPDATA/npm-cache"/*', yes: "Segure para rodar", no: "Não rodar" },
-  close: { title: RUN, effect: "Encerra as três paradas. Elas ficam na lista para retomar.", command: "taskkill /PID 4120 /PID 5288 /PID 6031", yes: "Rodar", no: "Não rodar" },
-  note: { title: "Usar esta ferramenta?", effect: "Cria uma tarefa com o que falta na sessão que espera você.", command: "frog-devland › tasks_create_task", yes: "Permitir", no: "Não permitir" },
+  shutdown: { title: RUN, effect: "Desliga o WSL: tudo o que roda nele para.", command: "$ wsl --shutdown", yes: "Segure para rodar", no: "Não rodar" },
+  stop: { title: RUN, effect: "Para os três containers. Dá para ligar de novo.", command: "$ docker stop api banco fila", yes: "Rodar", no: "Não rodar" },
+  clean: { title: RUN, effect: "Apaga arquivos sem passar pela lixeira.", command: '$ rm -rf "${LOCALAPPDATA:?}/npm-cache"/*', yes: "Segure para rodar", no: "Não rodar" },
+  close: { title: RUN, effect: "Encerra as três paradas. Elas ficam na lista para retomar.", command: "$ taskkill //F //PID 4120 //PID 5288 //PID 6032", yes: "Rodar", no: "Não rodar" },
+  note: { title: "Usar esta ferramenta?", effect: "Cria uma tarefa com o que falta. A sessão continua aberta.", command: "tasks_create_task: Revisar os testes que faltam", yes: "Permitir", no: "Não permitir" },
 };
-const ARMED = "Aperte de novo para confirmar";
+const ARMED = "Aperte de novo";
+const FLAGGED = "Quem marca o perigo é o app, não a IA. Nunca vira “sempre permitir”.";
 
 const $ = <T extends HTMLElement>(q: string) => document.querySelector<T>(q)!;
 const el = <K extends keyof HTMLElementTagNameMap>(tag: K, cls = "", text = "") => Object.assign(document.createElement(tag), { className: cls, textContent: text });
-const canvas = $<HTMLCanvasElement>("canvas"), tags = $("#tags"), css = getComputedStyle(document.documentElement);
+const stage = $("#stage"), canvas = $<HTMLCanvasElement>("canvas"), tags = $("#tags"), css = getComputedStyle(document.documentElement);
 const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
-let play: Play | null = null, where: Spots | null = null, last: Problem | null = null, drop = () => {};
+let play: Play | null = null, where: Spots | null = null, last: Problem | null = null, used = false, drop = () => {};
 
 const button = (cls: string, text: string, run: () => void) => Object.assign(el("button", cls, text), { type: "button", onclick: run });
 const chips = PROBLEMS.map((p) => {
@@ -65,21 +66,31 @@ const secrets = ([["frog", "Fazer carinho no sapo"], ["bug", "Mosquito"], ["duck
 const names = ISLANDS.filter((id) => id === "tasks" || id === "swamp").map((id) => ({ e: el("span", "name", NAMES[id]), spot: id }));
 const feed = button("chip feed", "Dar a próxima caixa", () => play?.feed());
 const bubble = el("div", "bubble"), card = el("div", "card"), again = button("again", "Bagunçar de novo", () => play?.start());
-card.setAttribute("role", "group");
+Object.assign(card, { role: "dialog", tabIndex: -1 });
+card.setAttribute("aria-labelledby", "ask");
+card.setAttribute("aria-describedby", "found effect command");
 tags.append(...names.map((n) => n.e), ...chips.map((c) => c.sign), ...secrets.map((s) => s.e), feed, card, again);
 const list = $("#list");
 list.append(...chips.map((c) => c.e));
 $("#say").append(bubble);
 let marks: { e: HTMLElement; spot: Spot }[] = [];
 
+/** The sizes are only read when something changes: reading them at every frame would redo the layout. */
+const sizes = new Map<HTMLElement, { w: number; h: number }>(), room = { w: 1, h: 1 };
+const size = (e: HTMLElement) => sizes.get(e) ?? { w: 0, h: 0 };
+function measure() {
+  Object.assign(room, { w: canvas.clientWidth, h: canvas.clientHeight });
+  sizes.clear();
+  for (const e of [bubble, feed, card, ...chips.flatMap((c) => [c.e, c.sign]), ...names.map((n) => n.e), ...secrets.map((s) => s.e), ...marks.map((m) => m.e)]) if (!e.hidden) sizes.set(e, { w: e.offsetWidth, h: e.offsetHeight });
+}
 /** Everything that is pinned to the scene, moved apart when two would overlap. */
 function place() {
   if (!where) return;
-  const w = canvas.clientWidth, h = canvas.clientHeight, narrow = w < 640, put: { x: number; y: number; w: number; h: number }[] = [];
+  const { w, h } = room, narrow = w < 640, put: { x: number; y: number; w: number; h: number }[] = [];
   const pin = (e: HTMLElement, x: number, y: number) => (e.style.transform = `translate(${Math.round(x)}px, ${Math.round(y)}px)`);
   const label = (e: HTMLElement, spot: Spot, gap = 12) => {
     if (e.hidden) return;
-    const ew = e.offsetWidth, eh = e.offsetHeight, hit = (o: (typeof put)[number]) => x < o.x + o.w + 6 && x + ew + 6 > o.x && y < o.y + o.h + 6 && y + eh + 6 > o.y;
+    const { w: ew, h: eh } = size(e), hit = (o: (typeof put)[number]) => x < o.x + o.w + 6 && x + ew + 6 > o.x && y < o.y + o.h + 6 && y + eh + 6 > o.y;
     let x = Math.min(w - ew - 8, Math.max(8, where![spot].x - ew / 2));
     let y = Math.min(h - eh - 8, Math.max(8, where![spot].y - eh - gap));
     for (const o of [...put].sort((a, b) => b.y - a.y)) if (hit(o)) y = Math.max(8, o.y - eh - 6);
@@ -91,7 +102,6 @@ function place() {
   };
   if (!bubble.hidden) label(bubble, "frog", 14);
   [...chips].sort((a, b) => where![b.spot].y - where![a.spot].y).forEach(({ e, spot, sign }) => {
-    sign.hidden = !narrow || e.hidden;
     if (narrow) {
       e.style.transform = ""; // in the list under the scene
       label(sign, spot, 2);
@@ -99,10 +109,10 @@ function place() {
   });
   label(feed, "disk");
   marks.forEach(({ e, spot }) => label(e, spot, spot === "card" ? -30 : 6));
-  for (const { e, spot } of names) if (!e.hidden) pin(e, where[spot].x - e.offsetWidth / 2, where[spot].y - (spot === "tasks" ? e.offsetHeight : -14));
-  for (const { e, spot } of secrets) if (!e.hidden) pin(e, where[spot].x - e.offsetWidth / 2, where[spot].y - (spot === "frog" ? 0 : e.offsetHeight / 2));
+  for (const { e, spot } of names) if (!e.hidden) pin(e, where[spot].x - size(e).w / 2, where[spot].y - (spot === "tasks" ? size(e).h : -14));
+  for (const { e, spot } of secrets) if (!e.hidden) pin(e, where[spot].x - size(e).w / 2, where[spot].y - (spot === "frog" ? 0 : size(e).h / 2));
   if (!card.hidden) {
-    const cw = card.offsetWidth, ch = card.offsetHeight;
+    const { w: cw, h: ch } = size(card);
     pin(card, narrow ? 8 : Math.min(w - cw - 16, where.side.x), narrow ? h - ch - 8 : Math.min(h - ch - 16, Math.max(16, where.side.y - ch * 0.4)));
   }
 }
@@ -111,6 +121,7 @@ function fill(v: NonNullable<View["card"]>) {
   const c = CARDS[v.ask], no = button("no", c.no, () => play?.answer(false)), yes = el("button", "yes");
   yes.type = "button";
   const fillBar = el("i"), text = el("span", "", c.yes);
+  text.setAttribute("aria-live", "polite");
   yes.append(fillBar, text);
   if (v.danger)
     drop = holdable(yes, {
@@ -118,7 +129,10 @@ function fill(v: NonNullable<View["card"]>) {
         fillBar.style.transform = `scaleX(${k})`;
         scene.preview(v.ask, k);
       },
-      armed: (on) => (text.textContent = on ? ARMED : c.yes),
+      armed: (on) => {
+        text.textContent = on ? ARMED : c.yes;
+        measure();
+      },
       done: () => play?.answer(true),
     });
   else {
@@ -127,16 +141,18 @@ function fill(v: NonNullable<View["card"]>) {
   }
   no.append(el("kbd", "", "Esc"));
   card.className = v.danger ? "card danger" : "card";
-  card.setAttribute("aria-label", c.title);
   const acts = el("div", "acts");
   acts.append(...(v.danger ? [no, yes] : [yes, no]));
-  card.replaceChildren(el("p", "found", v.found), el("strong", "", c.title), el("p", "effect", c.effect), el("code", "", c.command), acts);
-  (v.danger ? no : yes).focus({ preventScroll: true });
+  const part = (id: string, e: HTMLElement) => Object.assign(e, { id });
+  card.replaceChildren(part("found", el("p", "found", v.found)), part("ask", el("strong", "", c.title)), part("effect", el("p", "effect", c.effect)), part("command", el("code", "", c.command)), ...(v.danger ? [el("p", "flag", FLAGGED)] : []), acts);
 }
 
 let shown: View["card"] = null;
 function render(v: View) {
-  chips.forEach(({ e, spot }) => (e.hidden = !v.problems.includes(spot)));
+  chips.forEach(({ e, spot, sign }) => {
+    e.hidden = !v.problems.includes(spot);
+    sign.hidden = e.hidden; // the signs are only for the narrow screen, see the css
+  });
   names.forEach(({ e }) => (e.hidden = !v.far));
   secrets.forEach(({ e }) => (e.hidden = !v.idle));
   feed.hidden = !v.feed;
@@ -153,8 +169,12 @@ function render(v: View) {
   marks.forEach(({ e }) => e.remove());
   marks = v.marks.map(({ spot, text }) => ({ spot, e: el("span", spot === "card" ? "tag good" : "tag", text) }));
   tags.append(...marks.map((m) => m.e));
-  // whoever was using the keyboard goes on from where they were
-  if (document.activeElement === document.body) (v.feed ? feed : v.end ? again : chips.find((c) => c.spot === last && !c.e.hidden)?.e ?? chips.find((c) => !c.e.hidden)?.e)?.focus({ preventScroll: true });
+  // Whoever is using the scene goes on from where they were. The card takes the focus itself, never one of its buttons:
+  // a key that was still down must not answer it.
+  const on = document.activeElement as HTMLElement | null;
+  if (used && (v.card ? !card.contains(on) : !on || on === document.body || on === stage || !!on.closest("[hidden]")))
+    (v.card ? card : v.feed ? feed : v.end ? again : chips.find((c) => c.spot === last && !c.e.hidden)?.e ?? chips.find((c) => !c.e.hidden)?.e ?? stage).focus({ preventScroll: true });
+  measure();
   place();
 }
 
@@ -164,10 +184,13 @@ if (new URLSearchParams(location.search).has("debug")) Object.assign(window, { s
 scene.play(true);
 play.start();
 document.addEventListener("visibilitychange", () => scene.play(!document.hidden));
-document.addEventListener("keydown", (e) => {
-  if (!shown) return;
-  if (e.key === "Escape") play?.answer(false);
-  if (e.key === "1" && !shown.danger) play?.answer(true);
+new ResizeObserver(() => (measure(), place())).observe(stage);
+void document.fonts.ready.then(measure);
+for (const name of ["pointerdown", "keydown"]) stage.addEventListener(name, () => (used = true), true);
+stage.addEventListener("keydown", (e) => {
+  if (!shown || e.repeat || (e.key !== "Escape" && (e.key !== "1" || shown.danger))) return;
+  e.stopPropagation();
+  play?.answer(e.key === "1");
 });
 canvas.addEventListener("keydown", (e) => { if (e.key === "ArrowLeft") scene.turn(-0.3); if (e.key === "ArrowRight") scene.turn(0.3); });
 document.body.dataset.ready = "";

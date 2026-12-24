@@ -1,0 +1,183 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { createPlay, HOLD, holdable, type View, type Words } from "@/lib/devland/play";
+import type { Devland } from "@/lib/devland/scene";
+
+const words: Words = {
+  hello: "hello", found: { ram: "ram", containers: "containers", disk: "disk", sessions: "sessions" },
+  done: { shutdown: "off", stop: "stopped", clean: "clean", close: "closed", note: "noted" },
+  refused: { shutdown: "no", stop: "no", clean: "no", close: "no", note: "no" },
+  together: "both", sessions: ["idle", "idle", "idle", "waiting"], board: "new", pet: ["aw"], bug: "bug", duck: "duck", end: "end",
+};
+/** A scene where everything takes time: `tick` ends what is going on, and `set` drops it, as in the real one. */
+function stage() {
+  let going: (() => void)[] = [], boxes = 6;
+  const later = <T>(v: T) => new Promise<T>((done) => going.push(() => done(v)));
+  const scene = {
+    set: vi.fn(() => { going = []; boxes = 6; }), focus: vi.fn(), freeze: vi.fn(), talk: vi.fn(), hint: vi.fn(),
+    wait: () => later(undefined), go: vi.fn(() => later(undefined)), scan: () => later(undefined), act: vi.fn(() => later(undefined)),
+    eat: vi.fn(() => later(--boxes > 0)), react: () => later(undefined), pet: () => later(undefined), snap: () => later(undefined),
+  };
+  let view = {} as View;
+  const play = createPlay(scene as unknown as Devland, words, (v) => (view = v));
+  const tick = async (times = 1) => {
+    for (let i = 0; i < times; i++) {
+      const now = going;
+      going = [];
+      now.forEach((f) => f());
+      await new Promise((r) => setTimeout(r));
+    }
+  };
+  play.start();
+  return { play, scene, tick, view: () => view };
+}
+
+describe("devland.3d play", () => {
+  it("shows the card only after looking, and acts only after a yes", async () => {
+    const { play, scene, tick, view } = stage();
+    void play.go("ram");
+    void play.answer(true);
+    await tick(6);
+    expect(view().card).toMatchObject({ ask: "shutdown", danger: true });
+    expect(scene.freeze).toHaveBeenLastCalledWith(true, true);
+    expect(scene.act).not.toHaveBeenCalled();
+    void play.answer(false);
+    await tick(6);
+    expect(scene.act).not.toHaveBeenCalled();
+    expect(view()).toMatchObject({ card: null, far: true, problems: ["ram", "containers", "disk", "sessions"] });
+  });
+
+  it.each(["frog", "bug", "duck"] as const)("brings every problem back when the %s is picked over the last words", async (secret) => {
+    const { play, scene, tick, view } = stage();
+    void play.go("containers");
+    await tick(6);
+    void play.answer(true);
+    await tick(2);
+    expect(view()).toMatchObject({ bubble: "stopped", problems: ["ram", "disk"] });
+    void play.pick(secret);
+    await tick(6);
+    expect(view()).toMatchObject({ bubble: null, far: true, problems: ["ram", "disk", "sessions"] });
+    expect(scene.focus).toHaveBeenLastCalledWith(null);
+  });
+
+  it("still answers after starting again in the middle of anything", async () => {
+    for (const before of ["frog", "bug", "duck", "disk", "ram"] as const)
+      for (let wait = 0; wait < 8; wait++) {
+        const { play, tick, view } = stage();
+        void play.pick(before);
+        await tick(wait);
+        void play.answer(true);
+        play.start();
+        await tick(8);
+        expect(view()).toMatchObject({ card: null, feed: false, problems: ["ram", "containers", "disk", "sessions"] });
+        void play.go("containers");
+        await tick(6);
+        expect(view().card?.ask).toBe("stop");
+      }
+  });
+
+  it("goes to a problem picked during a secret as soon as it ends", async () => {
+    const { play, tick, view } = stage();
+    void play.pick("frog");
+    void play.go("sessions");
+    await tick(8);
+    expect(view().card?.ask).toBe("close");
+  });
+
+  it("says nothing after it is closed", async () => {
+    const { play, tick, view } = stage();
+    void play.go("ram");
+    await tick(1);
+    play.dispose();
+    const last = view();
+    await tick(8);
+    expect(view()).toBe(last);
+  });
+});
+
+describe("hold to run", () => {
+  let frames: ((t: number) => void)[] = [];
+  beforeEach(() => {
+    vi.useFakeTimers({ toFake: ["performance"] });
+    vi.setSystemTime(0);
+    vi.advanceTimersByTime(1000);
+    vi.stubGlobal("requestAnimationFrame", (f: (t: number) => void) => frames.push(f));
+    vi.stubGlobal("cancelAnimationFrame", () => (frames = []));
+  });
+  afterEach(() => {
+    vi.useRealTimers();
+    vi.unstubAllGlobals();
+    frames = [];
+  });
+  function button() {
+    const e = Object.assign(new EventTarget(), { focus() {}, setPointerCapture() {}, getBoundingClientRect: () => ({ left: 0, top: 0, right: 100, bottom: 40 }) });
+    const done = vi.fn(), armed = vi.fn(), progress = vi.fn();
+    holdable(e as unknown as HTMLElement, { done, armed, progress });
+    const send = (type: string, more = {}) => e.dispatchEvent(Object.assign(new Event(type, { cancelable: true }), { button: 0, isPrimary: true, clientX: 50, clientY: 20, detail: 1, ...more }));
+    const pass = (ms: number) => {
+      for (let t = 0; t < ms; t += 10) {
+        vi.advanceTimersByTime(10);
+        const now = frames;
+        frames = [];
+        now.forEach((f) => f(performance.now()));
+      }
+    };
+    return { done, armed, progress, send, pass, tap: (ms = 80) => (send("pointerdown"), pass(ms), send("pointerup"), send("click")) };
+  }
+
+  it("runs after the whole time, and only then", () => {
+    const { done, send, pass } = button();
+    send("pointerdown");
+    pass(HOLD * 1000 - 50);
+    expect(done).not.toHaveBeenCalled();
+    pass(100);
+    expect(done).toHaveBeenCalledTimes(1);
+    send("pointerup");
+    expect(done).toHaveBeenCalledTimes(1);
+  });
+
+  it.each([80, 450, 800])("arms when let go after %i ms, and a later press confirms", (ms) => {
+    const { done, armed, tap, pass } = button();
+    tap(ms);
+    expect(armed).toHaveBeenLastCalledWith(true);
+    expect(done).not.toHaveBeenCalled();
+    pass(20000); // there is no hurry
+    tap();
+    expect(done).toHaveBeenCalledTimes(1);
+  });
+
+  it("does not take a double click as a yes", () => {
+    const { done, tap, pass } = button();
+    tap();
+    pass(100);
+    tap();
+    expect(done).not.toHaveBeenCalled();
+  });
+
+  it.each([["pointermove", { clientX: 200 }], ["pointercancel", {}], ["blur", {}]] as const)("is cancelled by %s", (type, more) => {
+    const { done, armed, progress, send, pass, tap } = button();
+    send("pointerdown");
+    pass(400);
+    send(type, more);
+    expect(progress).toHaveBeenLastCalledWith(0);
+    pass(2000);
+    send("pointerup");
+    expect(done).not.toHaveBeenCalled();
+    expect(armed).not.toHaveBeenCalledWith(true);
+    tap();
+    send("blur");
+    expect(armed).toHaveBeenLastCalledWith(false);
+  });
+
+  it("is answered by the keyboard and by a screen reader", () => {
+    const keys = button();
+    keys.send("keydown", { key: " " });
+    for (let i = 0; i < 20; i++) keys.send("keydown", { key: " ", repeat: true });
+    keys.pass(1000);
+    expect(keys.done).toHaveBeenCalledTimes(1);
+    const reader = button();
+    reader.send("click", { detail: 0 });
+    reader.pass(1000);
+    reader.send("click", { detail: 0 });
+    expect(reader.done).toHaveBeenCalledTimes(1);
+  });
+});

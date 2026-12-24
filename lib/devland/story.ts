@@ -13,7 +13,7 @@ export type State = { world: World; phase: Phase; at: Problem | null; ask: Ask |
 export type Action = { go: Problem } | "looked" | "yes" | "no" | "done" | "again";
 
 export const ASKS: Record<Problem, Ask[]> = { ram: ["shutdown"], containers: ["stop"], disk: ["clean"], sessions: ["close", "note"] };
-/** Asks that cannot be undone: the visitor has to hold the button. */
+/** Asks that the app takes as dangerous: the visitor has to hold the button. */
 export const DANGER: readonly Ask[] = ["shutdown", "clean"];
 
 export const START: World = { wsl: true, containers: true, cache: true, idle: true, noted: false };
