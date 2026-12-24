@@ -12,7 +12,7 @@ export const HOME = { ram: "dev", containers: "dev", disk: "dev", sessions: "age
 export type World = { wsl: boolean; containers: boolean; cache: boolean; idle: boolean; noted: boolean };
 export type Phase = "free" | "looking" | "asking" | "doing" | "end" | "left";
 export type State = { world: World; phase: Phase; at: Problem | null; ask: Request | null };
-export type Action = { go: Problem } | "looked" | "yes" | "no" | "done" | "offer" | "again";
+export type Action = { go: Problem } | "looked" | "yes" | "no" | "done" | "enough" | "offer" | "again";
 
 export const ASKS: Record<Problem, Ask[]> = { ram: ["shutdown"], containers: ["stop"], disk: ["clean"], sessions: ["close", "note"] };
 /** Asks that the app takes as dangerous: the visitor has to hold the button. */
@@ -48,13 +48,15 @@ export function reduce(s: State, action: Action): State {
   switch (action) {
     case "looked":
       return s.phase === "looking" ? { ...s, phase: "asking", ask: ASKS[s.at!].find((a) => !DONE[a](s.world))! } : s;
+    case "enough": // the visitor has decided about everything, and something stays as it was
+      return s.phase === "free" ? { ...s, phase: "end" } : s;
     case "offer":
       return s.phase === "end" ? { ...s, phase: "asking", ask: "leave" } : s;
     case "yes":
       if (s.ask === "leave") return { ...s, phase: "left", ask: null };
       return s.phase === "asking" ? { ...s, phase: "doing", world: { ...s.world, ...EFFECT[s.ask!] } } : s;
     case "no":
-      if (s.ask === "leave") return { ...s, phase: "end", ask: null };
+      if (s.ask === "leave") return { ...s, phase: open(s.world).length ? "free" : "end", ask: null };
       return s.phase === "asking" ? onward(s) : s;
     case "done":
       return s.phase === "doing" ? onward(s) : s;

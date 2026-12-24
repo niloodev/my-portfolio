@@ -23,6 +23,8 @@ export type Words = {
   board: string;
   /** Said once, when everything was refused. */
   never: string;
+  /** Said once, when part was done and the rest was refused. */
+  rest: string;
   end: string;
   /** Said with the last request. */
   offer: string;
@@ -55,7 +57,9 @@ const isProblem = (what: Pick): what is Problem => (PROBLEMS as readonly string[
 /** `leave` is called after a yes to the last request: the page takes it from there. */
 export function createPlay(scene: Devland, words: Words, show: (v: View) => void, leave: () => void) {
   let state: State = initial, view = EMPTY, pets = 0, bite: (() => void) | null = null, bites = 0, calm = 0;
-  let refused = new Set<Request>();
+  const refused = new Set<Request>();
+  /** What is only said once: that nothing changed, and the last request. */
+  let told = false, offered = false;
   /** `era` goes up when everything starts again, `run` with each thing that is said. */
   let era = 0, run = 0, playing = false, later: Problem | null = null;
   const put = (part: Partial<View>) => show((view = { ...view, ...part }));
@@ -78,7 +82,7 @@ export function createPlay(scene: Devland, words: Words, show: (v: View) => void
     const a = state.ask!, danger = DANGER.includes(a);
     run++;
     scene.talk(false);
-    scene.freeze(true, danger);
+    scene.freeze(true);
     await after(scene.wait(0.25));
     calm = performance.now();
     put({ bubble: null, card: { ask: a, danger, found } });
@@ -88,6 +92,31 @@ export function createPlay(scene: Devland, words: Words, show: (v: View) => void
     const away = !view.far;
     put({ bubble: null, marks: [], problems: open(state.world), idle: true, far: true });
     if (away) scene.focus(null);
+  };
+  /** The last words and, the first time, the last request. */
+  const close = async (text: string) => {
+    say(text);
+    if (offered) return put({ idle: true, end: true });
+    await after(scene.wait(reading(text)));
+    offered = true;
+    state = reduce(state, "offer");
+    return ask(words.offer);
+  };
+  /** From far again. Who has already decided about everything hears how it ends, even with problems left. */
+  const rest = async () => {
+    settle();
+    const left = open(state.world);
+    if (state.world === initial.world) {
+      if (told || !Object.values(ASKS).flat().every((a) => refused.has(a))) return;
+      told = true;
+      say(words.never);
+      return void scene.react("no");
+    }
+    if (offered || !left.every((p) => refused.has(ASKS[p][0]))) return;
+    state = reduce(state, "enough");
+    put({ problems: [], idle: false });
+    await after(scene.go("home"));
+    return close(words.rest);
   };
   /** Back to the visitor, or to the next question about the same problem. */
   const onward = async (text: string, from: Problem | null) => {
@@ -103,10 +132,7 @@ export function createPlay(scene: Devland, words: Words, show: (v: View) => void
       await after(scene.go("home"));
       put({ far: true });
       await after(scene.cheer());
-      say(words.end);
-      await after(scene.wait(reading(words.end)));
-      state = reduce(state, "offer");
-      return ask(words.offer);
+      return close(words.end);
     }
     // first the others of the same island, that are still in view
     const here = open(state.world).filter((p) => from && HOME[p] === HOME[from]);
@@ -114,12 +140,7 @@ export function createPlay(scene: Devland, words: Words, show: (v: View) => void
     say(text);
     const mine = run;
     await after(scene.wait(reading(text) * (here.length ? 1 : 0.7)));
-    if (mine !== run) return;
-    settle();
-    if (state.world !== initial.world || !Object.values(ASKS).flat().every((a) => refused.has(a))) return;
-    refused = new Set();
-    say(words.never);
-    void scene.react("no");
+    if (mine === run) return rest();
   };
 
   async function go(p: Problem) {
@@ -149,7 +170,8 @@ export function createPlay(scene: Devland, words: Words, show: (v: View) => void
     if (a === "leave") {
       await after(scene.react(yes ? "yes" : "no"));
       if (yes) return leave();
-      put({ idle: true, end: true });
+      const left = open(state.world);
+      put({ problems: left, idle: true, end: !left.length });
       return say(words.refused.leave);
     }
     if (!yes) {
@@ -214,7 +236,7 @@ export function createPlay(scene: Devland, words: Words, show: (v: View) => void
     }
     const mine = run;
     await after(scene.wait(2.6));
-    if (mine === run && !view.end) settle();
+    if (mine === run && !view.end) return rest();
   }
 
   const stop = () => {
@@ -222,7 +244,8 @@ export function createPlay(scene: Devland, words: Words, show: (v: View) => void
     run++;
     playing = false;
     bite = later = null;
-    refused = new Set();
+    refused.clear();
+    told = offered = false;
   };
   return {
     start() {

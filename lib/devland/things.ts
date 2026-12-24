@@ -81,8 +81,6 @@ export function things(atlas: Atlas, color: Palette) {
     for (const toe of [-2, 0, 2]) palm.box(toe, 4, 0, 1, 2, 1, plain("#a5eba9"));
     hand.add(limb(3, 9, 3, 27), at(palm.mesh(), 0, 8.5, 0.5));
     at(hand, -9.6, 4, 4).rotation.z = 0.28; // the card opens on the other side
-    const sweat = sheet().box(0, 0, 0, 2, 3, 1, plain("#7ab8ff"), true).box(0, 3, 0, 1, 1, 1, plain("#c9e3ff"), true).mesh();
-    head.add(at(sweat, 6.4, 4, 14.6));
     const tongue = sheet().box(0, 0, 0.5, 3, 1, 1, plain("#e58ab8")).box(0, -0.2, 1, 4, 1.4, 0.12, plain("#f3a5cf")).mesh();
     root.add(down, hand, at(tongue, 0, 6.4, 6));
     for (const s of [-1, 1]) {
@@ -95,7 +93,7 @@ export function things(atlas: Atlas, color: Palette) {
         (s === -1 && z > 4 ? down : root).add(at(g, x, y, z));
       }
     }
-    return { root, head, lids, down, hand, tongue, sweat };
+    return { root, head, lids, down, hand, tongue };
   }
 
   function lilyPad(r: number) {

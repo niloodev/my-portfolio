@@ -61,7 +61,7 @@ test("the whole story: every problem solved, and the last yes opens the technica
   await islands.getByRole("button", { name: /Disk full/ }).click(SLOW);
   await answer(page, "Deletes files", true);
   await islands.getByRole("button", { name: /5 open terminals/ }).click(SLOW);
-  await answer(page, "Ends the three idle ones", true);
+  await answer(page, "Ends the three idle sessions", true);
   await answer(page, "Creates a task", false);
   await answer(page, "opens the technical decisions", true);
   await expect(islands).toHaveCount(0, SLOW);

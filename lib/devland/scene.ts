@@ -58,8 +58,8 @@ export type Devland = {
   go: (to: Problem | "tasks" | "home") => Promise<void>;
   /** The frog looks at the problem: small cubes go up around it. */
   scan: (at: Problem) => Promise<void>;
-  /** Everything stops except the frog, that raises its hand, and sweats when the request is a dangerous one. */
-  freeze: (on: boolean, worried?: boolean) => void;
+  /** Everything stops except the frog, that raises its hand. */
+  freeze: (on: boolean) => void;
   /** What a yes would do, `k` from 0 to 1, while the button is held. */
   preview: (ask: Request, k: number) => void;
   /** What happens after a yes. The boxes of the cache go one by one, with `eat`. */
@@ -255,7 +255,7 @@ export function createDevland(canvas: HTMLCanvasElement, { palette, still, onPic
   dust.frustumCulled = false;
   scene.add(dust);
   const bits: (Bit | null)[] = Array.from({ length: BITS }, () => null);
-  const TONES = { read: ["green", "gray-100", "green"], write: ["amber", "gray-100", "amber"], smoke: ["gray-300", "gray-400", "gray-500"], sweat: ["azure", "cyan", "gray-100"] };
+  const TONES = { read: ["green", "gray-100", "green"], write: ["amber", "gray-100", "amber"], smoke: ["gray-300", "gray-400", "gray-500"], splash: ["azure", "cyan", "gray-100"] };
   let slot = 0;
   const ghost = new Object3D(), tint = new Color();
   const emit = (tone: keyof typeof TONES, bit: Bit) => {
@@ -276,7 +276,7 @@ export function createDevland(canvas: HTMLCanvasElement, { palette, still, onPic
   type Tween = { start: number; seconds: number; step: (k: number) => void; done: () => void };
   let tweens: Tween[] = [];
   let playing = false, raf = 0, timer = 0, last = 0, time = 0, world = 0, flow = 1, fit = 1, dragging = false;
-  const now = { talking: false, frozen: false, gape: 0, bug: 0, caught: false, worried: false, since: 0, aimed: -1, pulse: 0, quack: 0, nod: 0, looks: 0, hint: null as Pick | null, hold: null as Request | null, held: 0, dark: 0, wsl: true, memory: memory(START), disk: disk(START), closed: false };
+  const now = { talking: false, frozen: false, gape: 0, bug: 0, caught: false, since: 0, aimed: -1, pulse: 0, quack: 0, nod: 0, looks: 0, hint: null as Pick | null, hold: null as Request | null, held: 0, dark: 0, wsl: true, memory: memory(START), disk: disk(START), closed: false };
   const tween = (seconds: number, step: (k: number) => void) =>
     new Promise<void>((done) => {
       if (still) {
@@ -451,14 +451,12 @@ export function createDevland(canvas: HTMLCanvasElement, { palette, still, onPic
   const breathe = () => {
     toad.hand.visible = now.frozen;
     toad.down.visible = !now.frozen;
-    toad.sweat.visible = now.frozen && now.worried;
     toad.head.rotation.x = -now.gape * 0.62;
     toad.lids.forEach((lid) => (lid.visible = !still && time % 3.4 < 0.13));
     if (still) return;
     if (!now.gape) toad.head.rotation.x = now.talking ? -0.1 - Math.abs(Math.sin(time * 9)) * 0.22 : -Math.max(0, Math.sin(time * 1.1)) * 0.04;
     toad.hand.rotation.z = 0.28 + Math.sin(time * 5) * 0.16;
     toad.hand.scale.setScalar(0.3 + 0.7 * back(Math.min(1, (time - now.since) / 0.18)));
-    toad.sweat.position.y = 6.4 - ((time * 0.5) % 1) * 3.4;
     // the robot types
     bot.arms.forEach((arm, i) => (arm.rotation.x = -0.9 + Math.sin(world * 11 + i * 2.4) * 0.22));
     robot.position.y = FLOOR + now.nod * 1.4;
@@ -554,7 +552,7 @@ export function createDevland(canvas: HTMLCanvasElement, { palette, still, onPic
     });
     on = to;
     hopping = false;
-    burst("sweat", ground(to), 8);
+    burst("splash", ground(to), 8);
     await tween(0.14, (k) => {
       const s = Math.sin(k * Math.PI);
       frog.scale.set(1.25 + 0.16 * s, 1.25 - 0.26 * s, 1.25 + 0.16 * s);
@@ -607,7 +605,7 @@ export function createDevland(canvas: HTMLCanvasElement, { palette, still, onPic
     start++;
     tweens = []; // what was moving never ends, so the sequence that waited for it stops there
     bits.fill(null);
-    Object.assign(now, { talking: false, frozen: false, gape: 0, hold: null, held: 0, dark: 0, bug: 0, caught: false, worried: false, pulse: 0, quack: 0, nod: 0, looks: 0, wsl: w.wsl, memory: memory(w), disk: disk(w), closed: !w.idle });
+    Object.assign(now, { talking: false, frozen: false, gape: 0, hold: null, held: 0, dark: 0, bug: 0, caught: false, pulse: 0, quack: 0, nod: 0, looks: 0, wsl: w.wsl, memory: memory(w), disk: disk(w), closed: !w.idle });
     hopping = false;
     frog.scale.setScalar(1.25);
     frog.rotation.set(0, 0.3, 0);
@@ -735,10 +733,9 @@ export function createDevland(canvas: HTMLCanvasElement, { palette, still, onPic
       await tween(seconds, () => {});
       await face(null);
     },
-    freeze(is, worried = false) {
+    freeze(is) {
       now.frozen = is;
       now.since = time;
-      now.worried = worried;
       now.hold = null;
       now.held = 0;
       if (still) {

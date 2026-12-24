@@ -6,7 +6,7 @@ const words: Words = {
   hello: "hello", found: { ram: "ram", containers: "containers", disk: "disk", sessions: "sessions" },
   done: { shutdown: "off", stop: "stopped", clean: "clean", close: "closed", note: "noted" },
   refused: { shutdown: "no", stop: "no", clean: "no", close: "no", note: "no", leave: "staying" },
-  together: "both", sessions: ["idle", "idle", "idle", "waiting"], card: "new", robot: "robot", board: "board", pet: ["aw"], bug: "bug", duck: "duck", never: "never", end: "end", offer: "offer",
+  together: "both", sessions: ["idle", "idle", "idle", "waiting"], card: "new", robot: "robot", board: "board", pet: ["aw"], bug: "bug", duck: "duck", never: "never", rest: "rest", end: "end", offer: "offer",
 };
 /** A scene where everything takes time: `tick` ends what is going on, and `set` drops it, as in the real one. */
 function stage() {
@@ -43,7 +43,7 @@ describe("devland.3d play", () => {
     void play.answer(true);
     await tick(6);
     expect(view().card).toMatchObject({ ask: "shutdown", danger: true });
-    expect(scene.freeze).toHaveBeenLastCalledWith(true, true);
+    expect(scene.freeze).toHaveBeenLastCalledWith(true);
     expect(scene.act).not.toHaveBeenCalled();
     void play.answer(false);
     await tick(6);
@@ -158,6 +158,56 @@ describe("devland.3d play", () => {
     play.start();
     await all(true);
     expect(leave).toHaveBeenCalledTimes(1);
+  });
+
+  it("ends also for who said yes to some and no to the rest, once, and leaves the rest open", async () => {
+    const { play, scene, tick, view } = stage();
+    const round = async (p: "ram" | "disk" | "sessions", yes: boolean) => {
+      void play.go(p);
+      await tick(6);
+      void play.answer(yes);
+      await tick(4);
+      if (p === "sessions") void play.answer(false);
+      await tick(8);
+    };
+    await round("disk", false);
+    await round("ram", true);
+    expect(view()).toMatchObject({ card: null, problems: ["disk", "sessions"] });
+    await round("sessions", false);
+    expect(view().card).toMatchObject({ ask: "leave", found: "offer" });
+    void play.go("disk"); // nothing else while it asks
+    void play.answer(false);
+    await tick(3);
+    expect(view()).toMatchObject({ card: null, end: false, idle: true, bubble: "staying", problems: ["disk", "sessions"] });
+    await round("disk", false);
+    expect(view()).toMatchObject({ card: null, problems: ["disk", "sessions"] });
+    scene.act.mockClear();
+    void play.go("sessions");
+    await tick(6);
+    void play.answer(true);
+    await tick(4);
+    void play.answer(false);
+    await tick(8);
+    expect(view()).toMatchObject({ card: null, problems: ["disk"] });
+    void play.go("disk");
+    await tick(6);
+    void play.answer(true);
+    await tick(20);
+    expect(view()).toMatchObject({ card: null, end: true, idle: true, bubble: "end" }); // the last request is not made twice
+  });
+
+  it("has the same end when a secret came over the last words", async () => {
+    const { play, tick, view } = stage();
+    for (const p of ["disk", "sessions", "ram"] as const) {
+      void play.go(p);
+      await tick(6);
+      void play.answer(p === "ram");
+      await tick(p === "ram" ? 2 : 4);
+      if (p === "sessions") void play.answer(false);
+      if (p === "ram") void play.pick("duck");
+      await tick(12);
+    }
+    expect(view().card).toMatchObject({ ask: "leave", found: "offer" });
   });
 
   it("lets the robot speak for itself", async () => {
