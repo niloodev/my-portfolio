@@ -20,12 +20,14 @@ type Props = {
   resume: boolean;
   boot: boolean;
   quick: boolean;
+  /** Something else has the whole desk (devland.3d): nothing here can be reached. */
+  covered: boolean;
   data: DesktopData;
   seed: TerminalLine[];
   onFocusScreen: (i: number) => () => void;
 };
 
-export const Screen = memo(function Screen({ sc, i, last, current, on, resume, boot, quick, data, seed, onFocusScreen }: Props) {
+export const Screen = memo(function Screen({ sc, i, last, current, on, resume, boot, quick, covered, data, seed, onFocusScreen }: Props) {
   const { ui } = data;
   const reduced = useReducedMotion();
   // A screen whose power-on has not finished leaves with a cut, never from a full-brightness frame.
@@ -93,6 +95,7 @@ export const Screen = memo(function Screen({ sc, i, last, current, on, resume, b
     <WM.Provider value={ctx}>
       <section
         id={sc.id}
+        inert={covered || undefined}
         onFocusCapture={onFocusScreen(i)}
         aria-labelledby={sc.hero ? undefined : `${sc.secs[0].id}-h`}
         className={"screen" + (current ? " is-on" : "")}

@@ -90,7 +90,7 @@ const weight = (blocks) => JSON.stringify(blocks).length;
 const hasMail = (s) => JSON.stringify(s.blocks).includes("mailto:");
 const L = (x, lang) => (x == null || typeof x !== "object" ? x : x[lang] ?? x.en);
 // Visuals of a page, resolved to its own section ids (the PT page uses the section at the same position).
-const VW = { flow: 800, report: 450, meters: 500, split: 700, bars: 700, timeline: 700, sim: 800 };
+const VW = { flow: 800, report: 450, meters: 500, split: 700, bars: 700, timeline: 700, sim: 800, scene: 800 };
 function visualsFor(page, content) {
   const en = content.pages[unPt(page.slug)];
   return (VISUALS[unPt(page.slug)] || []).map((v, i) => {

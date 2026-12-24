@@ -7,14 +7,14 @@ import {
 } from "three";
 import { Atlas } from "./blocks";
 import { nature } from "./nature";
-import { type Ask, disk, HOME, memory, type Problem, START, type World } from "./story";
+import { type Ask, disk, HOME, memory, type Problem, type Request, START, type World } from "./story";
 import { type Palette, things } from "./things";
 
 export const ISLANDS = ["dev", "tasks", "agents", "swamp"] as const;
 export type IslandId = (typeof ISLANDS)[number];
 export type { Palette };
 /** What the visitor may point at in the scene. */
-export type Pick = Problem | "frog" | "bug" | "duck";
+export type Pick = Problem | "frog" | "bug" | "duck" | "robot" | "board";
 /** Points that the page may label, in CSS pixels of the canvas. */
 export type Spot = Pick | IslandId | "side" | "feet" | "card" | "window0" | "window1" | "window2" | "window3";
 export type Spots = Record<Spot, { x: number; y: number }>;
@@ -61,7 +61,7 @@ export type Devland = {
   /** Everything stops except the frog, that raises its hand, and sweats when the request is a dangerous one. */
   freeze: (on: boolean, worried?: boolean) => void;
   /** What a yes would do, `k` from 0 to 1, while the button is held. */
-  preview: (ask: Ask, k: number) => void;
+  preview: (ask: Request, k: number) => void;
   /** What happens after a yes. The boxes of the cache go one by one, with `eat`. */
   act: (ask: Exclude<Ask, "clean">) => Promise<void>;
   /** The frog eats the next box; false when there are none left. */
@@ -74,8 +74,8 @@ export type Devland = {
   pet: () => Promise<void>;
   /** Everything is solved: a jump, and hearts. */
   cheer: () => Promise<void>;
-  /** It looks at the duck, that jumps. */
-  quack: () => Promise<void>;
+  /** It looks at the duck, the robot or the board. The duck and the robot jump. */
+  look: (at: "duck" | "robot" | "board") => Promise<void>;
   /** It eats the mosquito that was around it. */
   snap: () => Promise<void>;
   /** The visitor points at a problem: its things move more. */
@@ -171,7 +171,7 @@ export function createDevland(canvas: HTMLCanvasElement, { palette, still, onPic
   const smoke = Array.from({ length: 6 }, (_, i) => put("dev", make.smoke(i), 0, 0, 0));
 
   // Task Land: the board, and the card of the story
-  put("tasks", make.board(COLUMNS.map((x) => x / PIXEL)), 0, 0, -2.4);
+  mark("board", put("tasks", make.board(COLUMNS.map((x) => x / PIXEL)), 0, 0, -2.4));
   put("tasks", make.tree(["#d9803a", "#e6934a", "#c9702f", "#efa65a"], 12), -7.8, 0, 5.4);
   ([[7.5, 4, 2, 0.3], [9.7, 0.9, 0, 1], [5.4, 6.4, 1, 0.7]] as const).forEach(([x, z, i, turn]) => put("tasks", make.pumpkin(i), x, 0, z, turn));
   put("tasks", make.hay(), -2.7, 0, 8.3, 0.35);
@@ -186,7 +186,7 @@ export function createDevland(canvas: HTMLCanvasElement, { palette, still, onPic
   // Agent Land: the agent of code, its terminal and the usage limits
   const bot = make.robot();
   const FLOOR = PIXEL; // the robot stands on its dock
-  const robot = put("agents", bot.root, -4.6, FLOOR, 1, 0.4);
+  const robot = mark("robot", put("agents", bot.root, -4.6, FLOOR, 1, 0.4));
   put("agents", make.dock(), -4.6, 0, 1, 0.4);
   put("agents", make.keys(), -4.6, FLOOR, 1, 0.4);
   put("agents", make.rack(), -4.4, 0, -6.6, 0.15);
@@ -276,7 +276,7 @@ export function createDevland(canvas: HTMLCanvasElement, { palette, still, onPic
   type Tween = { start: number; seconds: number; step: (k: number) => void; done: () => void };
   let tweens: Tween[] = [];
   let playing = false, raf = 0, timer = 0, last = 0, time = 0, world = 0, flow = 1, fit = 1, dragging = false;
-  const now = { talking: false, frozen: false, gape: 0, bug: 0, caught: false, worried: false, since: 0, aimed: -1, pulse: 0, quack: 0, looks: 0, hint: null as Pick | null, hold: null as Ask | null, held: 0, dark: 0, wsl: true, memory: memory(START), disk: disk(START), closed: false };
+  const now = { talking: false, frozen: false, gape: 0, bug: 0, caught: false, worried: false, since: 0, aimed: -1, pulse: 0, quack: 0, nod: 0, looks: 0, hint: null as Pick | null, hold: null as Request | null, held: 0, dark: 0, wsl: true, memory: memory(START), disk: disk(START), closed: false };
   const tween = (seconds: number, step: (k: number) => void) =>
     new Promise<void>((done) => {
       if (still) {
@@ -343,7 +343,7 @@ export function createDevland(canvas: HTMLCanvasElement, { palette, still, onPic
 
   const SPOTS: [Spot, IslandId, number, number, number][] = [
     ["ram", "dev", -4.2, 10.2, -0.4], ["containers", "dev", 5, 8.8, -5.4], ["disk", "dev", -5.4, 5.2, 6.9], ["sessions", "agents", -1.4, 15.2, 2.4],
-    ["card", "tasks", COLUMNS[0], 3.4, -1.4], ["duck", "swamp", -2.3, 0.6, 9.9],
+    ["card", "tasks", COLUMNS[0], 3.4, -1.4], ["duck", "swamp", -2.3, 0.6, 9.9], ["robot", "agents", -4.6, 7.6, 1], ["board", "tasks", 0, 7, -2.4],
     ["dev", "dev", 0, 0, 12.4], ["tasks", "tasks", 0, 14.6, -2.4], ["agents", "agents", 0, 0, 12.4], ["swamp", "swamp", 7.6, 0, 7.4],
   ];
   const spots = () => {
@@ -461,6 +461,7 @@ export function createDevland(canvas: HTMLCanvasElement, { palette, still, onPic
     toad.sweat.position.y = 6.4 - ((time * 0.5) % 1) * 3.4;
     // the robot types
     bot.arms.forEach((arm, i) => (arm.rotation.x = -0.9 + Math.sin(world * 11 + i * 2.4) * 0.22));
+    robot.position.y = FLOOR + now.nod * 1.4;
     robot.scale.y = 1 + 0.012 * Math.sin(world * 1.2);
   };
   let flying = false;
@@ -606,7 +607,7 @@ export function createDevland(canvas: HTMLCanvasElement, { palette, still, onPic
     start++;
     tweens = []; // what was moving never ends, so the sequence that waited for it stops there
     bits.fill(null);
-    Object.assign(now, { talking: false, frozen: false, gape: 0, hold: null, held: 0, dark: 0, bug: 0, caught: false, worried: false, pulse: 0, quack: 0, looks: 0, wsl: w.wsl, memory: memory(w), disk: disk(w), closed: !w.idle });
+    Object.assign(now, { talking: false, frozen: false, gape: 0, hold: null, held: 0, dark: 0, bug: 0, caught: false, worried: false, pulse: 0, quack: 0, nod: 0, looks: 0, wsl: w.wsl, memory: memory(w), disk: disk(w), closed: !w.idle });
     hopping = false;
     frog.scale.setScalar(1.25);
     frog.rotation.set(0, 0.3, 0);
@@ -867,10 +868,10 @@ export function createDevland(canvas: HTMLCanvasElement, { palette, still, onPic
       hopping = false;
       await this.pet();
     },
-    async quack() {
+    async look(at) {
       if (still) return;
-      await face(duck.getWorldPosition(new Vector3()), 0.22);
-      await tween(0.35, (k) => (now.quack = Math.sin(k * Math.PI)));
+      await face(at === "duck" ? duck.getWorldPosition(new Vector3()) : at === "robot" ? spot("agents", -4.6, 0, 1) : spot("tasks", 0, 0, -2.4), 0.22);
+      if (at !== "board") await tween(0.35, (k) => (now[at === "duck" ? "quack" : "nod"] = Math.sin(k * Math.PI)));
       await tween(0.3, () => {});
       await face(null);
     },

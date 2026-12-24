@@ -190,6 +190,7 @@ export function VisualBody({ v, s, lang, ui }: { v: Visual; s: Section; lang: La
     case "timeline":
       return <Trajectory s={s} nt={ui.newTab} />;
     case "sim":
-      return null; // a window of its own (Sim.tsx): its buttons live in the footer
+    case "scene":
+      return null; // windows of their own (Sim.tsx, Scene.tsx)
   }
 }

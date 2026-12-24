@@ -1,18 +1,13 @@
-# devland.3d: the prototype in blocks
+# devland.3d: checking the scene in blocks
 
-The visitor picks a problem of a choking computer, the frog goes there, and nothing changes without a yes. This is how it is tried before it becomes a window of the site.
+The visitor picks a problem of a choking computer, the frog goes there, and nothing changes without a yes. The scene runs in the frog-devland page, over the whole desk.
 
-- `lib/devland/story.ts`: what can happen (pure, tested in `tests/unit/devland.test.ts`).
+- `lib/devland/story.ts`: what can happen. Pure.
 - `lib/devland/play.ts`: the order of things, and what the page shows. No DOM.
+- `lib/devland/place.ts`: where labels, balloon and card go. Pure.
 - `lib/devland/scene.ts`, `nature.ts`, `things.ts`, `blocks.ts`: the drawing.
-- `main.ts` and `index.html`: the page. The texts here are drafts in Portuguese (the final ones come from career-kb).
-
-```sh
-npx rolldown design/devland/main.ts --file design/devland/bundle.js --minify
-python3 -m http.server 3305 -d design/devland
-```
-
-`?debug` in the address exposes the scene as `window.s` and the story as `window.play`.
+- `components/visuals/Scene.tsx`: the window that asks for permission. `components/desktop/Islands.tsx`: the scene over the desk.
+- The words come from career-kb (`copy/_data/visuals.json`).
 
 ## What goes through what
 

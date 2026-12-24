@@ -5,8 +5,8 @@ import type { Devland } from "@/lib/devland/scene";
 const words: Words = {
   hello: "hello", found: { ram: "ram", containers: "containers", disk: "disk", sessions: "sessions" },
   done: { shutdown: "off", stop: "stopped", clean: "clean", close: "closed", note: "noted" },
-  refused: { shutdown: "no", stop: "no", clean: "no", close: "no", note: "no" },
-  together: "both", sessions: ["idle", "idle", "idle", "waiting"], board: "new", pet: ["aw"], bug: "bug", duck: "duck", never: "never", end: "end",
+  refused: { shutdown: "no", stop: "no", clean: "no", close: "no", note: "no", leave: "staying" },
+  together: "both", sessions: ["idle", "idle", "idle", "waiting"], card: "new", robot: "robot", board: "board", pet: ["aw"], bug: "bug", duck: "duck", never: "never", end: "end", offer: "offer",
 };
 /** A scene where everything takes time: `tick` ends what is going on, and `set` drops it, as in the real one. */
 function stage() {
@@ -16,10 +16,11 @@ function stage() {
   const scene = {
     set: vi.fn(() => { going = []; boxes = 6; }), focus: vi.fn(), freeze: vi.fn(), talk: vi.fn(), hint: vi.fn(),
     wait: () => later(undefined), go: vi.fn(() => later(undefined)), scan: () => later(undefined), act: vi.fn(() => later(undefined)),
-    eat: vi.fn(() => later(--boxes > 0)), react: () => later(undefined), cheer: () => later(undefined), quack: () => later(undefined), pet: () => later(undefined), snap: () => later(undefined),
+    eat: vi.fn(() => later(--boxes > 0)), react: () => later(undefined), cheer: () => later(undefined), look: () => later(undefined), pet: () => later(undefined), snap: () => later(undefined),
   };
   let view = {} as View;
-  const play = createPlay(scene as unknown as Devland, words, (v) => (view = v));
+  const leave = vi.fn();
+  const play = createPlay(scene as unknown as Devland, words, (v) => (view = v), leave);
   const tick = async (times = 1) => {
     for (let i = 0; i < times; i++) {
       const now = going;
@@ -30,7 +31,7 @@ function stage() {
     }
   };
   play.start();
-  return { play, scene, tick, view: () => view, pass: (ms: number) => (clock += ms) };
+  return { play, scene, leave, tick, view: () => view, pass: (ms: number) => (clock += ms) };
 }
 
 describe("devland.3d play", () => {
@@ -50,7 +51,7 @@ describe("devland.3d play", () => {
     expect(view()).toMatchObject({ card: null, far: true, problems: ["ram", "containers", "disk", "sessions"] });
   });
 
-  it.each(["frog", "bug", "duck"] as const)("brings every problem back when the %s is picked over the last words", async (secret) => {
+  it.each(["frog", "bug", "duck", "robot", "board"] as const)("brings every problem back when the %s is picked over the last words", async (secret) => {
     const { play, scene, tick, view } = stage();
     void play.go("containers");
     await tick(6);
@@ -129,6 +130,46 @@ describe("devland.3d play", () => {
       }
     expect(said.slice(0, 4)).toEqual([null, null, null, "never"]);
     expect(scene.act).not.toHaveBeenCalled();
+  });
+
+  it("asks before leaving, and leaves only after a yes", async () => {
+    const { play, scene, leave, tick, view } = stage();
+    const all = async (yes: boolean) => {
+      for (const p of ["ram", "disk", "sessions"] as const) {
+        void play.go(p);
+        await tick(6);
+        void play.answer(true);
+        await tick(14);
+        if (p === "sessions") void play.answer(false);
+        await tick(6);
+      }
+      await tick(6);
+      expect(view().card).toMatchObject({ ask: "leave", danger: false, found: "offer" });
+      expect(view().end).toBe(false);
+      expect(leave).not.toHaveBeenCalled();
+      scene.act.mockClear();
+      void play.answer(yes);
+      await tick(3);
+      expect(scene.act).not.toHaveBeenCalled();
+    };
+    await all(false);
+    expect(leave).not.toHaveBeenCalled();
+    expect(view()).toMatchObject({ card: null, end: true, idle: true, bubble: "staying" });
+    play.start();
+    await all(true);
+    expect(leave).toHaveBeenCalledTimes(1);
+  });
+
+  it("lets the robot speak for itself", async () => {
+    const { play, scene, tick, view } = stage();
+    void play.pick("robot");
+    await tick(1);
+    expect(view()).toMatchObject({ bubble: "robot", by: "robot" });
+    expect(scene.talk).toHaveBeenLastCalledWith(false);
+    await tick(6);
+    void play.pick("board");
+    await tick(1);
+    expect(view()).toMatchObject({ bubble: "board", by: "frog" });
   });
 
   it("says nothing after it is closed", async () => {

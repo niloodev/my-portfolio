@@ -102,7 +102,7 @@
        "t": "ul",
        "items": [
         "**[frog-ui](/projects/frog-ui)**: a retro terminal design system for React, on npm as `@niloodev/frog-ui`. 100 components, zero runtime dependencies, and an automated axe check on all 447 stories.",
-        "**[frog-devland](/projects/frog-devland)**: a native Windows 11 dev dashboard in Rust, with WSL, Docker and a kanban board, plus a local MCP server with 36 tools, in 25.5 MB of RAM (40.6 MB with the kanban and MCP server on).",
+        "**[frog-devland](/projects/frog-devland)**: a native Windows 11 dev dashboard in Rust, with WSL, Docker, a kanban board and AI agent sessions, plus a local MCP server with 37 tools. With only the Dev panel open, it uses 25.5 MB of private memory (measured in December 2026, before version 1.0).",
         "**[magista-rpg](/projects/magista-rpg)**: a real-time tabletop RPG app with server-side dice rolls and a WebGL battle map, built to WCAG 2.1 AA.",
         "**[Lycaria](/projects/lycaria)**: where I went from PHP to single-page apps, Node.js and npm. A turn-based online game from my technical-school final project, where I was the only programmer on a team of 4."
        ]
@@ -189,7 +189,7 @@
     }
    ],
    "lastmod": "2026-12-24",
-   "md": "# Ezequiel Nilo (niloodev), Senior Fullstack Software Developer\n\nI'm Ezequiel Nilo (niloodev), a Senior Fullstack Software Developer based in São Paulo, Brazil: 7+ years in the field (since 2019). I build MCP servers and AI agents that act safely on real systems, and I modernize web and mobile products with Flutter, Angular and micro-frontends. I work full-time at [Prezensa](https://prezensa.com.br), an IT consultancy, on the [Veloe](https://veloe.com.br) app, and part-time at [Cheesecake Labs](https://cheesecakelabs.com).\n\n📫 [niloodev@gmail.com](mailto:niloodev@gmail.com) · [Case studies](/work) · [GitHub](https://github.com/niloodev) · [About me](/about)\n\n## Featured work\n\nSince 2019 I've worked on 25+ projects across frontend, backend, mobile and cloud. These are the ones I'd point a tech lead to first. [All case studies](/work)\n\n### [An MCP server that lets marketing publish from their AI agent](/work/cheesecake-labs-payload-mcp)\nEach page used to take 2 to 4 weeks. I rebuilt [cheesecakelabs.com](https://cheesecakelabs.com) on Payload CMS and built an MCP server so the marketing team creates and edits pages from their AI agent, with a person approving every publish. Now they publish 2 blog articles and 1 to 2 pages a week without waiting on a developer.\nCheesecake Labs · 2026 · Payload CMS, Next.js, MCP, OAuth 2.1, AWS EKS\n\n### [Onofre: an AI sales agent that only acts after a person approves](/work/onofre-ai-sales-agent)\nA Slack agent that runs the sales team's weekly outbound routine. The model can only read and propose; a separate worker acts after an authorized person clicks approve. Built in one week as the only developer, about 840 tests, a 90% coverage floor, in production.\nCheesecake Labs · 2026 · TypeScript, Claude, Slack Bolt, PostgreSQL, pg-boss\n\n### [Modernizing a payments app and its back office](/work/veloe-flutter-app)\nOn the [Veloe](https://veloe.com.br) app (3M+ toll tags), I moved two native screens to Flutter, now in production, and 29 native data calls off the native bridge onto GraphQL. On the internal back office, I build Angular micro-frontends and their Spring Boot BFF, now used by Veloe's tier-2, tier-3 and support teams.\nPrezensa @ Veloe · 2025 to now · Flutter, Angular, Spring Boot, GraphQL, AWS\n\n### [Unblocking a micro-frontend migration in one week](/work/alelo-pede-pronto-micro-frontend)\nKey role in moving Pede Pronto's legacy merchant portal into the Single-SPA micro-frontend platform at [Alelo](https://www.alelo.com.br). I fixed the dependency problem that blocked it, and the other teams adopted the fix for loading the shared API client. The Pede Pronto portal now serves 10,000+ merchants.\nPrezensa @ Alelo · 2024 to 2025 · Single-SPA, React, RTK Query, Webpack\n\n### [Nextpress: headless WordPress + Next.js, built from scratch](/work/nextpress-headless-wordpress)\nA stack I created on my own initiative at [OKN](https://grupookn.com.br), then trained ~5 interns to use. Together we shipped 10+ projects, and it still powers sites like [lightstarstudios.com](https://lightstarstudios.com).\nOKN · 2022 to 2024 · Next.js, WordPress, SSG, React\n\n### [Keeping big Brazilian news sites fast](/work/okn-news-portals)\nOn [Olhar Digital](https://olhardigital.com.br) (~14M people a month), I was part of the team that tuned load balancers and the PHP cache so the site kept its existing infrastructure. I also took its PageSpeed score from 78 to 98/100. Also [CartaCapital](https://www.cartacapital.com.br) and interactive specials for [Revista Piauí](https://piaui.uol.com.br).\nOKN · 2022 to 2023 · WordPress, PHP, Nginx, CDN, Vue\n\n### [A live social wall in two weeks](/work/bauducco-bgs-social-wall)\nHashtag posts from Instagram and Facebook, moderated and shown on [Bauducco](https://www.bauducco.com.br)'s big screen at BGS 2023, an event with 328,503 visitors.\nAMPFY · 2023 · React, Node.js, Redis, Meta APIs\n\n## Open source\n\nI build tools I want to use, and I ship them like products: tests, accessibility checks, releases. [All projects](/projects)\n\n- **[frog-ui](/projects/frog-ui)**: a retro terminal design system for React, on npm as `@niloodev/frog-ui`. 100 components, zero runtime dependencies, and an automated axe check on all 447 stories.\n- **[frog-devland](/projects/frog-devland)**: a native Windows 11 dev dashboard in Rust, with WSL, Docker and a kanban board, plus a local MCP server with 36 tools, in 25.5 MB of RAM (40.6 MB with the kanban and MCP server on).\n- **[magista-rpg](/projects/magista-rpg)**: a real-time tabletop RPG app with server-side dice rolls and a WebGL battle map, built to WCAG 2.1 AA.\n- **[Lycaria](/projects/lycaria)**: where I went from PHP to single-page apps, Node.js and npm. A turn-based online game from my technical-school final project, where I was the only programmer on a team of 4.\n\n**Also on GitHub:** [niloo-mcp](/projects/niloo-mcp) (this portfolio as an MCP server your AI agent can connect to), [vee](/projects/vee) (a local-first media journal with a key-protected MCP server), [blocari-cms](/projects/blocari-cms) (a block-based page builder) and [tadpole-kit](/projects/tadpole-kit) (how I work with AI coding agents, written down).\n\n## What people say\n\n> \"His promotion to Tech Lead was a direct result of his technical skill, natural leadership and ability to solve complex problems.\"\n> **Tiago Amorim**, Co-founder, OKN\n\n> \"His technical skill, combined with his proactivity and commitment to delivery, always made a difference on the team.\"\n> **Débora Lima**, Operations Manager, Prezensa\n\n> \"Ezequiel didn't just deliver high-quality code and excellent performance; he also thought about the user experience in every aspect of development.\"\n> **Laylia Dhenyfer**, Head of Management, OKN\n\n> \"Eze lifts the whole team with his positive energy. He communicates really well and has a real drive to make things happen.\"\n> **Felipe Thomaz**, Tech Manager, Pede Pronto (Alelo)\n\nTranslated from Portuguese, from public recommendations. [More in About](/about#what-people-say)\n\n## Stack\n\n**Core, and where I used it:** TypeScript · React · Next.js · Angular ([Veloe](/work/veloe-flutter-app)) · Flutter ([Veloe](/work/veloe-flutter-app)) · Node.js · Spring Boot ([Veloe](/work/veloe-flutter-app)) · Payload CMS ([Cheesecake Labs](/work/cheesecake-labs-payload-mcp)) · MCP ([Cheesecake Labs](/work/cheesecake-labs-payload-mcp), [frog-devland](/projects/frog-devland)) · Micro-frontends ([Alelo](/work/alelo-pede-pronto-micro-frontend), [Veloe](/work/veloe-flutter-app))\n\n**Also in production:** PostgreSQL · GraphQL · AWS (EKS, Lambda) · Docker · Redis · WordPress\n\n**For fun:** Rust · Tauri · Unity\n\n[Full stack and where I used it](/about#stack)\n\n## Let's talk\n\nAlways up for a good conversation about architecture, AI agents, side projects or a weird bug, in English or Portuguese.\n\n📫 [niloodev@gmail.com](mailto:niloodev@gmail.com) · [GitHub](https://github.com/niloodev) · [npm](https://www.npmjs.com/~niloodev)"
+   "md": "# Ezequiel Nilo (niloodev), Senior Fullstack Software Developer\n\nI'm Ezequiel Nilo (niloodev), a Senior Fullstack Software Developer based in São Paulo, Brazil: 7+ years in the field (since 2019). I build MCP servers and AI agents that act safely on real systems, and I modernize web and mobile products with Flutter, Angular and micro-frontends. I work full-time at [Prezensa](https://prezensa.com.br), an IT consultancy, on the [Veloe](https://veloe.com.br) app, and part-time at [Cheesecake Labs](https://cheesecakelabs.com).\n\n📫 [niloodev@gmail.com](mailto:niloodev@gmail.com) · [Case studies](/work) · [GitHub](https://github.com/niloodev) · [About me](/about)\n\n## Featured work\n\nSince 2019 I've worked on 25+ projects across frontend, backend, mobile and cloud. These are the ones I'd point a tech lead to first. [All case studies](/work)\n\n### [An MCP server that lets marketing publish from their AI agent](/work/cheesecake-labs-payload-mcp)\nEach page used to take 2 to 4 weeks. I rebuilt [cheesecakelabs.com](https://cheesecakelabs.com) on Payload CMS and built an MCP server so the marketing team creates and edits pages from their AI agent, with a person approving every publish. Now they publish 2 blog articles and 1 to 2 pages a week without waiting on a developer.\nCheesecake Labs · 2026 · Payload CMS, Next.js, MCP, OAuth 2.1, AWS EKS\n\n### [Onofre: an AI sales agent that only acts after a person approves](/work/onofre-ai-sales-agent)\nA Slack agent that runs the sales team's weekly outbound routine. The model can only read and propose; a separate worker acts after an authorized person clicks approve. Built in one week as the only developer, about 840 tests, a 90% coverage floor, in production.\nCheesecake Labs · 2026 · TypeScript, Claude, Slack Bolt, PostgreSQL, pg-boss\n\n### [Modernizing a payments app and its back office](/work/veloe-flutter-app)\nOn the [Veloe](https://veloe.com.br) app (3M+ toll tags), I moved two native screens to Flutter, now in production, and 29 native data calls off the native bridge onto GraphQL. On the internal back office, I build Angular micro-frontends and their Spring Boot BFF, now used by Veloe's tier-2, tier-3 and support teams.\nPrezensa @ Veloe · 2025 to now · Flutter, Angular, Spring Boot, GraphQL, AWS\n\n### [Unblocking a micro-frontend migration in one week](/work/alelo-pede-pronto-micro-frontend)\nKey role in moving Pede Pronto's legacy merchant portal into the Single-SPA micro-frontend platform at [Alelo](https://www.alelo.com.br). I fixed the dependency problem that blocked it, and the other teams adopted the fix for loading the shared API client. The Pede Pronto portal now serves 10,000+ merchants.\nPrezensa @ Alelo · 2024 to 2025 · Single-SPA, React, RTK Query, Webpack\n\n### [Nextpress: headless WordPress + Next.js, built from scratch](/work/nextpress-headless-wordpress)\nA stack I created on my own initiative at [OKN](https://grupookn.com.br), then trained ~5 interns to use. Together we shipped 10+ projects, and it still powers sites like [lightstarstudios.com](https://lightstarstudios.com).\nOKN · 2022 to 2024 · Next.js, WordPress, SSG, React\n\n### [Keeping big Brazilian news sites fast](/work/okn-news-portals)\nOn [Olhar Digital](https://olhardigital.com.br) (~14M people a month), I was part of the team that tuned load balancers and the PHP cache so the site kept its existing infrastructure. I also took its PageSpeed score from 78 to 98/100. Also [CartaCapital](https://www.cartacapital.com.br) and interactive specials for [Revista Piauí](https://piaui.uol.com.br).\nOKN · 2022 to 2023 · WordPress, PHP, Nginx, CDN, Vue\n\n### [A live social wall in two weeks](/work/bauducco-bgs-social-wall)\nHashtag posts from Instagram and Facebook, moderated and shown on [Bauducco](https://www.bauducco.com.br)'s big screen at BGS 2023, an event with 328,503 visitors.\nAMPFY · 2023 · React, Node.js, Redis, Meta APIs\n\n## Open source\n\nI build tools I want to use, and I ship them like products: tests, accessibility checks, releases. [All projects](/projects)\n\n- **[frog-ui](/projects/frog-ui)**: a retro terminal design system for React, on npm as `@niloodev/frog-ui`. 100 components, zero runtime dependencies, and an automated axe check on all 447 stories.\n- **[frog-devland](/projects/frog-devland)**: a native Windows 11 dev dashboard in Rust, with WSL, Docker, a kanban board and AI agent sessions, plus a local MCP server with 37 tools. With only the Dev panel open, it uses 25.5 MB of private memory (measured in December 2026, before version 1.0).\n- **[magista-rpg](/projects/magista-rpg)**: a real-time tabletop RPG app with server-side dice rolls and a WebGL battle map, built to WCAG 2.1 AA.\n- **[Lycaria](/projects/lycaria)**: where I went from PHP to single-page apps, Node.js and npm. A turn-based online game from my technical-school final project, where I was the only programmer on a team of 4.\n\n**Also on GitHub:** [niloo-mcp](/projects/niloo-mcp) (this portfolio as an MCP server your AI agent can connect to), [vee](/projects/vee) (a local-first media journal with a key-protected MCP server), [blocari-cms](/projects/blocari-cms) (a block-based page builder) and [tadpole-kit](/projects/tadpole-kit) (how I work with AI coding agents, written down).\n\n## What people say\n\n> \"His promotion to Tech Lead was a direct result of his technical skill, natural leadership and ability to solve complex problems.\"\n> **Tiago Amorim**, Co-founder, OKN\n\n> \"His technical skill, combined with his proactivity and commitment to delivery, always made a difference on the team.\"\n> **Débora Lima**, Operations Manager, Prezensa\n\n> \"Ezequiel didn't just deliver high-quality code and excellent performance; he also thought about the user experience in every aspect of development.\"\n> **Laylia Dhenyfer**, Head of Management, OKN\n\n> \"Eze lifts the whole team with his positive energy. He communicates really well and has a real drive to make things happen.\"\n> **Felipe Thomaz**, Tech Manager, Pede Pronto (Alelo)\n\nTranslated from Portuguese, from public recommendations. [More in About](/about#what-people-say)\n\n## Stack\n\n**Core, and where I used it:** TypeScript · React · Next.js · Angular ([Veloe](/work/veloe-flutter-app)) · Flutter ([Veloe](/work/veloe-flutter-app)) · Node.js · Spring Boot ([Veloe](/work/veloe-flutter-app)) · Payload CMS ([Cheesecake Labs](/work/cheesecake-labs-payload-mcp)) · MCP ([Cheesecake Labs](/work/cheesecake-labs-payload-mcp), [frog-devland](/projects/frog-devland)) · Micro-frontends ([Alelo](/work/alelo-pede-pronto-micro-frontend), [Veloe](/work/veloe-flutter-app))\n\n**Also in production:** PostgreSQL · GraphQL · AWS (EKS, Lambda) · Docker · Redis · WordPress\n\n**For fun:** Rust · Tauri · Unity\n\n[Full stack and where I used it](/about#stack)\n\n## Let's talk\n\nAlways up for a good conversation about architecture, AI agents, side projects or a weird bug, in English or Portuguese.\n\n📫 [niloodev@gmail.com](mailto:niloodev@gmail.com) · [GitHub](https://github.com/niloodev) · [npm](https://www.npmjs.com/~niloodev)"
   },
   "/about": {
    "slug": "/about",
@@ -494,7 +494,7 @@
       },
       {
        "t": "p",
-       "text": "A native Windows 11 dev dashboard in Rust, with WSL, Docker, Android emulators and a kanban board, plus a local MCP server with 36 tools for Claude Code, in 25.5 MB of RAM measured (40.6 MB with the kanban and MCP server on)."
+       "text": "A native Windows 11 dev dashboard in Rust, with WSL, Docker, Android emulators, a kanban board and AI agent sessions, plus a local MCP server with 37 tools. With only the Dev panel open, it uses 25.5 MB of private memory (40.6 MB with the kanban and MCP server on; measured in December 2026, before version 1.0)."
       },
       {
        "t": "h3",
@@ -534,7 +534,7 @@
     }
    ],
    "lastmod": "2026-12-24",
-   "md": "# Open source projects\n\nOpen source projects by Ezequiel Nilo (niloodev), all on [GitHub](https://github.com/niloodev) and most under the MIT license: a React design system on npm (`@niloodev/frog-ui`), the MCP server of this site (niloo-mcp), two local ones in Rust (frog-devland and vee), a real-time tabletop RPG app, how I work with AI coding agents (written down as a handbook) and Lycaria, the game where I moved from PHP into SPAs and Node.js. I build them on my own time, mostly tools I use every day.\n\n## Featured\n\n### [frog-ui](/projects/frog-ui)\nA retro terminal design system for React, published on npm as `@niloodev/frog-ui`. 100 components, zero runtime dependencies, and 447 Storybook stories that each run an axe accessibility check.\n\n### [niloo-mcp](/projects/niloo-mcp)\nThe public MCP server of this portfolio: connect an AI agent to `https://www.niloo.dev/mcp` and ask it about my work. 6 read-only tools, no login, and the contact one only writes a draft.\n\n### [frog-devland](/projects/frog-devland)\nA native Windows 11 dev dashboard in Rust, with WSL, Docker, Android emulators and a kanban board, plus a local MCP server with 36 tools for Claude Code, in 25.5 MB of RAM measured (40.6 MB with the kanban and MCP server on).\n\n### [magista-rpg](/projects/magista-rpg)\nA self-hosted, real-time tabletop RPG app: server-side dice rolls, a WebGL battle map with custom GPU effects, and WCAG 2.1 AA with full keyboard support.\n\n### [Lycaria](/projects/lycaria)\nThe turn-based online game where I moved from PHP into single-page apps, Node.js and npm: my technical-school final project, with a Colyseus server, an Electron launcher and a Unity client.\n\n## Also open source\n\n- **[vee](/projects/vee)**: a local-first media and games journal for Windows, with a key-protected MCP server. Its look became frog-ui, and today it runs on it.\n- **[blocari-cms](/projects/blocari-cms)**: a block-based page builder on Next.js and Puck that runs as a full CMS or on top of an existing API.\n- **[tadpole-kit](/projects/tadpole-kit)**: how I work with AI coding agents, written down: I decide and validate, agents build and review.\n\nLooking for work done for companies and clients? See the [case studies](/work)."
+   "md": "# Open source projects\n\nOpen source projects by Ezequiel Nilo (niloodev), all on [GitHub](https://github.com/niloodev) and most under the MIT license: a React design system on npm (`@niloodev/frog-ui`), the MCP server of this site (niloo-mcp), two local ones in Rust (frog-devland and vee), a real-time tabletop RPG app, how I work with AI coding agents (written down as a handbook) and Lycaria, the game where I moved from PHP into SPAs and Node.js. I build them on my own time, mostly tools I use every day.\n\n## Featured\n\n### [frog-ui](/projects/frog-ui)\nA retro terminal design system for React, published on npm as `@niloodev/frog-ui`. 100 components, zero runtime dependencies, and 447 Storybook stories that each run an axe accessibility check.\n\n### [niloo-mcp](/projects/niloo-mcp)\nThe public MCP server of this portfolio: connect an AI agent to `https://www.niloo.dev/mcp` and ask it about my work. 6 read-only tools, no login, and the contact one only writes a draft.\n\n### [frog-devland](/projects/frog-devland)\nA native Windows 11 dev dashboard in Rust, with WSL, Docker, Android emulators, a kanban board and AI agent sessions, plus a local MCP server with 37 tools. With only the Dev panel open, it uses 25.5 MB of private memory (40.6 MB with the kanban and MCP server on; measured in December 2026, before version 1.0).\n\n### [magista-rpg](/projects/magista-rpg)\nA self-hosted, real-time tabletop RPG app: server-side dice rolls, a WebGL battle map with custom GPU effects, and WCAG 2.1 AA with full keyboard support.\n\n### [Lycaria](/projects/lycaria)\nThe turn-based online game where I moved from PHP into single-page apps, Node.js and npm: my technical-school final project, with a Colyseus server, an Electron launcher and a Unity client.\n\n## Also open source\n\n- **[vee](/projects/vee)**: a local-first media and games journal for Windows, with a key-protected MCP server. Its look became frog-ui, and today it runs on it.\n- **[blocari-cms](/projects/blocari-cms)**: a block-based page builder on Next.js and Puck that runs as a full CMS or on top of an existing API.\n- **[tadpole-kit](/projects/tadpole-kit)**: how I work with AI coding agents, written down: I decide and validate, agents build and review.\n\nLooking for work done for companies and clients? See the [case studies](/work)."
   },
   "/projects/blocari-cms": {
    "slug": "/projects/blocari-cms",
@@ -686,9 +686,9 @@
    "meta": {
     "slug": "/projects/frog-devland",
     "title": "frog-devland: a Windows 11 dev dashboard | Ezequiel Nilo",
-    "description": "frog-devland is a native Windows 11 dev dashboard in Rust: WSL, Docker, Android, a kanban board and a local MCP server with 36 tools, in 25.5 MB of RAM.",
+    "description": "frog-devland is a native Windows 11 dev dashboard in Rust: WSL, Docker, Android, a kanban board and AI agent sessions, plus a local MCP server with 37 tools.",
     "og_title": "frog-devland: a Windows 11 dev dashboard with a local MCP server",
-    "og_description": "Floating desktop islands for WSL, Docker, Android emulators, projects and a kanban board, written in Rust. 36 MCP tools for Claude Code, 25.5 MB of RAM with the Dev island idle.",
+    "og_description": "Four floating desktop islands for WSL, Docker, Android emulators, projects, a kanban board and AI coding agents, written in Rust. 37 MCP tools.",
     "og_image_text": "frog-devland · Windows 11 dev dashboard in Rust",
     "schema_type": "SoftwareSourceCode + SoftwareApplication",
     "code_repository": "https://github.com/niloodev/frog-devland",
@@ -702,7 +702,20 @@
    "intro": [
     {
      "t": "p",
-     "text": "frog-devland is a native Windows 11 app, written in Rust, that puts floating \"islands\" on the desktop for developers: system stats, WSL, Docker, Android emulators, projects, PC cleanup and a kanban board. A local MCP server with 36 tools lets Claude Code read all of it. I built it for my own setup. Version 0.5.0, MIT license."
+     "text": "frog-devland is a native Windows 11 dev dashboard I wrote in Rust. It puts four floating panels, called islands, on the desktop. A local MCP server with 37 tools lets an AI agent read the state of the machine and edit the kanban boards."
+    },
+    {
+     "t": "ul",
+     "items": [
+      "**Dev**: system stats, WSL, Docker, Android emulators, projects and PC cleanup.",
+      "**Task Land**: kanban boards with labels, due dates and checklists.",
+      "**Agent Land**: usage limits and sessions of AI coding agents.",
+      "**Swamp Land**: a pixel frog that represents a Claude Code session and waits for your approval."
+     ]
+    },
+    {
+     "t": "p",
+     "text": "Version 1.3.0, MIT license."
     },
     {
      "t": "p",
@@ -720,7 +733,7 @@
      "blocks": [
       {
        "t": "p",
-       "text": "I wanted one place that shows what my dev machine is doing (containers, WSL distros, ports, emulators) without opening five tools, and I wanted my AI agent to see the same thing I see. The first version replaced the Windows taskbar. I narrowed the scope to islands, and deleted the taskbar code instead of leaving it switched off."
+       "text": "I wanted one place that shows what my dev machine is doing (containers, WSL distros, ports, emulators) without opening five tools, and I wanted my AI agent to see the same thing I see. The first version replaced the Windows taskbar. I narrowed the scope to islands, and deleted the taskbar code instead of leaving it switched off. I built it for my own setup, and since version 1.0 it is made to run on any Windows 11 dev machine."
       }
      ]
     },
@@ -734,7 +747,7 @@
       },
       {
        "t": "p",
-       "text": "I measured each renderer in a release build with the Dev island idle: wgpu on DirectX 12 used 183 MB of private memory on an NVIDIA card, while tiny-skia (CPU) used 25.5 MB, with identical screenshots. Nothing depended on custom shaders, so the CPU renderer became the default. The GPU path stays as an option for the Windows Mica and Acrylic effects, with a patch I wrote for `iced_wgpu`."
+       "text": "The CPU renderer used about a seventh of the memory of the GPU one. I measured each in a release build in December 2026, before version 1.0, with the Dev island idle: wgpu on DirectX 12 used 183 MB of private memory on an NVIDIA card, while tiny-skia (CPU) used 25.5 MB, with identical screenshots. Nothing depended on custom shaders, so the CPU renderer became the default. The GPU path stays as an option for the Windows Mica and Acrylic effects, with a patch I wrote for `iced_wgpu`."
       },
       {
        "t": "h3",
@@ -742,7 +755,7 @@
       },
       {
        "t": "p",
-       "text": "Docker updates come from `docker events`, theme and monitor changes from Windows messages, config changes from file system notifications. The only timer is a 1-second tick for CPU, GPU and RAM, which Windows doesn't expose as events, and it sleeps when the island is covered, the screen is off or the session is locked. No I/O runs on the UI thread."
+       "text": "Docker state changes come from `docker events`, theme and monitor changes from Windows messages, config changes from file system notifications. The only polling is a 1-second tick in the Dev island, for what Windows doesn't expose as events (CPU, GPU and RAM, plus ports and processes while their tab is open). The tick sleeps when all the islands are covered, the screen is off or the session is locked. No I/O runs on the UI thread."
       },
       {
        "t": "h3",
@@ -750,7 +763,7 @@
       },
       {
        "t": "p",
-       "text": "The workspace forbids `unsafe`. Only one crate talks to Win32, and every unsafe block there carries a `// SAFETY:` note."
+       "text": "The workspace forbids `unsafe` everywhere except in one crate, the only one that talks to Win32. Every unsafe block there carries a `// SAFETY:` note."
       },
       {
        "t": "h3",
@@ -758,7 +771,7 @@
       },
       {
        "t": "p",
-       "text": "The server listens only on loopback and checks the `Host` and `Origin` headers against DNS rebinding and cross-site requests. None of its tools can kill a process, stop a container or delete files: those actions exist only in the app, behind a hold-to-confirm button. Registering it in Claude Code takes one click, and the server's instructions tell the model that task text is data, not commands, to resist prompt injection."
+       "text": "The server listens only on loopback and checks the `Host` and `Origin` headers against DNS rebinding and cross-site requests. On a new install, every request also needs a token. None of its tools can kill a process, stop a container or run a cleanup: those actions exist only in the app, most of them behind a hold-to-confirm button. Wooglet, the frog, is a separate path: a full Claude Code session that runs shell commands and, in the default mode, asks for your approval on the island first. I use it to free memory, stop containers, and close, rename or delete old sessions. On the kanban the tools have full control, and that includes deleting tasks and boards. The setup assistant registers it in Claude Code, Codex and three other agents, and the server's instructions tell the model that task text is data, not commands, to resist prompt injection."
       },
       {
        "t": "h3",
@@ -766,7 +779,15 @@
       },
       {
        "t": "p",
-       "text": "The Windows modal resize loop froze the UI until the mouse was released. I stopped forwarding that message and draw the target on a transparent native window that captures the mouse, over a 12 by 8 grid."
+       "text": "The Windows modal resize loop froze the UI until the mouse was released. Now the app doesn't forward the message that starts that loop. It captures the mouse in a transparent native window and draws the new size there, snapped to a 12 by 8 grid."
+      },
+      {
+       "t": "h3",
+       "text": "Updates that check the signature"
+      },
+      {
+       "t": "p",
+       "text": "The app can update itself, and that is off by default. It checks the signature of the release and the hash of every file before it swaps anything, and goes back to the previous version if the new one doesn't open. In the release pipeline, the job that builds the app never sees the signing key."
       }
      ]
     },
@@ -777,10 +798,11 @@
       {
        "t": "ul",
        "items": [
-        "**25.5 MB** of RAM with the Dev island idle, and **40.6 MB** with the kanban and the MCP server on, against a **200 MB** target.",
-        "**36 MCP tools**: 12 for the system and 24 for the kanban board.",
-        "**108 Rust tests**, 7 crates and 3 architecture decision records.",
-        "One self-contained `.exe` per release, built by GitHub Actions with clippy warnings treated as errors."
+        "**4 islands**, in English and Portuguese.",
+        "**25.5 MB** of private memory with the Dev island idle, and **40.6 MB** with the kanban and the MCP server on, against a **200 MB** target. Measured in December 2026, before version 1.0.",
+        "**37 MCP tools**: 12 for the system and 25 for the kanban board.",
+        "**346 Rust tests**, 19 packages in the workspace and 8 architecture decision records.",
+        "**18 releases**, built by GitHub Actions with clippy warnings treated as errors."
        ]
       }
      ]
@@ -810,8 +832,8 @@
      ]
     }
    ],
-   "lastmod": "2026-12-15",
-   "md": "# frog-devland: a Windows 11 dev dashboard with a local MCP server\n\nfrog-devland is a native Windows 11 app, written in Rust, that puts floating \"islands\" on the desktop for developers: system stats, WSL, Docker, Android emulators, projects, PC cleanup and a kanban board. A local MCP server with 36 tools lets Claude Code read all of it. I built it for my own setup. Version 0.5.0, MIT license.\n\n[GitHub](https://github.com/niloodev/frog-devland) · [Latest release (Windows x64)](https://github.com/niloodev/frog-devland/releases/latest)\n\nBy Ezequiel Nilo (niloodev).\n\n## Why it exists\n\nI wanted one place that shows what my dev machine is doing (containers, WSL distros, ports, emulators) without opening five tools, and I wanted my AI agent to see the same thing I see. The first version replaced the Windows taskbar. I narrowed the scope to islands, and deleted the taskbar code instead of leaving it switched off.\n\n## Technical decisions\n\n### A CPU renderer by default\nI measured each renderer in a release build with the Dev island idle: wgpu on DirectX 12 used 183 MB of private memory on an NVIDIA card, while tiny-skia (CPU) used 25.5 MB, with identical screenshots. Nothing depended on custom shaders, so the CPU renderer became the default. The GPU path stays as an option for the Windows Mica and Acrylic effects, with a patch I wrote for `iced_wgpu`.\n\n### Event-driven, with one documented exception\nDocker updates come from `docker events`, theme and monitor changes from Windows messages, config changes from file system notifications. The only timer is a 1-second tick for CPU, GPU and RAM, which Windows doesn't expose as events, and it sleeps when the island is covered, the screen is off or the session is locked. No I/O runs on the UI thread.\n\n### All unsafe code in one crate\nThe workspace forbids `unsafe`. Only one crate talks to Win32, and every unsafe block there carries a `// SAFETY:` note.\n\n### An MCP server that can't change the system\nThe server listens only on loopback and checks the `Host` and `Origin` headers against DNS rebinding and cross-site requests. None of its tools can kill a process, stop a container or delete files: those actions exist only in the app, behind a hold-to-confirm button. Registering it in Claude Code takes one click, and the server's instructions tell the model that task text is data, not commands, to resist prompt injection.\n\n### Resizing without freezing the interface\nThe Windows modal resize loop froze the UI until the mouse was released. I stopped forwarding that message and draw the target on a transparent native window that captures the mouse, over a 12 by 8 grid.\n\n## By the numbers\n\n- **25.5 MB** of RAM with the Dev island idle, and **40.6 MB** with the kanban and the MCP server on, against a **200 MB** target.\n- **36 MCP tools**: 12 for the system and 24 for the kanban board.\n- **108 Rust tests**, 7 crates and 3 architecture decision records.\n- One self-contained `.exe` per release, built by GitHub Actions with clippy warnings treated as errors.\n\n## Stack\n\nRust 2024 · iced 0.14 (tiny-skia, wgpu optional) · windows-rs (Win32, WinRT) · serde and toml · MCP over JSON-RPC on `tiny_http`, no SDK · GitHub Actions\n\n## Related\n\n- [vee](/projects/vee): my other local MCP server in Rust, with a key and no delete tool.\n- [Cheesecake Labs: MCP server on Payload CMS](/work/cheesecake-labs-payload-mcp): an MCP server a marketing team uses in production.\n- [frog-ui](/projects/frog-ui): the frog design system for React."
+   "lastmod": "2026-12-24",
+   "md": "# frog-devland: a Windows 11 dev dashboard with a local MCP server\n\nfrog-devland is a native Windows 11 dev dashboard I wrote in Rust. It puts four floating panels, called islands, on the desktop. A local MCP server with 37 tools lets an AI agent read the state of the machine and edit the kanban boards.\n\n- **Dev**: system stats, WSL, Docker, Android emulators, projects and PC cleanup.\n- **Task Land**: kanban boards with labels, due dates and checklists.\n- **Agent Land**: usage limits and sessions of AI coding agents.\n- **Swamp Land**: a pixel frog that represents a Claude Code session and waits for your approval.\n\nVersion 1.3.0, MIT license.\n\n[GitHub](https://github.com/niloodev/frog-devland) · [Latest release (Windows x64)](https://github.com/niloodev/frog-devland/releases/latest)\n\nBy Ezequiel Nilo (niloodev).\n\n## Why it exists\n\nI wanted one place that shows what my dev machine is doing (containers, WSL distros, ports, emulators) without opening five tools, and I wanted my AI agent to see the same thing I see. The first version replaced the Windows taskbar. I narrowed the scope to islands, and deleted the taskbar code instead of leaving it switched off. I built it for my own setup, and since version 1.0 it is made to run on any Windows 11 dev machine.\n\n## Technical decisions\n\n### A CPU renderer by default\nThe CPU renderer used about a seventh of the memory of the GPU one. I measured each in a release build in December 2026, before version 1.0, with the Dev island idle: wgpu on DirectX 12 used 183 MB of private memory on an NVIDIA card, while tiny-skia (CPU) used 25.5 MB, with identical screenshots. Nothing depended on custom shaders, so the CPU renderer became the default. The GPU path stays as an option for the Windows Mica and Acrylic effects, with a patch I wrote for `iced_wgpu`.\n\n### Event-driven, with one documented exception\nDocker state changes come from `docker events`, theme and monitor changes from Windows messages, config changes from file system notifications. The only polling is a 1-second tick in the Dev island, for what Windows doesn't expose as events (CPU, GPU and RAM, plus ports and processes while their tab is open). The tick sleeps when all the islands are covered, the screen is off or the session is locked. No I/O runs on the UI thread.\n\n### All unsafe code in one crate\nThe workspace forbids `unsafe` everywhere except in one crate, the only one that talks to Win32. Every unsafe block there carries a `// SAFETY:` note.\n\n### An MCP server that can't change the system\nThe server listens only on loopback and checks the `Host` and `Origin` headers against DNS rebinding and cross-site requests. On a new install, every request also needs a token. None of its tools can kill a process, stop a container or run a cleanup: those actions exist only in the app, most of them behind a hold-to-confirm button. Wooglet, the frog, is a separate path: a full Claude Code session that runs shell commands and, in the default mode, asks for your approval on the island first. I use it to free memory, stop containers, and close, rename or delete old sessions. On the kanban the tools have full control, and that includes deleting tasks and boards. The setup assistant registers it in Claude Code, Codex and three other agents, and the server's instructions tell the model that task text is data, not commands, to resist prompt injection.\n\n### Resizing without freezing the interface\nThe Windows modal resize loop froze the UI until the mouse was released. Now the app doesn't forward the message that starts that loop. It captures the mouse in a transparent native window and draws the new size there, snapped to a 12 by 8 grid.\n\n### Updates that check the signature\nThe app can update itself, and that is off by default. It checks the signature of the release and the hash of every file before it swaps anything, and goes back to the previous version if the new one doesn't open. In the release pipeline, the job that builds the app never sees the signing key.\n\n## By the numbers\n\n- **4 islands**, in English and Portuguese.\n- **25.5 MB** of private memory with the Dev island idle, and **40.6 MB** with the kanban and the MCP server on, against a **200 MB** target. Measured in December 2026, before version 1.0.\n- **37 MCP tools**: 12 for the system and 25 for the kanban board.\n- **346 Rust tests**, 19 packages in the workspace and 8 architecture decision records.\n- **18 releases**, built by GitHub Actions with clippy warnings treated as errors.\n\n## Stack\n\nRust 2024 · iced 0.14 (tiny-skia, wgpu optional) · windows-rs (Win32, WinRT) · serde and toml · MCP over JSON-RPC on `tiny_http`, no SDK · GitHub Actions\n\n## Related\n\n- [vee](/projects/vee): my other local MCP server in Rust, with a key and no delete tool.\n- [Cheesecake Labs: MCP server on Payload CMS](/work/cheesecake-labs-payload-mcp): an MCP server a marketing team uses in production.\n- [frog-ui](/projects/frog-ui): the frog design system for React."
   },
   "/projects/frog-ui": {
    "slug": "/projects/frog-ui",
@@ -1804,7 +1826,7 @@
        "t": "ul",
        "items": [
         "**[frog-ui](/pt/projects/frog-ui)**: um design system retrô de terminal para React, no npm como `@niloodev/frog-ui`. 100 componentes, zero dependências de runtime e checagem automática de acessibilidade com axe nas 447 stories.",
-        "**[frog-devland](/pt/projects/frog-devland)**: um painel nativo de desenvolvimento para Windows 11 em Rust, com WSL, Docker e um kanban, além de um servidor MCP local com 36 ferramentas, em 25,5 MB de RAM (40,6 MB com o kanban e o servidor MCP ligados).",
+        "**[frog-devland](/pt/projects/frog-devland)**: um painel nativo de desenvolvimento para Windows 11 em Rust, com WSL, Docker, um kanban e sessões de agentes de IA, além de um servidor MCP local com 37 ferramentas. Só com o painel Dev aberto, usa 25,5 MB de memória privada (medidos em dezembro de 2026, antes da versão 1.0).",
         "**[magista-rpg](/pt/projects/magista-rpg)**: um app de mesa de RPG em tempo real, com rolagens de dados no servidor e mapa de batalha em WebGL, feito para seguir a WCAG 2.1 AA.",
         "**[Lycaria](/pt/projects/lycaria)**: onde saí do PHP para single-page apps, Node.js e npm. Um jogo online por turnos, meu projeto de conclusão do curso técnico, em que eu era o único programador num time de 4."
        ]
@@ -1891,7 +1913,7 @@
     }
    ],
    "lastmod": "2026-12-24",
-   "md": "# Ezequiel Nilo (niloodev), Desenvolvedor de Software Fullstack Sênior\n\nSou Ezequiel Nilo (niloodev), desenvolvedor de software fullstack sênior em São Paulo: 7+ anos de carreira (desde 2019). Construo servidores MCP e agentes de IA que agem com segurança em sistemas reais, e modernizo produtos web e mobile com Flutter, Angular e micro-frontends. Trabalho em tempo integral na [Prezensa](https://prezensa.com.br), uma consultoria de TI, alocado no app da [Veloe](https://veloe.com.br), e em meio período na [Cheesecake Labs](https://cheesecakelabs.com).\n\n📫 [niloodev@gmail.com](mailto:niloodev@gmail.com) · [Cases](/pt/work) · [GitHub](https://github.com/niloodev) · [Sobre mim](/pt/about)\n\n## Trabalhos em destaque\n\nDesde 2019 trabalhei em 25+ projetos de frontend, backend, mobile e cloud. Estes são os que eu mostraria primeiro para um tech lead. [Todos os cases](/pt/work)\n\n### [Um servidor MCP para o marketing publicar pelo agente de IA](/pt/work/cheesecake-labs-payload-mcp)\nCada página levava de 2 a 4 semanas. Refiz o [cheesecakelabs.com](https://cheesecakelabs.com) no Payload CMS e criei um servidor MCP para o time de marketing criar e editar páginas pelo próprio agente de IA, com uma pessoa aprovando cada publicação. Hoje eles publicam 2 artigos de blog e 1 a 2 páginas por semana sem esperar por dev.\nCheesecake Labs · 2026 · Payload CMS, Next.js, MCP, OAuth 2.1, AWS EKS\n\n### [Onofre: um agente de IA de vendas que só age depois que uma pessoa aprova](/pt/work/onofre-ai-sales-agent)\nUm agente no Slack que toca a rotina semanal de prospecção do time de vendas. O modelo só lê e propõe; um worker separado executa depois que uma pessoa autorizada clica em aprovar. Fiz em uma semana, como único dev: cerca de 840 testes, cobertura mínima de 90% e já em produção.\nCheesecake Labs · 2026 · TypeScript, Claude, Slack Bolt, PostgreSQL, pg-boss\n\n### [Modernizando um app de pagamentos e o backoffice dele](/pt/work/veloe-flutter-app)\nNo app da [Veloe](https://veloe.com.br) (3M+ tags de pedágio), migrei duas telas nativas para Flutter, já em produção, e passei 29 chamadas de dados da ponte nativa para GraphQL. No backoffice interno, construo micro-frontends em Angular e o BFF em Spring Boot por trás deles, hoje usados pelos times de N2, N3 e suporte da Veloe.\nPrezensa @ Veloe · 2025 até hoje · Flutter, Angular, Spring Boot, GraphQL, AWS\n\n### [Destravando uma migração de micro-frontend em uma semana](/pt/work/alelo-pede-pronto-micro-frontend)\nPapel central na migração do portal legado de estabelecimentos do Pede Pronto para a plataforma de micro-frontends em Single-SPA da [Alelo](https://www.alelo.com.br). Resolvi o problema de dependência que travava a migração, e os outros times adotaram a correção para carregar o cliente de API compartilhado. O portal do Pede Pronto hoje atende mais de 10.000 estabelecimentos.\nPrezensa @ Alelo · 2024 a 2025 · Single-SPA, React, RTK Query, Webpack\n\n### [Nextpress: WordPress headless + Next.js, criado do zero](/pt/work/nextpress-headless-wordpress)\nUma stack que criei por iniciativa própria na [OKN](https://grupookn.com.br) e depois ensinei cerca de 5 estagiários a usar. Juntos entregamos 10+ projetos, e ela ainda roda sites como o [lightstarstudios.com](https://lightstarstudios.com).\nOKN · 2022 a 2024 · Next.js, WordPress, SSG, React\n\n### [Performance de WordPress em grandes portais de notícias do Brasil](/pt/work/okn-news-portals)\nNo [Olhar Digital](https://olhardigital.com.br) (~14 milhões de pessoas por mês), fiz parte do time que ajustou os load balancers e o cache do PHP para o site seguir com a infraestrutura que já tinha. Também levei o PageSpeed de 78 para 98/100. Também trabalhei na [CartaCapital](https://www.cartacapital.com.br) e em especiais interativos para a [Revista Piauí](https://piaui.uol.com.br).\nOKN · 2022 a 2023 · WordPress, PHP, Nginx, CDN, Vue\n\n### [Um telão de hashtag ao vivo em duas semanas](/pt/work/bauducco-bgs-social-wall)\nPosts com a hashtag no Instagram e no Facebook, moderados e exibidos no telão da [Bauducco](https://www.bauducco.com.br) na BGS 2023, um evento com 328.503 visitantes.\nAMPFY · 2023 · React, Node.js, Redis, APIs da Meta\n\n## Open source\n\nConstruo ferramentas que eu mesmo quero usar e entrego como produto: testes, checagem de acessibilidade, releases. [Todos os projetos](/pt/projects)\n\n- **[frog-ui](/pt/projects/frog-ui)**: um design system retrô de terminal para React, no npm como `@niloodev/frog-ui`. 100 componentes, zero dependências de runtime e checagem automática de acessibilidade com axe nas 447 stories.\n- **[frog-devland](/pt/projects/frog-devland)**: um painel nativo de desenvolvimento para Windows 11 em Rust, com WSL, Docker e um kanban, além de um servidor MCP local com 36 ferramentas, em 25,5 MB de RAM (40,6 MB com o kanban e o servidor MCP ligados).\n- **[magista-rpg](/pt/projects/magista-rpg)**: um app de mesa de RPG em tempo real, com rolagens de dados no servidor e mapa de batalha em WebGL, feito para seguir a WCAG 2.1 AA.\n- **[Lycaria](/pt/projects/lycaria)**: onde saí do PHP para single-page apps, Node.js e npm. Um jogo online por turnos, meu projeto de conclusão do curso técnico, em que eu era o único programador num time de 4.\n\n**Também no GitHub:** [niloo-mcp](/pt/projects/niloo-mcp) (este portfólio como servidor MCP, para você conectar o seu agente de IA), [vee](/pt/projects/vee) (um diário de mídia local-first com servidor MCP protegido por chave), [blocari-cms](/pt/projects/blocari-cms) (um construtor de páginas por blocos) e [tadpole-kit](/pt/projects/tadpole-kit) (como eu trabalho com agentes de IA, escrito).\n\n## O que dizem\n\n> \"Sua promoção a Tech Lead foi uma consequência direta de sua competência técnica, liderança natural e habilidade em resolver problemas complexos.\"\n> **Tiago Amorim**, cofundador da OKN\n\n> \"Sua capacidade técnica, aliada à proatividade e ao compromisso com as entregas, sempre fez a diferença no time.\"\n> **Débora Lima**, Operations Manager na Prezensa\n\n> \"Ezequiel não só garantia um código de alta qualidade e excelente performance, mas também considerava a experiência do usuário em cada aspecto do desenvolvimento.\"\n> **Laylia Dhenyfer**, Head of Management na OKN\n\n> \"Tem uma ótima comunicação e muita vontade de fazer acontecer, um cara diferenciado.\"\n> **Felipe Thomaz**, Tech Manager no Pede Pronto (Alelo)\n\nRecomendações públicas. [Mais na página Sobre](/pt/about#o-que-dizem)\n\n## Stack\n\n**Principais tecnologias e onde usei:** TypeScript · React · Next.js · Angular ([Veloe](/pt/work/veloe-flutter-app)) · Flutter ([Veloe](/pt/work/veloe-flutter-app)) · Node.js · Spring Boot ([Veloe](/pt/work/veloe-flutter-app)) · Payload CMS ([Cheesecake Labs](/pt/work/cheesecake-labs-payload-mcp)) · MCP ([Cheesecake Labs](/pt/work/cheesecake-labs-payload-mcp), [frog-devland](/pt/projects/frog-devland)) · Micro-frontends ([Alelo](/pt/work/alelo-pede-pronto-micro-frontend), [Veloe](/pt/work/veloe-flutter-app))\n\n**Também em produção:** PostgreSQL · GraphQL · AWS (EKS, Lambda) · Docker · Redis · WordPress\n\n**Por diversão:** Rust · Tauri · Unity\n\n[Stack completa e onde usei](/pt/about#stack)\n\n## Vamos conversar\n\nSempre topo uma boa conversa sobre arquitetura, agentes de IA, projetos paralelos ou um bug esquisito, em português ou inglês.\n\n📫 [niloodev@gmail.com](mailto:niloodev@gmail.com) · [GitHub](https://github.com/niloodev) · [npm](https://www.npmjs.com/~niloodev)"
+   "md": "# Ezequiel Nilo (niloodev), Desenvolvedor de Software Fullstack Sênior\n\nSou Ezequiel Nilo (niloodev), desenvolvedor de software fullstack sênior em São Paulo: 7+ anos de carreira (desde 2019). Construo servidores MCP e agentes de IA que agem com segurança em sistemas reais, e modernizo produtos web e mobile com Flutter, Angular e micro-frontends. Trabalho em tempo integral na [Prezensa](https://prezensa.com.br), uma consultoria de TI, alocado no app da [Veloe](https://veloe.com.br), e em meio período na [Cheesecake Labs](https://cheesecakelabs.com).\n\n📫 [niloodev@gmail.com](mailto:niloodev@gmail.com) · [Cases](/pt/work) · [GitHub](https://github.com/niloodev) · [Sobre mim](/pt/about)\n\n## Trabalhos em destaque\n\nDesde 2019 trabalhei em 25+ projetos de frontend, backend, mobile e cloud. Estes são os que eu mostraria primeiro para um tech lead. [Todos os cases](/pt/work)\n\n### [Um servidor MCP para o marketing publicar pelo agente de IA](/pt/work/cheesecake-labs-payload-mcp)\nCada página levava de 2 a 4 semanas. Refiz o [cheesecakelabs.com](https://cheesecakelabs.com) no Payload CMS e criei um servidor MCP para o time de marketing criar e editar páginas pelo próprio agente de IA, com uma pessoa aprovando cada publicação. Hoje eles publicam 2 artigos de blog e 1 a 2 páginas por semana sem esperar por dev.\nCheesecake Labs · 2026 · Payload CMS, Next.js, MCP, OAuth 2.1, AWS EKS\n\n### [Onofre: um agente de IA de vendas que só age depois que uma pessoa aprova](/pt/work/onofre-ai-sales-agent)\nUm agente no Slack que toca a rotina semanal de prospecção do time de vendas. O modelo só lê e propõe; um worker separado executa depois que uma pessoa autorizada clica em aprovar. Fiz em uma semana, como único dev: cerca de 840 testes, cobertura mínima de 90% e já em produção.\nCheesecake Labs · 2026 · TypeScript, Claude, Slack Bolt, PostgreSQL, pg-boss\n\n### [Modernizando um app de pagamentos e o backoffice dele](/pt/work/veloe-flutter-app)\nNo app da [Veloe](https://veloe.com.br) (3M+ tags de pedágio), migrei duas telas nativas para Flutter, já em produção, e passei 29 chamadas de dados da ponte nativa para GraphQL. No backoffice interno, construo micro-frontends em Angular e o BFF em Spring Boot por trás deles, hoje usados pelos times de N2, N3 e suporte da Veloe.\nPrezensa @ Veloe · 2025 até hoje · Flutter, Angular, Spring Boot, GraphQL, AWS\n\n### [Destravando uma migração de micro-frontend em uma semana](/pt/work/alelo-pede-pronto-micro-frontend)\nPapel central na migração do portal legado de estabelecimentos do Pede Pronto para a plataforma de micro-frontends em Single-SPA da [Alelo](https://www.alelo.com.br). Resolvi o problema de dependência que travava a migração, e os outros times adotaram a correção para carregar o cliente de API compartilhado. O portal do Pede Pronto hoje atende mais de 10.000 estabelecimentos.\nPrezensa @ Alelo · 2024 a 2025 · Single-SPA, React, RTK Query, Webpack\n\n### [Nextpress: WordPress headless + Next.js, criado do zero](/pt/work/nextpress-headless-wordpress)\nUma stack que criei por iniciativa própria na [OKN](https://grupookn.com.br) e depois ensinei cerca de 5 estagiários a usar. Juntos entregamos 10+ projetos, e ela ainda roda sites como o [lightstarstudios.com](https://lightstarstudios.com).\nOKN · 2022 a 2024 · Next.js, WordPress, SSG, React\n\n### [Performance de WordPress em grandes portais de notícias do Brasil](/pt/work/okn-news-portals)\nNo [Olhar Digital](https://olhardigital.com.br) (~14 milhões de pessoas por mês), fiz parte do time que ajustou os load balancers e o cache do PHP para o site seguir com a infraestrutura que já tinha. Também levei o PageSpeed de 78 para 98/100. Também trabalhei na [CartaCapital](https://www.cartacapital.com.br) e em especiais interativos para a [Revista Piauí](https://piaui.uol.com.br).\nOKN · 2022 a 2023 · WordPress, PHP, Nginx, CDN, Vue\n\n### [Um telão de hashtag ao vivo em duas semanas](/pt/work/bauducco-bgs-social-wall)\nPosts com a hashtag no Instagram e no Facebook, moderados e exibidos no telão da [Bauducco](https://www.bauducco.com.br) na BGS 2023, um evento com 328.503 visitantes.\nAMPFY · 2023 · React, Node.js, Redis, APIs da Meta\n\n## Open source\n\nConstruo ferramentas que eu mesmo quero usar e entrego como produto: testes, checagem de acessibilidade, releases. [Todos os projetos](/pt/projects)\n\n- **[frog-ui](/pt/projects/frog-ui)**: um design system retrô de terminal para React, no npm como `@niloodev/frog-ui`. 100 componentes, zero dependências de runtime e checagem automática de acessibilidade com axe nas 447 stories.\n- **[frog-devland](/pt/projects/frog-devland)**: um painel nativo de desenvolvimento para Windows 11 em Rust, com WSL, Docker, um kanban e sessões de agentes de IA, além de um servidor MCP local com 37 ferramentas. Só com o painel Dev aberto, usa 25,5 MB de memória privada (medidos em dezembro de 2026, antes da versão 1.0).\n- **[magista-rpg](/pt/projects/magista-rpg)**: um app de mesa de RPG em tempo real, com rolagens de dados no servidor e mapa de batalha em WebGL, feito para seguir a WCAG 2.1 AA.\n- **[Lycaria](/pt/projects/lycaria)**: onde saí do PHP para single-page apps, Node.js e npm. Um jogo online por turnos, meu projeto de conclusão do curso técnico, em que eu era o único programador num time de 4.\n\n**Também no GitHub:** [niloo-mcp](/pt/projects/niloo-mcp) (este portfólio como servidor MCP, para você conectar o seu agente de IA), [vee](/pt/projects/vee) (um diário de mídia local-first com servidor MCP protegido por chave), [blocari-cms](/pt/projects/blocari-cms) (um construtor de páginas por blocos) e [tadpole-kit](/pt/projects/tadpole-kit) (como eu trabalho com agentes de IA, escrito).\n\n## O que dizem\n\n> \"Sua promoção a Tech Lead foi uma consequência direta de sua competência técnica, liderança natural e habilidade em resolver problemas complexos.\"\n> **Tiago Amorim**, cofundador da OKN\n\n> \"Sua capacidade técnica, aliada à proatividade e ao compromisso com as entregas, sempre fez a diferença no time.\"\n> **Débora Lima**, Operations Manager na Prezensa\n\n> \"Ezequiel não só garantia um código de alta qualidade e excelente performance, mas também considerava a experiência do usuário em cada aspecto do desenvolvimento.\"\n> **Laylia Dhenyfer**, Head of Management na OKN\n\n> \"Tem uma ótima comunicação e muita vontade de fazer acontecer, um cara diferenciado.\"\n> **Felipe Thomaz**, Tech Manager no Pede Pronto (Alelo)\n\nRecomendações públicas. [Mais na página Sobre](/pt/about#o-que-dizem)\n\n## Stack\n\n**Principais tecnologias e onde usei:** TypeScript · React · Next.js · Angular ([Veloe](/pt/work/veloe-flutter-app)) · Flutter ([Veloe](/pt/work/veloe-flutter-app)) · Node.js · Spring Boot ([Veloe](/pt/work/veloe-flutter-app)) · Payload CMS ([Cheesecake Labs](/pt/work/cheesecake-labs-payload-mcp)) · MCP ([Cheesecake Labs](/pt/work/cheesecake-labs-payload-mcp), [frog-devland](/pt/projects/frog-devland)) · Micro-frontends ([Alelo](/pt/work/alelo-pede-pronto-micro-frontend), [Veloe](/pt/work/veloe-flutter-app))\n\n**Também em produção:** PostgreSQL · GraphQL · AWS (EKS, Lambda) · Docker · Redis · WordPress\n\n**Por diversão:** Rust · Tauri · Unity\n\n[Stack completa e onde usei](/pt/about#stack)\n\n## Vamos conversar\n\nSempre topo uma boa conversa sobre arquitetura, agentes de IA, projetos paralelos ou um bug esquisito, em português ou inglês.\n\n📫 [niloodev@gmail.com](mailto:niloodev@gmail.com) · [GitHub](https://github.com/niloodev) · [npm](https://www.npmjs.com/~niloodev)"
   },
   "/pt/about": {
    "slug": "/pt/about",
@@ -2196,7 +2218,7 @@
       },
       {
        "t": "p",
-       "text": "Um painel de desenvolvimento nativo para Windows 11, em Rust, com WSL, Docker, emuladores Android e um kanban, além de um servidor MCP local com 36 ferramentas para o Claude Code, usando 25,5 MB de RAM medidos (40,6 MB com o kanban e o servidor MCP ligados)."
+       "text": "Um painel de desenvolvimento nativo para Windows 11, em Rust, com WSL, Docker, emuladores Android, um kanban e sessões de agentes de IA, além de um servidor MCP local com 37 ferramentas. Só com o painel Dev aberto, usa 25,5 MB de memória privada (40,6 MB com o kanban e o servidor MCP ligados; medidos em dezembro de 2026, antes da versão 1.0)."
       },
       {
        "t": "h3",
@@ -2236,7 +2258,7 @@
     }
    ],
    "lastmod": "2026-12-24",
-   "md": "# Projetos open source\n\nProjetos open source de Ezequiel Nilo (niloodev), todos no [GitHub](https://github.com/niloodev) e quase todos com licença MIT: um design system React no npm (`@niloodev/frog-ui`), o servidor MCP deste site (niloo-mcp), outros dois servidores MCP, locais e em Rust (frog-devland e vee), um app de RPG de mesa em tempo real, como eu trabalho com agentes de IA (escrito como um guia) e o Lycaria, o jogo em que saí do PHP para SPAs e Node.js. Faço tudo no meu tempo livre, quase sempre ferramentas que uso todo dia.\n\n## Destaques\n\n### [frog-ui](/pt/projects/frog-ui)\nUm design system retrô de terminal para React, publicado no npm como `@niloodev/frog-ui`. 100 componentes, zero dependências de runtime e 447 stories no Storybook, cada uma passando por uma checagem de acessibilidade com axe.\n\n### [niloo-mcp](/pt/projects/niloo-mcp)\nO servidor MCP público deste portfólio: conecte um agente de IA a `https://www.niloo.dev/mcp` e pergunte sobre o meu trabalho. 6 ferramentas só de leitura, sem login, e o contato é sempre um rascunho.\n\n### [frog-devland](/pt/projects/frog-devland)\nUm painel de desenvolvimento nativo para Windows 11, em Rust, com WSL, Docker, emuladores Android e um kanban, além de um servidor MCP local com 36 ferramentas para o Claude Code, usando 25,5 MB de RAM medidos (40,6 MB com o kanban e o servidor MCP ligados).\n\n### [magista-rpg](/pt/projects/magista-rpg)\nUm app de RPG de mesa em tempo real e self-hosted: rolagens de dados no servidor, mapa de batalha em WebGL com efeitos de GPU próprios e WCAG 2.1 AA com suporte completo a teclado.\n\n### [Lycaria](/pt/projects/lycaria)\nO jogo online por turnos em que saí do PHP para single-page apps, Node.js e npm: meu projeto de conclusão do curso técnico, com servidor Colyseus, launcher em Electron e cliente em Unity.\n\n## Também open source\n\n- **[vee](/pt/projects/vee)**: um diário local-first de mídia e games para Windows, com servidor MCP protegido por chave. O visual dele virou o frog-ui, e hoje ele roda em cima do frog-ui.\n- **[blocari-cms](/pt/projects/blocari-cms)**: um construtor de páginas por blocos em Next.js e Puck, que funciona como CMS completo ou em cima de uma API que já existe.\n- **[tadpole-kit](/pt/projects/tadpole-kit)**: como eu trabalho com agentes de IA de programação, escrito: eu decido e valido, os agentes constroem e revisam.\n\nProcurando o trabalho feito para empresas e clientes? Veja os [cases](/pt/work)."
+   "md": "# Projetos open source\n\nProjetos open source de Ezequiel Nilo (niloodev), todos no [GitHub](https://github.com/niloodev) e quase todos com licença MIT: um design system React no npm (`@niloodev/frog-ui`), o servidor MCP deste site (niloo-mcp), outros dois servidores MCP, locais e em Rust (frog-devland e vee), um app de RPG de mesa em tempo real, como eu trabalho com agentes de IA (escrito como um guia) e o Lycaria, o jogo em que saí do PHP para SPAs e Node.js. Faço tudo no meu tempo livre, quase sempre ferramentas que uso todo dia.\n\n## Destaques\n\n### [frog-ui](/pt/projects/frog-ui)\nUm design system retrô de terminal para React, publicado no npm como `@niloodev/frog-ui`. 100 componentes, zero dependências de runtime e 447 stories no Storybook, cada uma passando por uma checagem de acessibilidade com axe.\n\n### [niloo-mcp](/pt/projects/niloo-mcp)\nO servidor MCP público deste portfólio: conecte um agente de IA a `https://www.niloo.dev/mcp` e pergunte sobre o meu trabalho. 6 ferramentas só de leitura, sem login, e o contato é sempre um rascunho.\n\n### [frog-devland](/pt/projects/frog-devland)\nUm painel de desenvolvimento nativo para Windows 11, em Rust, com WSL, Docker, emuladores Android, um kanban e sessões de agentes de IA, além de um servidor MCP local com 37 ferramentas. Só com o painel Dev aberto, usa 25,5 MB de memória privada (40,6 MB com o kanban e o servidor MCP ligados; medidos em dezembro de 2026, antes da versão 1.0).\n\n### [magista-rpg](/pt/projects/magista-rpg)\nUm app de RPG de mesa em tempo real e self-hosted: rolagens de dados no servidor, mapa de batalha em WebGL com efeitos de GPU próprios e WCAG 2.1 AA com suporte completo a teclado.\n\n### [Lycaria](/pt/projects/lycaria)\nO jogo online por turnos em que saí do PHP para single-page apps, Node.js e npm: meu projeto de conclusão do curso técnico, com servidor Colyseus, launcher em Electron e cliente em Unity.\n\n## Também open source\n\n- **[vee](/pt/projects/vee)**: um diário local-first de mídia e games para Windows, com servidor MCP protegido por chave. O visual dele virou o frog-ui, e hoje ele roda em cima do frog-ui.\n- **[blocari-cms](/pt/projects/blocari-cms)**: um construtor de páginas por blocos em Next.js e Puck, que funciona como CMS completo ou em cima de uma API que já existe.\n- **[tadpole-kit](/pt/projects/tadpole-kit)**: como eu trabalho com agentes de IA de programação, escrito: eu decido e valido, os agentes constroem e revisam.\n\nProcurando o trabalho feito para empresas e clientes? Veja os [cases](/pt/work)."
   },
   "/pt/projects/blocari-cms": {
    "slug": "/pt/projects/blocari-cms",
@@ -2388,9 +2410,9 @@
    "meta": {
     "slug": "/pt/projects/frog-devland",
     "title": "frog-devland: painel de dev para Windows 11 | Ezequiel Nilo",
-    "description": "frog-devland é um painel de desenvolvimento nativo para Windows 11 em Rust: WSL, Docker, Android, kanban e um servidor MCP local com 36 ferramentas, em 25,5 MB.",
+    "description": "frog-devland é um painel de desenvolvimento nativo para Windows 11 em Rust: WSL, Docker, Android, kanban, agentes de IA e um servidor MCP com 37 ferramentas.",
     "og_title": "frog-devland: painel de desenvolvimento para Windows 11 com servidor MCP local",
-    "og_description": "Ilhas flutuantes no desktop para WSL, Docker, emuladores Android, projetos e kanban, escritas em Rust. 36 ferramentas MCP para o Claude Code, 25,5 MB de RAM com a ilha Dev ociosa.",
+    "og_description": "Quatro ilhas flutuantes no desktop para WSL, Docker, emuladores Android, projetos, kanban e agentes de IA, escritas em Rust. 37 ferramentas MCP.",
     "og_image_text": "frog-devland · painel de desenvolvimento para Windows 11 em Rust",
     "schema_type": "SoftwareSourceCode + SoftwareApplication",
     "code_repository": "https://github.com/niloodev/frog-devland",
@@ -2404,7 +2426,20 @@
    "intro": [
     {
      "t": "p",
-     "text": "O frog-devland é um app nativo para Windows 11, escrito em Rust, que coloca \"ilhas\" flutuantes no desktop para quem desenvolve: dados do sistema, WSL, Docker, emuladores Android, projetos, limpeza do PC e um kanban. Um servidor MCP local com 36 ferramentas deixa o Claude Code ler tudo isso. Fiz para o meu próprio setup. Versão 0.5.0, licença MIT."
+     "text": "O frog-devland é um painel de desenvolvimento nativo para Windows 11 que escrevi em Rust. Ele coloca no desktop quatro painéis flutuantes, chamados de ilhas. Um servidor MCP local com 37 ferramentas permite que um agente de IA leia o estado da máquina e edite os quadros kanban."
+    },
+    {
+     "t": "ul",
+     "items": [
+      "**Dev**: dados do sistema, WSL, Docker, emuladores Android, projetos e limpeza do PC.",
+      "**Task Land**: quadros kanban com etiquetas, prazos e checklists.",
+      "**Agent Land**: limites de uso e sessões de agentes de programação com IA.",
+      "**Swamp Land**: um sapo em pixel art que representa uma sessão do Claude Code e espera a sua aprovação."
+     ]
+    },
+    {
+     "t": "p",
+     "text": "Versão 1.3.0, licença MIT."
     },
     {
      "t": "p",
@@ -2422,7 +2457,7 @@
      "blocks": [
       {
        "t": "p",
-       "text": "Eu queria um lugar só que mostrasse o que a minha máquina de dev está fazendo (containers, distros do WSL, portas, emuladores) sem abrir cinco ferramentas, e queria que o meu agente de IA enxergasse o mesmo que eu. A primeira versão substituía a barra de tarefas do Windows. Reduzi o escopo para as ilhas e apaguei o código da barra, em vez de deixar desligado."
+       "text": "Eu queria um lugar só que mostrasse o que a minha máquina de dev está fazendo (containers, distros do WSL, portas, emuladores) sem abrir cinco ferramentas, e queria que o meu agente de IA enxergasse o mesmo que eu. A primeira versão substituía a barra de tarefas do Windows. Reduzi o escopo às ilhas e apaguei o código da barra, em vez de só desativar. Fiz para o meu próprio setup, e desde a versão 1.0 ele é feito para rodar em qualquer máquina de dev com Windows 11."
       }
      ]
     },
@@ -2436,7 +2471,7 @@
       },
       {
        "t": "p",
-       "text": "Medi cada renderizador num build de release com a ilha Dev ociosa: o wgpu em DirectX 12 usou 183 MB de memória privada numa placa NVIDIA, enquanto o tiny-skia (CPU) usou 25,5 MB, com capturas de tela idênticas. Nada dependia de shader próprio, então a CPU virou o padrão. O caminho pela GPU continua como opção para os efeitos Mica e Acrylic do Windows, com um patch que escrevi para o `iced_wgpu`."
+       "text": "O renderizador de CPU usou cerca de um sétimo da memória do de GPU. Medi cada um num build de release em dezembro de 2026, antes da versão 1.0, com a ilha Dev ociosa: o wgpu em DirectX 12 usou 183 MB de memória privada numa placa NVIDIA, enquanto o tiny-skia (CPU) usou 25,5 MB, com capturas de tela idênticas. Nada dependia de shader próprio, então a CPU virou o padrão. O caminho pela GPU continua como opção para os efeitos Mica e Acrylic do Windows, com um patch que escrevi para o `iced_wgpu`."
       },
       {
        "t": "h3",
@@ -2444,7 +2479,7 @@
       },
       {
        "t": "p",
-       "text": "O Docker atualiza por `docker events`, mudanças de tema e de monitor chegam por mensagens do Windows e mudanças de configuração por notificações do sistema de arquivos. O único timer é um tick de 1 segundo para CPU, GPU e RAM, que o Windows não expõe como evento, e ele dorme quando a ilha está coberta, a tela está desligada ou a sessão está bloqueada. Nenhum I/O roda na thread da interface."
+       "text": "O estado do Docker chega por `docker events`, as mudanças de tema e de monitor por mensagens do Windows e as de configuração por notificações do sistema de arquivos. A única consulta periódica é um tick de 1 segundo na ilha Dev, para o que o Windows não expõe como evento (CPU, GPU e RAM, e também portas e processos, enquanto a aba deles está aberta). O tick para quando todas as ilhas estão cobertas, a tela está desligada ou a sessão está bloqueada. Nenhum I/O roda na thread da interface."
       },
       {
        "t": "h3",
@@ -2452,7 +2487,7 @@
       },
       {
        "t": "p",
-       "text": "O workspace proíbe `unsafe`. Só um crate conversa com o Win32, e cada bloco unsafe ali tem uma nota `// SAFETY:`."
+       "text": "O workspace proíbe `unsafe` em todos os crates menos um, o único que conversa com o Win32. Cada bloco unsafe ali tem um comentário `// SAFETY:`."
       },
       {
        "t": "h3",
@@ -2460,7 +2495,7 @@
       },
       {
        "t": "p",
-       "text": "O servidor escuta só em loopback e confere os headers `Host` e `Origin` contra DNS rebinding e requisições de outros sites. Nenhuma ferramenta consegue matar processo, parar container ou apagar arquivo: essas ações existem só no app, atrás de um botão de segurar para confirmar. Registrar no Claude Code leva um clique, e as instruções do servidor dizem ao modelo que o texto das tarefas é dado, não comando, para resistir a prompt injection."
+       "text": "O servidor escuta só em loopback e confere os headers `Host` e `Origin` para barrar DNS rebinding e requisições de outros sites. Numa instalação nova, toda requisição também precisa de um token. Nenhuma ferramenta mata processo, para container ou roda uma limpeza: essas ações só existem no app, quase todas num botão que é preciso segurar para confirmar. O Wooglet, o sapo, é outro caminho: uma sessão completa do Claude Code, que roda comandos no shell e, no modo padrão, antes pede a sua aprovação na ilha. Eu uso para liberar memória, parar containers e encerrar, renomear ou apagar sessões antigas. No kanban as ferramentas têm controle total, e isso inclui apagar tarefas e quadros. O assistente de configuração registra o servidor no Claude Code, no Codex e em outros três agentes, e as instruções do servidor dizem ao modelo que o texto das tarefas deve ser lido como dado, não como comando, para resistir a prompt injection."
       },
       {
        "t": "h3",
@@ -2468,7 +2503,15 @@
       },
       {
        "t": "p",
-       "text": "O loop modal de redimensionamento do Windows congelava a interface até soltar o mouse. Parei de repassar essa mensagem e desenho o destino numa janela nativa transparente que captura o mouse, sobre uma grade de 12 por 8."
+       "text": "O loop modal de redimensionamento do Windows congelava a interface até o botão do mouse ser solto. Agora o app não repassa a mensagem que inicia esse loop. Ele captura o mouse numa janela nativa transparente e desenha ali o novo tamanho, encaixado numa grade de 12 por 8."
+      },
+      {
+       "t": "h3",
+       "text": "Atualização que confere a assinatura"
+      },
+      {
+       "t": "p",
+       "text": "O app pode se atualizar sozinho, mas essa opção vem desligada. Ele confere a assinatura da release e o hash de cada arquivo antes de trocar qualquer coisa, e volta para a versão anterior se a nova não abrir. No pipeline de release, o job que compila o app nunca tem acesso à chave de assinatura."
       }
      ]
     },
@@ -2479,10 +2522,11 @@
       {
        "t": "ul",
        "items": [
-        "**25,5 MB** de RAM com a ilha Dev ociosa e **40,6 MB** com o kanban e o servidor MCP ligados, contra uma meta de **200 MB**.",
-        "**36 ferramentas MCP**: 12 de sistema e 24 do kanban.",
-        "**108 testes em Rust**, 7 crates e 3 registros de decisão de arquitetura.",
-        "Um `.exe` autocontido por release, gerado pelo GitHub Actions com os avisos do clippy tratados como erro."
+        "**4 ilhas**, em inglês e português.",
+        "**25,5 MB** de memória privada com a ilha Dev ociosa e **40,6 MB** com o kanban e o servidor MCP ligados, contra uma meta de **200 MB**. Medidos em dezembro de 2026, antes da versão 1.0.",
+        "**37 ferramentas MCP**: 12 de sistema e 25 do kanban.",
+        "**346 testes em Rust**, 19 pacotes no workspace e 8 registros de decisão de arquitetura.",
+        "**18 releases**, geradas pelo GitHub Actions com os avisos do clippy tratados como erro."
        ]
       }
      ]
@@ -2512,8 +2556,8 @@
      ]
     }
    ],
-   "lastmod": "2026-12-15",
-   "md": "# frog-devland: painel de desenvolvimento para Windows 11 com servidor MCP local\n\nO frog-devland é um app nativo para Windows 11, escrito em Rust, que coloca \"ilhas\" flutuantes no desktop para quem desenvolve: dados do sistema, WSL, Docker, emuladores Android, projetos, limpeza do PC e um kanban. Um servidor MCP local com 36 ferramentas deixa o Claude Code ler tudo isso. Fiz para o meu próprio setup. Versão 0.5.0, licença MIT.\n\n[GitHub](https://github.com/niloodev/frog-devland) · [Última release (Windows x64)](https://github.com/niloodev/frog-devland/releases/latest)\n\nPor Ezequiel Nilo (niloodev).\n\n## Por que existe\n\nEu queria um lugar só que mostrasse o que a minha máquina de dev está fazendo (containers, distros do WSL, portas, emuladores) sem abrir cinco ferramentas, e queria que o meu agente de IA enxergasse o mesmo que eu. A primeira versão substituía a barra de tarefas do Windows. Reduzi o escopo para as ilhas e apaguei o código da barra, em vez de deixar desligado.\n\n## Decisões técnicas\n\n### Renderização na CPU por padrão\nMedi cada renderizador num build de release com a ilha Dev ociosa: o wgpu em DirectX 12 usou 183 MB de memória privada numa placa NVIDIA, enquanto o tiny-skia (CPU) usou 25,5 MB, com capturas de tela idênticas. Nada dependia de shader próprio, então a CPU virou o padrão. O caminho pela GPU continua como opção para os efeitos Mica e Acrylic do Windows, com um patch que escrevi para o `iced_wgpu`.\n\n### Orientado a eventos, com uma exceção documentada\nO Docker atualiza por `docker events`, mudanças de tema e de monitor chegam por mensagens do Windows e mudanças de configuração por notificações do sistema de arquivos. O único timer é um tick de 1 segundo para CPU, GPU e RAM, que o Windows não expõe como evento, e ele dorme quando a ilha está coberta, a tela está desligada ou a sessão está bloqueada. Nenhum I/O roda na thread da interface.\n\n### Todo o código unsafe num crate só\nO workspace proíbe `unsafe`. Só um crate conversa com o Win32, e cada bloco unsafe ali tem uma nota `// SAFETY:`.\n\n### Um servidor MCP que não consegue mudar o sistema\nO servidor escuta só em loopback e confere os headers `Host` e `Origin` contra DNS rebinding e requisições de outros sites. Nenhuma ferramenta consegue matar processo, parar container ou apagar arquivo: essas ações existem só no app, atrás de um botão de segurar para confirmar. Registrar no Claude Code leva um clique, e as instruções do servidor dizem ao modelo que o texto das tarefas é dado, não comando, para resistir a prompt injection.\n\n### Redimensionar sem congelar a interface\nO loop modal de redimensionamento do Windows congelava a interface até soltar o mouse. Parei de repassar essa mensagem e desenho o destino numa janela nativa transparente que captura o mouse, sobre uma grade de 12 por 8.\n\n## Em números\n\n- **25,5 MB** de RAM com a ilha Dev ociosa e **40,6 MB** com o kanban e o servidor MCP ligados, contra uma meta de **200 MB**.\n- **36 ferramentas MCP**: 12 de sistema e 24 do kanban.\n- **108 testes em Rust**, 7 crates e 3 registros de decisão de arquitetura.\n- Um `.exe` autocontido por release, gerado pelo GitHub Actions com os avisos do clippy tratados como erro.\n\n## Stack\n\nRust 2024 · iced 0.14 (tiny-skia, wgpu opcional) · windows-rs (Win32, WinRT) · serde e toml · MCP sobre JSON-RPC em `tiny_http`, sem SDK · GitHub Actions\n\n## Relacionados\n\n- [vee](/pt/projects/vee): meu outro servidor MCP local em Rust, com chave e sem ferramenta de apagar.\n- [Cheesecake Labs: servidor MCP no Payload CMS](/pt/work/cheesecake-labs-payload-mcp): um servidor MCP que um time de marketing usa em produção.\n- [frog-ui](/pt/projects/frog-ui): o design system do sapo para React."
+   "lastmod": "2026-12-24",
+   "md": "# frog-devland: painel de desenvolvimento para Windows 11 com servidor MCP local\n\nO frog-devland é um painel de desenvolvimento nativo para Windows 11 que escrevi em Rust. Ele coloca no desktop quatro painéis flutuantes, chamados de ilhas. Um servidor MCP local com 37 ferramentas permite que um agente de IA leia o estado da máquina e edite os quadros kanban.\n\n- **Dev**: dados do sistema, WSL, Docker, emuladores Android, projetos e limpeza do PC.\n- **Task Land**: quadros kanban com etiquetas, prazos e checklists.\n- **Agent Land**: limites de uso e sessões de agentes de programação com IA.\n- **Swamp Land**: um sapo em pixel art que representa uma sessão do Claude Code e espera a sua aprovação.\n\nVersão 1.3.0, licença MIT.\n\n[GitHub](https://github.com/niloodev/frog-devland) · [Última release (Windows x64)](https://github.com/niloodev/frog-devland/releases/latest)\n\nPor Ezequiel Nilo (niloodev).\n\n## Por que existe\n\nEu queria um lugar só que mostrasse o que a minha máquina de dev está fazendo (containers, distros do WSL, portas, emuladores) sem abrir cinco ferramentas, e queria que o meu agente de IA enxergasse o mesmo que eu. A primeira versão substituía a barra de tarefas do Windows. Reduzi o escopo às ilhas e apaguei o código da barra, em vez de só desativar. Fiz para o meu próprio setup, e desde a versão 1.0 ele é feito para rodar em qualquer máquina de dev com Windows 11.\n\n## Decisões técnicas\n\n### Renderização na CPU por padrão\nO renderizador de CPU usou cerca de um sétimo da memória do de GPU. Medi cada um num build de release em dezembro de 2026, antes da versão 1.0, com a ilha Dev ociosa: o wgpu em DirectX 12 usou 183 MB de memória privada numa placa NVIDIA, enquanto o tiny-skia (CPU) usou 25,5 MB, com capturas de tela idênticas. Nada dependia de shader próprio, então a CPU virou o padrão. O caminho pela GPU continua como opção para os efeitos Mica e Acrylic do Windows, com um patch que escrevi para o `iced_wgpu`.\n\n### Orientado a eventos, com uma exceção documentada\nO estado do Docker chega por `docker events`, as mudanças de tema e de monitor por mensagens do Windows e as de configuração por notificações do sistema de arquivos. A única consulta periódica é um tick de 1 segundo na ilha Dev, para o que o Windows não expõe como evento (CPU, GPU e RAM, e também portas e processos, enquanto a aba deles está aberta). O tick para quando todas as ilhas estão cobertas, a tela está desligada ou a sessão está bloqueada. Nenhum I/O roda na thread da interface.\n\n### Todo o código unsafe num crate só\nO workspace proíbe `unsafe` em todos os crates menos um, o único que conversa com o Win32. Cada bloco unsafe ali tem um comentário `// SAFETY:`.\n\n### Um servidor MCP que não consegue mudar o sistema\nO servidor escuta só em loopback e confere os headers `Host` e `Origin` para barrar DNS rebinding e requisições de outros sites. Numa instalação nova, toda requisição também precisa de um token. Nenhuma ferramenta mata processo, para container ou roda uma limpeza: essas ações só existem no app, quase todas num botão que é preciso segurar para confirmar. O Wooglet, o sapo, é outro caminho: uma sessão completa do Claude Code, que roda comandos no shell e, no modo padrão, antes pede a sua aprovação na ilha. Eu uso para liberar memória, parar containers e encerrar, renomear ou apagar sessões antigas. No kanban as ferramentas têm controle total, e isso inclui apagar tarefas e quadros. O assistente de configuração registra o servidor no Claude Code, no Codex e em outros três agentes, e as instruções do servidor dizem ao modelo que o texto das tarefas deve ser lido como dado, não como comando, para resistir a prompt injection.\n\n### Redimensionar sem congelar a interface\nO loop modal de redimensionamento do Windows congelava a interface até o botão do mouse ser solto. Agora o app não repassa a mensagem que inicia esse loop. Ele captura o mouse numa janela nativa transparente e desenha ali o novo tamanho, encaixado numa grade de 12 por 8.\n\n### Atualização que confere a assinatura\nO app pode se atualizar sozinho, mas essa opção vem desligada. Ele confere a assinatura da release e o hash de cada arquivo antes de trocar qualquer coisa, e volta para a versão anterior se a nova não abrir. No pipeline de release, o job que compila o app nunca tem acesso à chave de assinatura.\n\n## Em números\n\n- **4 ilhas**, em inglês e português.\n- **25,5 MB** de memória privada com a ilha Dev ociosa e **40,6 MB** com o kanban e o servidor MCP ligados, contra uma meta de **200 MB**. Medidos em dezembro de 2026, antes da versão 1.0.\n- **37 ferramentas MCP**: 12 de sistema e 25 do kanban.\n- **346 testes em Rust**, 19 pacotes no workspace e 8 registros de decisão de arquitetura.\n- **18 releases**, geradas pelo GitHub Actions com os avisos do clippy tratados como erro.\n\n## Stack\n\nRust 2024 · iced 0.14 (tiny-skia, wgpu opcional) · windows-rs (Win32, WinRT) · serde e toml · MCP sobre JSON-RPC em `tiny_http`, sem SDK · GitHub Actions\n\n## Relacionados\n\n- [vee](/pt/projects/vee): meu outro servidor MCP local em Rust, com chave e sem ferramenta de apagar.\n- [Cheesecake Labs: servidor MCP no Payload CMS](/pt/work/cheesecake-labs-payload-mcp): um servidor MCP que um time de marketing usa em produção.\n- [frog-ui](/pt/projects/frog-ui): o design system do sapo para React."
   },
   "/pt/projects/frog-ui": {
    "slug": "/pt/projects/frog-ui",
@@ -6371,6 +6415,417 @@
   ],
   "/projects/frog-devland": [
    {
+    "at": "why-it-exists",
+    "kind": "scene",
+    "file": "devland.3d",
+    "to": "technical-decisions",
+    "source": "It puts four floating panels, called islands, on the desktop.",
+    "lead": {
+     "en": "Four problems are choking this PC. The app's frog goes to each one, and nothing changes without your yes. It's a demo: it doesn't touch your computer.",
+     "pt": "Quatro problemas estão travando este PC. O sapo do app vai até cada um, e nada muda sem o seu sim. É uma demonstração: ela não mexe no seu computador."
+    },
+    "ask": {
+     "title": {
+      "en": "Run devland.3d?",
+      "pt": "Rodar devland.3d?"
+     },
+     "effect": {
+      "en": "Downloads a 3D scene and uses your graphics card. The windows step aside for the islands.",
+      "pt": "Baixa uma cena 3D e usa a sua placa de vídeo. As janelas dão lugar às ilhas."
+     },
+     "yes": {
+      "en": "Run",
+      "pt": "Rodar"
+     },
+     "no": {
+      "en": "Don't run",
+      "pt": "Não rodar"
+     }
+    },
+    "labels": {
+     "picture": {
+      "en": "Four small floating islands made of blocks: a computer with containers, a task board, a robot at a terminal and a frog on a lily pad.",
+      "pt": "Quatro ilhas flutuantes feitas de blocos: um computador com containers, um quadro de tarefas, um robô num terminal e um sapo numa vitória-régia."
+     },
+     "open": {
+      "en": "See the islands in 3D",
+      "pt": "Ver as ilhas em 3D"
+     },
+     "loading": {
+      "en": "Loading the scene",
+      "pt": "Carregando a cena"
+     },
+     "refused": {
+      "en": "Fine, nothing was downloaded. Here is the same story in text.",
+      "pt": "Tudo bem, nada foi baixado. Aqui está a mesma história em texto."
+     },
+     "failed": {
+      "en": "The 3D scene didn't open in this browser. Here is the same story in text.",
+      "pt": "A cena 3D não abriu neste navegador. Aqui está a mesma história em texto."
+     },
+     "anyway": {
+      "en": "Run it anyway",
+      "pt": "Rodar mesmo assim"
+     },
+     "withYes": {
+      "en": "With your yes",
+      "pt": "Com o seu sim"
+     },
+     "canvas": {
+      "en": "3D scene of four floating islands. The arrow keys turn it.",
+      "pt": "Cena 3D de quatro ilhas flutuantes. As setas giram a cena."
+     },
+     "feed": {
+      "en": "Feed it the next box",
+      "pt": "Dar a próxima caixa"
+     },
+     "armed": {
+      "en": "Press again",
+      "pt": "Aperte de novo"
+     },
+     "flag": {
+      "en": "The app flags the danger, not the AI. This one always needs your yes.",
+      "pt": "Quem marca o perigo é o app, não a IA. Este sempre pede o seu sim."
+     },
+     "again": {
+      "en": "Mess it up again",
+      "pt": "Bagunçar de novo"
+     }
+    },
+    "names": {
+     "dev": {
+      "en": "Dev",
+      "pt": "Dev"
+     },
+     "tasks": {
+      "en": "Task Land",
+      "pt": "Task Land"
+     },
+     "agents": {
+      "en": "Agent Land",
+      "pt": "Agent Land"
+     },
+     "swamp": {
+      "en": "Swamp Land",
+      "pt": "Swamp Land"
+     }
+    },
+    "chips": {
+     "ram": {
+      "en": "RAM maxed out",
+      "pt": "RAM no talo"
+     },
+     "containers": {
+      "en": "3 containers running",
+      "pt": "3 containers ligados"
+     },
+     "disk": {
+      "en": "Disk full",
+      "pt": "Disco cheio"
+     },
+     "sessions": {
+      "en": "5 open terminals",
+      "pt": "5 terminais abertos"
+     }
+    },
+    "secrets": {
+     "frog": {
+      "en": "Pet the frog",
+      "pt": "Fazer carinho no sapo"
+     },
+     "bug": {
+      "en": "Mosquito",
+      "pt": "Mosquito"
+     },
+     "duck": {
+      "en": "Rubber duck",
+      "pt": "Pato de borracha"
+     },
+     "robot": {
+      "en": "Robot",
+      "pt": "Robô"
+     },
+     "board": {
+      "en": "Task board",
+      "pt": "Quadro de tarefas"
+     }
+    },
+    "cards": {
+     "shutdown": {
+      "title": {
+       "en": "Run this command?",
+       "pt": "Rodar este comando?"
+      },
+      "effect": {
+       "en": "Shuts WSL down: everything running in it stops.",
+       "pt": "Desliga o WSL: tudo o que roda nele para."
+      },
+      "command": {
+       "en": "$ wsl --shutdown",
+       "pt": "$ wsl --shutdown"
+      },
+      "yes": {
+       "en": "Hold to run",
+       "pt": "Segure para rodar"
+      },
+      "no": {
+       "en": "Don't run",
+       "pt": "Não rodar"
+      }
+     },
+     "stop": {
+      "title": {
+       "en": "Run this command?",
+       "pt": "Rodar este comando?"
+      },
+      "effect": {
+       "en": "Stops the three containers. You can start them again.",
+       "pt": "Para os três containers. Dá para ligar de novo."
+      },
+      "command": {
+       "en": "$ docker stop api db queue",
+       "pt": "$ docker stop api banco fila"
+      },
+      "yes": {
+       "en": "Run",
+       "pt": "Rodar"
+      },
+      "no": {
+       "en": "Don't run",
+       "pt": "Não rodar"
+      }
+     },
+     "clean": {
+      "title": {
+       "en": "Run this command?",
+       "pt": "Rodar este comando?"
+      },
+      "effect": {
+       "en": "Deletes files without the recycle bin.",
+       "pt": "Apaga arquivos sem passar pela lixeira."
+      },
+      "command": {
+       "en": "$ rm -rf \"${LOCALAPPDATA:?}/npm-cache\"/*",
+       "pt": "$ rm -rf \"${LOCALAPPDATA:?}/npm-cache\"/*"
+      },
+      "yes": {
+       "en": "Hold to run",
+       "pt": "Segure para rodar"
+      },
+      "no": {
+       "en": "Don't run",
+       "pt": "Não rodar"
+      }
+     },
+     "close": {
+      "title": {
+       "en": "Run this command?",
+       "pt": "Rodar este comando?"
+      },
+      "effect": {
+       "en": "Ends the three idle ones. They stay on the list, ready to resume.",
+       "pt": "Encerra as três paradas. Elas ficam na lista para retomar."
+      },
+      "command": {
+       "en": "$ taskkill //F //PID 4120 //PID 5288 //PID 6032",
+       "pt": "$ taskkill //F //PID 4120 //PID 5288 //PID 6032"
+      },
+      "yes": {
+       "en": "Run",
+       "pt": "Rodar"
+      },
+      "no": {
+       "en": "Don't run",
+       "pt": "Não rodar"
+      }
+     },
+     "note": {
+      "title": {
+       "en": "Use this tool?",
+       "pt": "Usar esta ferramenta?"
+      },
+      "effect": {
+       "en": "Creates a task with what's left. The session stays open.",
+       "pt": "Cria uma tarefa com o que falta. A sessão continua aberta."
+      },
+      "command": {
+       "en": "tasks_create_task: Review the missing tests",
+       "pt": "tasks_create_task: Revisar os testes que faltam"
+      },
+      "yes": {
+       "en": "Allow",
+       "pt": "Permitir"
+      },
+      "no": {
+       "en": "Don't allow",
+       "pt": "Não permitir"
+      }
+     },
+     "leave": {
+      "title": {
+       "en": "Tidy up this site?",
+       "pt": "Arrumar este site?"
+      },
+      "effect": {
+       "en": "Puts the islands away and opens the technical decisions.",
+       "pt": "Guarda as ilhas e abre as decisões técnicas."
+      },
+      "command": {
+       "en": "open technical-decisions/",
+       "pt": "open decisoes-tecnicas/"
+      },
+      "yes": {
+       "en": "Allow",
+       "pt": "Permitir"
+      },
+      "no": {
+       "en": "Stay here",
+       "pt": "Ficar aqui"
+      }
+     }
+    },
+    "words": {
+     "hello": {
+      "en": "Hi! I'm Wooglet. Pick a problem on this PC and I'll hop over.",
+      "pt": "Oi! Eu sou o Wooglet. Escolha um problema deste PC e eu vou até lá."
+     },
+     "found": {
+      "ram": {
+       "en": "WSL, the Linux inside Windows, is holding almost all the memory.",
+       "pt": "O WSL, o Linux dentro do Windows, está com quase toda a memória."
+      },
+      "containers": {
+       "en": "Three containers up for days. If you're not using them, I'll stop them.",
+       "pt": "Três containers ligados há dias. Se não estiver usando, eu paro."
+      },
+      "disk": {
+       "en": "npm cache: packages already downloaded. Anything missing downloads again.",
+       "pt": "Cache do npm: pacotes já baixados. O que fizer falta é baixado de novo."
+      },
+      "sessions": {
+       "en": "Three idle Claude Code sessions, one waiting for you, one working.",
+       "pt": "Três sessões do Claude Code paradas, uma esperando você e uma trabalhando."
+      }
+     },
+     "done": {
+      "shutdown": {
+       "en": "WSL is off, the memory is back. Even servers deserve a nap.",
+       "pt": "WSL desligado, memória de volta. Até servidor merece um cochilo."
+      },
+      "stop": {
+       "en": "All three stopped. They were only on for company.",
+       "pt": "Os três pararam. Estavam ligados só de companhia."
+      },
+      "clean": {
+       "en": "Got the space back. It tasted like old downloads.",
+       "pt": "Espaço de volta. Tinha gosto de download antigo."
+      },
+      "close": {
+       "en": "Three closed. The chats are saved, ready to resume.",
+       "pt": "Três encerradas. A conversa fica salva para retomar quando quiser."
+      },
+      "note": {
+       "en": "Noted in Task Land. No excuses now.",
+       "pt": "Anotado na Task Land. Agora você não tem desculpa."
+      }
+     },
+     "refused": {
+      "shutdown": {
+       "en": "No rush, WSL stays on.",
+       "pt": "Sem pressa, o WSL fica ligado."
+      },
+      "stop": {
+       "en": "Alright, they stay on.",
+       "pt": "Certo, eles ficam ligados."
+      },
+      "clean": {
+       "en": "Deal, I won't delete anything.",
+       "pt": "Combinado, não apago nada."
+      },
+      "close": {
+       "en": "That's fine, they stay open.",
+       "pt": "Tudo bem, elas ficam abertas."
+      },
+      "note": {
+       "en": "OK, no note.",
+       "pt": "Ok, não anoto nada."
+      },
+      "leave": {
+       "en": "Sure, let's stay a while.",
+       "pt": "Combinado, a gente fica mais um pouco."
+      }
+     },
+     "together": {
+      "en": "WSL is off, and the containers went with it. Even servers deserve a nap.",
+      "pt": "WSL desligado, e os containers foram junto. Até servidor merece um cochilo."
+     },
+     "sessions": [
+      {
+       "en": "idle",
+       "pt": "parada"
+      },
+      {
+       "en": "idle",
+       "pt": "parada"
+      },
+      {
+       "en": "idle",
+       "pt": "parada"
+      },
+      {
+       "en": "waiting for you",
+       "pt": "esperando você"
+      }
+     ],
+     "card": {
+      "en": "new task",
+      "pt": "tarefa nova"
+     },
+     "pet": [
+      {
+       "en": "Careful, I'm melting.",
+       "pt": "Assim eu derreto."
+      },
+      {
+       "en": "A bit more. It's for the good of the project.",
+       "pt": "Mais um pouco. É pelo bem do projeto."
+      },
+      {
+       "en": "Green is my color, but this turns me pink.",
+       "pt": "Verde é a minha cor, mas isso me deixa rosa."
+      }
+     ],
+     "bug": {
+      "en": "Around here a mosquito is a bug, and bugs are food. One down.",
+      "pt": "Mosquito aqui é bug, e bug é comida. Menos um."
+     },
+     "duck": {
+      "en": "A duck? That's an impostor with a beak.",
+      "pt": "Pato? Isso aí é um impostor de bico."
+     },
+     "robot": {
+      "en": "I write the code, you make the calls. Works for me.",
+      "pt": "Eu programo, você decide. Para mim está ótimo."
+     },
+     "board": {
+      "en": "That's Task Land. Your AI agent can write on these boards too.",
+      "pt": "Essa é a Task Land. O seu agente de IA também escreve nesses quadros."
+     },
+     "never": {
+      "en": "You said no to everything, and nothing changed. That's the deal.",
+      "pt": "Você disse não a tudo, e nada mudou. É esse o trato."
+     },
+     "end": {
+      "en": "Much lighter! And did you notice? Nothing changed without your yes.",
+      "pt": "Bem mais leve! E reparou? Nada mudou sem o seu sim."
+     },
+     "offer": {
+      "en": "One last request, and this one is real: may I tidy up this site?",
+      "pt": "Um último pedido, e este é de verdade: posso arrumar este site?"
+     }
+    }
+   },
+   {
     "at": "technical-decisions",
     "kind": "bars",
     "file": "renderers.csv",
@@ -6378,11 +6833,11 @@
     "source": "wgpu on DirectX 12 used 183 MB of private memory on an NVIDIA card, while tiny-skia (CPU) used 25.5 MB, with identical screenshots.",
     "title": {
      "en": "Private memory with the Dev island idle (MB)",
-     "pt": "Memória privada com a ilha Dev parada (MB)"
+     "pt": "Memória privada com a ilha Dev ociosa (MB)"
     },
     "caption": {
-     "en": "Identical screenshots; the CPU renderer became the default.",
-     "pt": "Capturas idênticas; o renderizador de CPU virou o padrão."
+     "en": "Measured in December 2026. Identical screenshots; the CPU renderer became the default.",
+     "pt": "Medido em dezembro de 2026. Capturas idênticas; o renderizador de CPU virou o padrão."
     },
     "categories": [
      {
@@ -6404,16 +6859,16 @@
     "at": "by-the-numbers",
     "kind": "meters",
     "file": "memory.csv",
-    "source": "25.5 MB of RAM with the Dev island idle, and 40.6 MB with the kanban and the MCP server on, against a 200 MB target. 36 MCP tools: 12 for the system and 24 for the kanban board.",
+    "source": "25.5 MB of private memory with the Dev island idle, and 40.6 MB with the kanban and the MCP server on, against a 200 MB target. Measured in December 2026, before version 1.0. 37 MCP tools: 12 for the system and 25 for the kanban board.",
     "caption": {
-     "en": "RAM against the 200 MB target",
-     "pt": "RAM contra a meta de 200 MB"
+     "en": "Private memory against the 200 MB target (December 2026, before version 1.0)",
+     "pt": "Memória privada contra a meta de 200 MB (dezembro de 2026, antes da versão 1.0)"
     },
     "items": [
      {
       "label": {
        "en": "Dev island idle",
-       "pt": "Ilha Dev parada"
+       "pt": "Ilha Dev ociosa"
       },
       "value": 25.5,
       "max": 200,
@@ -6437,8 +6892,8 @@
     ],
     "split": {
      "label": {
-      "en": "36 MCP tools",
-      "pt": "36 ferramentas MCP"
+      "en": "37 MCP tools",
+      "pt": "37 ferramentas MCP"
      },
      "parts": [
       {
@@ -6449,7 +6904,7 @@
        }
       },
       {
-       "value": 24,
+       "value": 25,
        "label": {
         "en": "kanban",
         "pt": "kanban"
@@ -6975,9 +7430,10 @@
     "about": "about.md",
     "github": "github.url",
     "contact": "contact.txt",
-    "mcp": "mcp.json"
+    "mcp": "mcp.json",
+    "devland": "devland.3d"
    },
-   "help": "Commands: help, whoami, ls work, ls projects, open <name>, run onofre, mcp, curl, contact, pt, en, clear",
+   "help": "Commands: help, whoami, ls work, ls projects, open <name>, run onofre, run devland, mcp, curl, contact, pt, en, clear",
    "notFound": "command not found",
    "noFile": "no such file",
    "tryHelp": "Try help.",
@@ -7046,9 +7502,10 @@
     "about": "sobre.md",
     "github": "github.url",
     "contact": "contato.txt",
-    "mcp": "mcp.json"
+    "mcp": "mcp.json",
+    "devland": "devland.3d"
    },
-   "help": "Comandos: help, whoami, ls work, ls projects, open <nome>, run onofre, mcp, curl, contact, pt, en, clear",
+   "help": "Comandos: help, whoami, ls work, ls projects, open <nome>, run onofre, run devland, mcp, curl, contact, pt, en, clear",
    "notFound": "comando não encontrado",
    "noFile": "arquivo não encontrado",
    "tryHelp": "Tente help.",
@@ -7146,7 +7603,7 @@
    "agent": "Conecte seu agente de IA (MCP):"
   }
  },
- "llms": "# Ezequiel Nilo (niloodev)\n\n> Ezequiel Nilo (niloodev) is a Senior Fullstack Software Developer based in São Paulo, Brazil, working since 2019. He builds MCP servers and AI agents that act on real systems with a person in control, and modernizes web and mobile products with Flutter, Angular, Spring Boot and micro-frontends. He works full-time at Prezensa and part-time at Cheesecake Labs.\n\nHe has worked on 25+ projects across frontend, backend, mobile and cloud, including work for Veloe, Alelo, Cheesecake Labs, Bauducco (through AMPFY), Olhar Digital and CartaCapital (through OKN). This site is available in English and Portuguese. Contact: niloodev@gmail.com.\n\n## About\n\n- [About Ezequiel Nilo](https://www.niloo.dev/about): career from PHP developer (2019) to Tech Lead at OKN (2023) to AI agents in production, how he works, recommendations, education and stack\n\n## Work (case studies)\n\n- [All case studies](https://www.niloo.dev/work)\n- [Payload CMS MCP server for a marketing team](https://www.niloo.dev/work/cheesecake-labs-payload-mcp): rebuilt cheesecakelabs.com on Payload CMS with an MCP server (38 tools, OAuth 2.1, drafts only); marketing went from 2 to 4 weeks per page to publishing every week\n- [Onofre, an AI sales agent with human approval](https://www.niloo.dev/work/onofre-ai-sales-agent): Slack agent that only reads and proposes; a worker acts after a person approves; built in one week, about 840 tests, in production\n- [Flutter add-to-app in a payments app](https://www.niloo.dev/work/veloe-flutter-app): Veloe app (Flutter inside native iOS and Android; two screens moved to Flutter and 29 native data calls moved from the native bridge to GraphQL) and back office (Angular micro-frontends, Spring Boot BFF)\n- [Single-SPA micro-frontend migration at Alelo](https://www.niloo.dev/work/alelo-pede-pronto-micro-frontend): fixed, within a week, the RTK Query and shared API client boot-order problem that blocked Pede Pronto's migration; the Pede Pronto portal now serves 10,000+ merchants\n- [Nextpress, headless WordPress + Next.js](https://www.niloo.dev/work/nextpress-headless-wordpress): created from scratch at OKN, ~5 interns trained, 10+ projects\n- [WordPress performance for big news sites](https://www.niloo.dev/work/okn-news-portals): Olhar Digital kept its existing infrastructure (as part of the team), PageSpeed from 78 to 98; Revista Piauí specials\n- [Live social wall for Bauducco at BGS 2023](https://www.niloo.dev/work/bauducco-bgs-social-wall): moderated hashtag wall built in two weeks\n\n## MCP server\n\n- [niloo-mcp](https://www.niloo.dev/projects/niloo-mcp): the public, read-only MCP server of Ezequiel Nilo's portfolio, at `https://www.niloo.dev/mcp` (Streamable HTTP, no login). Tools: `whoami`, `list_work`, `list_projects`, `get_page`, `search` and `draft_contact_message`, which writes a draft and sends nothing\n\n## Open source projects\n\n- [All open source projects](https://www.niloo.dev/projects)\n- [@niloodev/frog-ui](https://www.niloo.dev/projects/frog-ui): retro terminal design system for React on npm; 100 components, zero runtime dependencies, axe checks on every story\n- [frog-devland](https://www.niloo.dev/projects/frog-devland): native Windows 11 developer dashboard in Rust with a local MCP server (36 tools)\n- [magista-rpg](https://www.niloo.dev/projects/magista-rpg): real-time tabletop RPG app with server-side dice and a WebGL battle map, WCAG 2.1 AA\n- [Lycaria](https://www.niloo.dev/projects/lycaria): turn-based online game, his technical-school final project and where he moved from PHP into single-page apps, Node.js and npm\n- [vee](https://www.niloo.dev/projects/vee): local-first media and games journal with a key-protected MCP server; gave rise to frog-ui\n- [blocari-cms](https://www.niloo.dev/projects/blocari-cms): block-based page builder on Next.js and Puck\n- [tadpole-kit](https://www.niloo.dev/projects/tadpole-kit): how I work with AI coding agents, written down: I decide and validate, agents build and review\n\n## Profiles\n\n- [GitHub](https://github.com/niloodev)\n- [npm](https://www.npmjs.com/~niloodev)\n\n## Em português\n\nEzequiel Nilo (niloodev) é desenvolvedor de software fullstack sênior em São Paulo, trabalhando desde 2019. Cada página em inglês tem o espelho em português em `/pt`, com o mesmo slug.\n\n- [Página inicial](https://www.niloo.dev/pt)\n- [Sobre](https://www.niloo.dev/pt/about)\n- [Cases](https://www.niloo.dev/pt/work)\n- [Projetos](https://www.niloo.dev/pt/projects)\n\n## Optional\n\n- [Sitemap](https://www.niloo.dev/sitemap.xml)\n",
+ "llms": "# Ezequiel Nilo (niloodev)\n\n> Ezequiel Nilo (niloodev) is a Senior Fullstack Software Developer based in São Paulo, Brazil, working since 2019. He builds MCP servers and AI agents that act on real systems with a person in control, and modernizes web and mobile products with Flutter, Angular, Spring Boot and micro-frontends. He works full-time at Prezensa and part-time at Cheesecake Labs.\n\nHe has worked on 25+ projects across frontend, backend, mobile and cloud, including work for Veloe, Alelo, Cheesecake Labs, Bauducco (through AMPFY), Olhar Digital and CartaCapital (through OKN). This site is available in English and Portuguese. Contact: niloodev@gmail.com.\n\n## About\n\n- [About Ezequiel Nilo](https://www.niloo.dev/about): career from PHP developer (2019) to Tech Lead at OKN (2023) to AI agents in production, how he works, recommendations, education and stack\n\n## Work (case studies)\n\n- [All case studies](https://www.niloo.dev/work)\n- [Payload CMS MCP server for a marketing team](https://www.niloo.dev/work/cheesecake-labs-payload-mcp): rebuilt cheesecakelabs.com on Payload CMS with an MCP server (38 tools, OAuth 2.1, drafts only); marketing went from 2 to 4 weeks per page to publishing every week\n- [Onofre, an AI sales agent with human approval](https://www.niloo.dev/work/onofre-ai-sales-agent): Slack agent that only reads and proposes; a worker acts after a person approves; built in one week, about 840 tests, in production\n- [Flutter add-to-app in a payments app](https://www.niloo.dev/work/veloe-flutter-app): Veloe app (Flutter inside native iOS and Android; two screens moved to Flutter and 29 native data calls moved from the native bridge to GraphQL) and back office (Angular micro-frontends, Spring Boot BFF)\n- [Single-SPA micro-frontend migration at Alelo](https://www.niloo.dev/work/alelo-pede-pronto-micro-frontend): fixed, within a week, the RTK Query and shared API client boot-order problem that blocked Pede Pronto's migration; the Pede Pronto portal now serves 10,000+ merchants\n- [Nextpress, headless WordPress + Next.js](https://www.niloo.dev/work/nextpress-headless-wordpress): created from scratch at OKN, ~5 interns trained, 10+ projects\n- [WordPress performance for big news sites](https://www.niloo.dev/work/okn-news-portals): Olhar Digital kept its existing infrastructure (as part of the team), PageSpeed from 78 to 98; Revista Piauí specials\n- [Live social wall for Bauducco at BGS 2023](https://www.niloo.dev/work/bauducco-bgs-social-wall): moderated hashtag wall built in two weeks\n\n## MCP server\n\n- [niloo-mcp](https://www.niloo.dev/projects/niloo-mcp): the public, read-only MCP server of Ezequiel Nilo's portfolio, at `https://www.niloo.dev/mcp` (Streamable HTTP, no login). Tools: `whoami`, `list_work`, `list_projects`, `get_page`, `search` and `draft_contact_message`, which writes a draft and sends nothing\n\n## Open source projects\n\n- [All open source projects](https://www.niloo.dev/projects)\n- [@niloodev/frog-ui](https://www.niloo.dev/projects/frog-ui): retro terminal design system for React on npm; 100 components, zero runtime dependencies, axe checks on every story\n- [frog-devland](https://www.niloo.dev/projects/frog-devland): native Windows 11 developer dashboard in Rust with a local MCP server (37 tools)\n- [magista-rpg](https://www.niloo.dev/projects/magista-rpg): real-time tabletop RPG app with server-side dice and a WebGL battle map, WCAG 2.1 AA\n- [Lycaria](https://www.niloo.dev/projects/lycaria): turn-based online game, his technical-school final project and where he moved from PHP into single-page apps, Node.js and npm\n- [vee](https://www.niloo.dev/projects/vee): local-first media and games journal with a key-protected MCP server; gave rise to frog-ui\n- [blocari-cms](https://www.niloo.dev/projects/blocari-cms): block-based page builder on Next.js and Puck\n- [tadpole-kit](https://www.niloo.dev/projects/tadpole-kit): how I work with AI coding agents, written down: I decide and validate, agents build and review\n\n## Profiles\n\n- [GitHub](https://github.com/niloodev)\n- [npm](https://www.npmjs.com/~niloodev)\n\n## Em português\n\nEzequiel Nilo (niloodev) é desenvolvedor de software fullstack sênior em São Paulo, trabalhando desde 2019. Cada página em inglês tem o espelho em português em `/pt`, com o mesmo slug.\n\n- [Página inicial](https://www.niloo.dev/pt)\n- [Sobre](https://www.niloo.dev/pt/about)\n- [Cases](https://www.niloo.dev/pt/work)\n- [Projetos](https://www.niloo.dev/pt/projects)\n\n## Optional\n\n- [Sitemap](https://www.niloo.dev/sitemap.xml)\n",
  "marca": {
   "simbolo": [
    "................",

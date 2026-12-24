@@ -44,3 +44,10 @@ Uma tela = uma seção do copy (um `##`). Home: hero, featured work, open source
 - Entrada de troca **320 ms**; **560 ms** só na abertura da página (o momento focal).
 - Voltar para a tela visível antes da troca não religa nada; voltar até 64 ms depois do desligar religa sem animação.
 - **A roda troca a tela por conta própria** (v7): um gesto = uma tela, sem rolagem suave do navegador por baixo; uma pausa de 220 ms encerra o gesto; uma janela longa rola por dentro antes e só troca na borda. Depois de uma saída por corte (paginação rápida), a tela seguinte entra só com opacidade em 120 ms.
+
+## Quando a cena toma a mesa (`devland.3d`, 2026-12-24)
+- **Entrada:** o sim no cartão baixa a cena; as janelas só desligam quando o primeiro quadro 3D está pronto. As ilhas entram em 320 ms, entre a barra de menu e a de tarefas.
+- **Quem manda:** roda, setas, Espaço, Home/End e rolagem não trocam de tela enquanto ela está ligada. Aba, link, hash e ↑ ↓ da bandeja trocam, e isso fecha a cena.
+- **Saída:** × na aba `devland.3d`, Esc (sem cartão aberto), a aba da própria tela, ou o último pedido do sapo, que abre "Technical decisions". Fechada sem trocar de tela, o foco volta para o botão que a ligou.
+- **Por baixo:** a tela fica `inert` e invisível. Se a página rolar nesse meio tempo, volta para a tela em que estava.
+- **Sem JS, com o não ou sem WebGL:** a janela mostra a imagem e a mesma história em texto. **Movimento reduzido:** corte seco.

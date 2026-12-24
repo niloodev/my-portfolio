@@ -1,0 +1,175 @@
+import AxeBuilder from "@axe-core/playwright";
+import { expect, test, type Page } from "@playwright/test";
+
+// devland.3d: nothing is downloaded before a yes, the islands take the desk, and leaving is always easy.
+// No graphics card here: a small screen and no motion keep the drawing by software quick.
+test.use({ viewport: { width: 800, height: 500 }, launchOptions: { ...(process.env.CHROME ? { executablePath: process.env.CHROME } : {}), args: ["--use-angle=swiftshader", "--enable-unsafe-swiftshader"] } });
+test.setTimeout(90_000);
+const SLOW = { timeout: 30_000 };
+const PAGE = "/projects/frog-devland#devland-3d";
+
+const open = async (page: Page, url = PAGE) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto(url);
+  const win = page.locator(".screen.is-on[data-settled] .win--scene");
+  await expect(win).toBeVisible();
+  return win;
+};
+const start = async (page: Page, url = PAGE, yes = "Run") => {
+  const win = await open(page, url);
+  await win.getByRole("button", { name: yes, exact: true }).click();
+  await expect(page.locator(".islands.is-on")).toBeVisible(SLOW);
+  return page.locator(".islands");
+};
+/** Answers the card that is open. A yes only counts after a moment, and the dangerous ones are pressed twice. */
+const answer = async (page: Page, title: string, yes: boolean) => {
+  const card = page.getByRole("dialog");
+  await expect(card).toContainText(title, SLOW);
+  await page.waitForTimeout(700);
+  if (!yes) return card.locator(".ask__no").click();
+  const button = card.locator(".ask__yes"), danger = await card.evaluate((e) => e.classList.contains("is-danger"));
+  await button.click();
+  if (!danger) return;
+  await expect(button).toContainText("Press again");
+  await page.waitForTimeout(600);
+  await button.click();
+};
+
+test("three.js is only asked for after a yes, and a no tells the story in text", async ({ page }) => {
+  const scripts: number[] = [];
+  page.on("response", async (r) => {
+    if (r.request().resourceType() === "script" && (await r.text().catch(() => "")).includes("WebGLRenderer")) scripts.push(1);
+  });
+  const win = await open(page);
+  await win.getByRole("button", { name: "Don't run" }).click();
+  await expect(win).toContainText("nothing was downloaded");
+  await expect(win).toContainText("$ wsl --shutdown");
+  expect(scripts).toHaveLength(0);
+  const anyway = win.getByRole("button", { name: "Run it anyway" });
+  await expect(anyway).toBeFocused();
+  await anyway.click();
+  await expect(page.locator(".islands.is-on")).toBeVisible(SLOW);
+  expect(scripts.length).toBeGreaterThan(0);
+});
+
+test("the whole story: every problem solved, and the last yes opens the technical decisions", async ({ page }) => {
+  const islands = await start(page);
+  await expect(page.locator(".task--app")).toContainText("devland.3d");
+  await expect(page.locator(".screen.is-on")).toHaveAttribute("inert", "");
+  await islands.getByRole("button", { name: /RAM maxed out/ }).click();
+  await answer(page, "Shuts WSL down", true);
+  await islands.getByRole("button", { name: /Disk full/ }).click(SLOW);
+  await answer(page, "Deletes files", true);
+  await islands.getByRole("button", { name: /5 open terminals/ }).click(SLOW);
+  await answer(page, "Ends the three idle ones", true);
+  await answer(page, "Creates a task", false);
+  await answer(page, "opens the technical decisions", true);
+  await expect(islands).toHaveCount(0, SLOW);
+  await expect(page.locator(".screen.is-on")).toContainText("A CPU renderer by default");
+  await expect(page.locator(".screen.is-on")).not.toHaveAttribute("inert", "");
+  await expect.poll(() => page.evaluate(() => location.hash)).toBe("#technical-decisions");
+});
+
+test("the keyboard alone, in Portuguese: the card takes the focus, and closing gives it back", async ({ page }) => {
+  const win = await open(page, "/pt/projects/frog-devland#devland-3d");
+  await win.getByRole("button", { name: "Rodar", exact: true }).focus();
+  await page.keyboard.press("Enter");
+  await expect(page.locator(".islands.is-on")).toBeVisible(SLOW);
+  await expect(page.locator(".islands")).toContainText("Oi! Eu sou o Wooglet");
+  for (const key of ["PageDown", "End", "ArrowDown"]) await page.keyboard.press(key); // these are not for the screens now
+  await page.locator(".islands__chip:focus, .islands:focus").waitFor(SLOW);
+  await page.getByRole("button", { name: /3 containers ligados/ }).focus();
+  await page.keyboard.press("Enter");
+  const card = page.getByRole("dialog", { name: "Rodar este comando?" });
+  await expect(card).toBeFocused(SLOW);
+  await page.keyboard.press("Escape");
+  await page.keyboard.press("Escape"); // in a hurry: the scene does not close along with the card
+  await expect(card).toHaveCount(0);
+  await expect(page.locator(".islands__bubble")).toContainText("eles ficam ligados", SLOW);
+  await page.waitForTimeout(700);
+  await page.keyboard.press("Escape");
+  await expect(page.locator(".islands")).toHaveCount(0);
+  await expect(win.getByRole("button", { name: "Rodar", exact: true })).toBeFocused();
+});
+
+test("the × and the other tabs close it, and it opens again", async ({ page }) => {
+  await page.setViewportSize({ width: 1100, height: 500 }); // narrower, the tabs are a menu
+  const islands = await start(page);
+  await page.mouse.wheel(0, 600);
+  await page.evaluate(() => scrollTo(0, 0)); // whatever scrolls the page under it does not close it
+  await page.waitForTimeout(400);
+  await expect(islands).toHaveCount(1);
+  await page.getByRole("button", { name: "Close: devland.3d" }).click();
+  await expect(islands).toHaveCount(0);
+  await expect(page.locator(".task--app")).toHaveCount(0);
+  const run = page.locator(".win--scene").getByRole("button", { name: "Run", exact: true });
+  await expect(run).toBeFocused();
+  await expect(page.locator(".screen.is-on")).toHaveAttribute("id", "why-it-exists");
+  await run.click();
+  await expect(page.locator(".islands.is-on")).toBeVisible(SLOW);
+  await page.getByRole("link", { name: "Technical decisions" }).click();
+  await expect(islands).toHaveCount(0);
+  await expect(page.locator(".screen.is-on")).toContainText("A CPU renderer by default");
+});
+
+test("axe: no serious or critical violations before, during and with a card open", async ({ page }) => {
+  const check = async (where: string) => {
+    const { violations } = await new AxeBuilder({ page }).analyze();
+    expect(violations.filter((v) => ["serious", "critical"].includes(v.impact!)).map((v) => `${where}: ${v.id} ${v.nodes[0].html}`)).toEqual([]);
+  };
+  await open(page);
+  await check("before");
+  await page.locator(".win--scene").getByRole("button", { name: "Run", exact: true }).click();
+  await expect(page.locator(".islands.is-on")).toBeVisible(SLOW);
+  await page.waitForTimeout(400);
+  await check("during");
+  await page.getByRole("button", { name: /RAM maxed out/ }).click();
+  await expect(page.getByRole("dialog")).toBeVisible(SLOW);
+  await page.waitForTimeout(700);
+  await check("card");
+});
+
+test("the home leads to it: the icon and run devland", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/pt");
+  await expect(page.getByRole("link", { name: "devland.3d" })).toHaveAttribute("href", "/pt/projects/frog-devland#devland-3d");
+  const term = page.locator('.screen.is-on [data-win="shell"]');
+  await expect(term).toHaveAttribute("data-state", "shown");
+  await term.getByRole("textbox").fill("run devland");
+  await term.getByRole("textbox").press("Enter");
+  await expect(page.locator(".screen.is-on .win--scene")).toHaveAttribute("data-state", "shown");
+});
+
+test("on a phone the window of the scene comes to the front", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await open(page);
+  await page.goto("/projects/frog-devland");
+  await page.locator('.switch__item:has-text("frog-devland.png")').click();
+  await page.getByRole("link", { name: "See the islands in 3D" }).click();
+  await expect(page.locator(".screen.is-on .win--scene").getByRole("button", { name: "Run", exact: true })).toBeVisible();
+});
+
+test("without WebGL the windows stay and the story is text", async ({ page }) => {
+  await page.addInitScript(() => {
+    const get = HTMLCanvasElement.prototype.getContext;
+    HTMLCanvasElement.prototype.getContext = function (this: HTMLCanvasElement, kind: string, ...rest: unknown[]) {
+      return /webgl/.test(kind) ? null : get.call(this, kind as "2d", ...(rest as []));
+    } as typeof get;
+  });
+  const win = await open(page);
+  await win.getByRole("button", { name: "Run", exact: true }).click();
+  await expect(win).toContainText("didn't open in this browser");
+  await expect(win).toContainText("npm cache");
+  await expect(page.locator(".islands")).toHaveCount(0);
+});
+
+test.describe("without JavaScript", () => {
+  test.use({ javaScriptEnabled: false });
+  test("the picture and the four problems are readable", async ({ page }) => {
+    await page.goto("/pt/projects/frog-devland");
+    const win = page.locator(".win--scene");
+    await expect(win.getByRole("img")).toBeVisible();
+    for (const text of ["RAM no talo", "3 containers ligados", "Disco cheio", "5 terminais abertos"]) await expect(win.getByText(text)).toBeVisible();
+    await expect(win.getByRole("button", { name: "Rodar" })).toHaveCount(0);
+  });
+});

@@ -19,6 +19,14 @@ describe("devland.3d story", () => {
     expect(reduce(once, "yes")).toBe(once);
   });
 
+  it("asks before leaving, and only at the end", () => {
+    expect(run("offer")).toBe(initial);
+    const end = run(...(["ram", "disk", "sessions"] as const).flatMap(solve)), asked = reduce(end, "offer");
+    expect(asked).toMatchObject({ phase: "asking", ask: "leave" });
+    expect(reduce(asked, "no")).toEqual(end);
+    expect(reduce(asked, "yes")).toEqual({ ...end, phase: "left" });
+  });
+
   it("ends after every problem is solved, in any order", () => {
     for (const order of [["ram", "disk", "sessions"], ["sessions", "containers", "ram", "disk"], ["disk", "containers", "sessions", "ram"]] as Problem[][]) {
       const end = run(...order.flatMap(solve));

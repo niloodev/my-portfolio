@@ -4,7 +4,7 @@
 import { useEffect, useState } from "react";
 import {
   ArrowDownIcon, ArrowUpIcon, Breadcrumb, Button, ChevronDownIcon, ChevronRightIcon, ChevronUpIcon, ClockIcon,
-  DropdownMenu, ExternalLinkIcon, FileIcon, FolderIcon, IconButton, InboxIcon, MenuIcon, UserIcon,
+  DropdownMenu, ExternalLinkIcon, FileIcon, FolderIcon, IconButton, InboxIcon, MenuIcon, PlayIcon, UserIcon, XIcon,
   type MenuEntry,
 } from "@niloodev/frog-ui";
 import type { Ui } from "@/lib/content/types";
@@ -100,7 +100,15 @@ export function MenuBar({ data, mirrorHref }: { data: DesktopData; mirrorHref: s
   );
 }
 
-export function TaskBar({ data, screens, target, goTo }: { data: DesktopData; screens: TaskScreen[]; target: number; goTo: (i: number) => void }) {
+type TaskBarProps = {
+  data: DesktopData;
+  screens: TaskScreen[];
+  target: number;
+  goTo: (i: number) => void;
+  /** What has the whole desk now (devland.3d): it is the open task, and its × gives the desk back. */
+  app: { name: string; close: () => void } | null;
+};
+export function TaskBar({ data, screens, target, goTo, app }: TaskBarProps) {
   const { page, ui, next } = data;
   const base = page.lang === "pt" ? "/pt" : "";
   const segs = unPt(page.slug).split("/").filter(Boolean);
@@ -111,7 +119,7 @@ export function TaskBar({ data, screens, target, goTo }: { data: DesktopData; sc
   const last = target === screens.length - 1;
   const nextLabel = next ? `${next.kind === "projects" ? ui.nextProject : ui.nextCase}: ${next.short}` : ui.next;
   return (
-    <footer className="taskbar">
+    <footer className="taskbar" data-app={app ? "" : undefined}>
       <Breadcrumb label={ui.path} items={crumbs} max={3} className="crumbs" />
       <nav className="tasks" aria-label={ui.screens}>
         {screens.map((s, i) => (
@@ -119,8 +127,8 @@ export function TaskBar({ data, screens, target, goTo }: { data: DesktopData; sc
           <a
             key={s.id}
             href={`#${s.id}`}
-            className={"task" + (i === target ? " is-on" : "")}
-            aria-current={i === target ? "step" : undefined}
+            className={"task" + (i === target && !app ? " is-on" : "")}
+            aria-current={i === target && !app ? "step" : undefined}
             title={s.full}
             aria-label={s.full}
             onClick={(e) => {
@@ -144,6 +152,14 @@ export function TaskBar({ data, screens, target, goTo }: { data: DesktopData; sc
           }
         />
       </span>
+      {app ? (
+        <span className="task task--app is-on">
+          <span className="task__label">{app.name}</span>
+          <button type="button" className="task__close" aria-label={`${ui.close}: ${app.name}`} onClick={app.close}>
+            <XIcon size={16} />
+          </button>
+        </span>
+      ) : null}
       <span className="tray">
         <span className="tray__count" aria-hidden="true">
           {target + 1}/{screens.length}
@@ -170,6 +186,7 @@ export function DesktopIcons({ data, contactId, onContact }: { data: DesktopData
     { label: ui.icons.projects, url: `${base}/projects`, Icon: FolderIcon },
     { label: ui.icons.about, url: `${base}/about`, Icon: UserIcon },
     { label: ui.icons.mcp, url: `${base}/projects/niloo-mcp`, Icon: FileIcon },
+    { label: ui.icons.devland, url: `${base}/projects/frog-devland#devland-3d`, Icon: PlayIcon },
     { label: ui.icons.github, url: SITE.github, Icon: ExternalLinkIcon },
     { label: ui.icons.contact, url: `#${contactId}`, Icon: InboxIcon, onClick: onContact },
   ];

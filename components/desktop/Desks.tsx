@@ -5,12 +5,13 @@ import Image from "next/image";
 import { useState, type ReactNode } from "react";
 import { Button, ChevronLeftIcon, ChevronRightIcon, FileIcon, Heading, Link, type TerminalLine } from "@niloodev/frog-ui";
 import { Blocks, Entry, MailField, Para, Quote, inline } from "@/components/content/Blocks";
+import { SceneWin } from "@/components/visuals/Scene";
 import { SimWin } from "@/components/visuals/Sim";
 import { VisualBody } from "@/components/visuals/Visuals";
 import { useHydrated } from "@/hooks/env";
 import type { Ui } from "@/lib/content/types";
 import {
-  IMAGES, VW, baseTitle, colsStyle, fileName, packColumns, projItems, shortName,
+  IMAGES, VW, baseTitle, colsStyle, fileName, packColumns, projItems, shortName, visualHash,
   type DeskSection, type PageVisual, type Screen,
 } from "@/lib/desk/screens";
 import { factItems, hasEntries, hasMail, isEntry, links, metaFields, parts, plain, slugify, weight } from "@/lib/markdown";
@@ -28,6 +29,7 @@ const sectionHead = (s: DeskSection) => (
 
 function VisualWin({ v, s, data, order }: { v: PageVisual; s: DeskSection; data: DesktopData; order: number }) {
   if (v.kind === "sim") return <SimWin v={v} id={`${s.id}-${v.key}`} order={order} lang={data.page.lang} />;
+  if (v.kind === "scene") return <SceneWin v={v} id={`${s.id}-${v.key}`} order={order} lang={data.page.lang} />;
   return (
     <Win id={`${s.id}-${v.key}`} title={v.file} order={order} className={"win--vis win--vis-" + v.kind}>
       <VisualBody v={v} s={s} lang={data.page.lang} ui={data.ui} />
@@ -355,7 +357,9 @@ export function HeroDesk({ sc, data, seed }: { sc: Screen; data: DesktopData; se
     sideW += 900;
   }
   if (img) {
-    side.push(<Viewer key="img" id="img" src={img.src} width={img.width} height={img.height} fit={img.fit} name={`${fileName(page.slug)}.png`} order={1} />);
+    const scene = data.visuals.find((v) => v.kind === "scene");
+    const caption = scene ? <Link href={`#${visualHash(scene)}`}>{scene.labels.open[page.lang]}</Link> : null;
+    side.push(<Viewer key="img" id="img" src={img.src} width={img.width} height={img.height} fit={img.fit} name={`${fileName(page.slug)}.png`} caption={caption} order={1} />);
     sideW += 400;
   }
   if (home) {

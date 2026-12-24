@@ -1,39 +1,46 @@
 // Runs devland.3d: takes what the visitor does, asks story.ts what it means, moves the scene and says what the page has
 // to show. It has no words of its own and does not touch the DOM, so the site and the prototype share it.
 import type { Devland, Pick, Spot } from "./scene";
-import { type Ask, ASKS, DANGER, HOME, initial, open, type Problem, reduce, type State } from "./story";
+import { type Ask, ASKS, DANGER, HOME, initial, open, type Problem, PROBLEMS, reduce, type Request, type State } from "./story";
 
 export type Words = {
   hello: string;
   /** What the frog sees at each problem, before it asks. */
   found: Record<Problem, string>;
   done: Record<Ask, string>;
-  refused: Record<Ask, string>;
+  refused: Record<Request, string>;
   /** Said instead, when the containers went down along with WSL. */
   together: string;
   /** What each open session is doing, in the order of the windows. */
   sessions: [string, string, string, string];
-  board: string;
-  pet: string[];
+  /** On the card of the note. */
+  card: string;
+  /** What the secrets answer. The robot speaks for itself. */
+  pet: readonly string[];
   bug: string;
   duck: string;
+  robot: string;
+  board: string;
   /** Said once, when everything was refused. */
   never: string;
   end: string;
+  /** Said with the last request. */
+  offer: string;
 };
 /** What is on the page over the scene. */
 export type View = {
   /** The problems that can be picked now. */
   problems: Problem[];
   bubble: string | null;
+  by: "frog" | "robot";
   /** The approval card, with what the frog found on top of it. */
-  card: { ask: Ask; danger: boolean; found: string } | null;
+  card: { ask: Request; danger: boolean; found: string } | null;
   marks: { spot: Spot; text: string }[];
   /** The visitor may feed the frog the next box. */
   feed: boolean;
   /** All the islands are in view. */
   far: boolean;
-  /** The frog, the mosquito and the duck answer. */
+  /** The secrets answer. */
   idle: boolean;
   end: boolean;
 };
@@ -41,11 +48,14 @@ export type View = {
 export const HOLD = 0.9;
 /** A yes only counts this long after the card opens, and after the last press: who is still clicking has not read it. */
 const CALM = 600;
-const EMPTY: View = { problems: [], bubble: null, card: null, marks: [], feed: false, far: false, idle: false, end: false };
+export const EMPTY: View = { problems: [], bubble: null, by: "frog", card: null, marks: [], feed: false, far: false, idle: false, end: false };
 
-export function createPlay(scene: Devland, words: Words, show: (v: View) => void) {
+const isProblem = (what: Pick): what is Problem => (PROBLEMS as readonly string[]).includes(what);
+
+/** `leave` is called after a yes to the last request: the page takes it from there. */
+export function createPlay(scene: Devland, words: Words, show: (v: View) => void, leave: () => void) {
   let state: State = initial, view = EMPTY, pets = 0, bite: (() => void) | null = null, bites = 0, calm = 0;
-  let refused = new Set<Ask>();
+  let refused = new Set<Request>();
   /** `era` goes up when everything starts again, `run` with each thing that is said. */
   let era = 0, run = 0, playing = false, later: Problem | null = null;
   const put = (part: Partial<View>) => show((view = { ...view, ...part }));
@@ -56,10 +66,10 @@ export function createPlay(scene: Devland, words: Words, show: (v: View) => void
       const mine = era;
       void what.then((v) => mine === era && next(v));
     });
-  const say = (text: string) => {
+  const say = (text: string, by: View["by"] = "frog") => {
     const mine = ++run;
-    put({ bubble: text });
-    scene.talk(true);
+    put({ bubble: text, by });
+    scene.talk(by === "frog");
     void after(scene.wait(Math.min(1.8, text.length * 0.035))).then(() => mine === run && scene.talk(false));
   };
 
@@ -93,8 +103,10 @@ export function createPlay(scene: Devland, words: Words, show: (v: View) => void
       await after(scene.go("home"));
       put({ far: true });
       await after(scene.cheer());
-      put({ idle: true, end: true });
-      return say(words.end);
+      say(words.end);
+      await after(scene.wait(reading(words.end)));
+      state = reduce(state, "offer");
+      return ask(words.offer);
     }
     // first the others of the same island, that are still in view
     const here = open(state.world).filter((p) => from && HOME[p] === HOME[from]);
@@ -128,12 +140,18 @@ export function createPlay(scene: Devland, words: Words, show: (v: View) => void
 
   async function answer(yes: boolean) {
     const a = state.ask, at = state.at, had = state.world;
-    if (!a || !at || state.phase !== "asking" || !view.card) return;
+    if (!a || state.phase !== "asking" || !view.card) return;
     const now = performance.now(), early = now - calm < CALM;
     if (yes && early) return void (calm = now);
     state = reduce(state, yes ? "yes" : "no");
     scene.freeze(false);
     put({ card: null });
+    if (a === "leave") {
+      await after(scene.react(yes ? "yes" : "no"));
+      if (yes) return leave();
+      put({ idle: true, end: true });
+      return say(words.refused.leave);
+    }
     if (!yes) {
       refused.add(a);
       await after(scene.react(DANGER.includes(a) ? "phew" : "no"));
@@ -159,16 +177,16 @@ export function createPlay(scene: Devland, words: Words, show: (v: View) => void
       bite = null;
       put({ feed: false });
     } else await after(scene.act(a));
-    if (a === "note") put({ marks: [{ spot: "card", text: words.board }] });
+    if (a === "note") put({ marks: [{ spot: "card", text: words.card }] });
     if (a !== "clean" && a !== "shutdown") await after(scene.react("yes")); // the burp and the relief are enough
     state = reduce(state, "done");
     await onward(a === "shutdown" && had.containers ? words.together : words.done[a], a === "note" ? null : at); // the note took the frog to the board
   }
 
-  /** The three secrets: they only answer while nothing else is going on. */
+  /** The secrets: they only answer while nothing else is going on. */
   async function pick(what: Pick) {
     if (what === "disk" && bite) return bite();
-    if (what !== "frog" && what !== "bug" && what !== "duck") return go(what);
+    if (isProblem(what)) return go(what);
     if (!view.idle || playing) return;
     playing = true;
     if (what === "frog") {
@@ -184,9 +202,9 @@ export function createPlay(scene: Devland, words: Words, show: (v: View) => void
     } else {
       run++;
       put({ bubble: null });
-      await after(scene.quack());
-      say(words.duck);
-      await after(scene.react("no"));
+      await after(scene.look(what));
+      say(words[what], what === "robot" ? "robot" : "frog");
+      await after(what === "duck" ? scene.react("no") : scene.wait(0.6));
     }
     playing = false;
     if (later) {

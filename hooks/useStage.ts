@@ -26,7 +26,16 @@ const scrollBodies = (i: number, dir: number) =>
     b.scrollTop = dir > 0 ? 0 : b.scrollHeight;
   });
 
-export function useStage(ids: string[], screenOfHash: (hash: string) => number) {
+/** What may be running over the screens (devland.3d): the wheel, the keys and the scroll are not for them meanwhile, only a deliberate move is. */
+export type Over = {
+  on: boolean;
+  /** The stage goes to another screen. */
+  left: () => void;
+  /** The visitor asked for the screen that is already here. */
+  back: () => void;
+};
+
+export function useStage(ids: string[], screenOfHash: (hash: string) => number, over: Over) {
   const count = ids.length;
   const track = useRef<HTMLElement>(null);
   const geo = useRef<{ starts: number[]; top: number }>({ starts: [], top: 0 });
@@ -54,7 +63,9 @@ export function useStage(ids: string[], screenOfHash: (hash: string) => number) 
   const explicit = useRef(false);
   const idsRef = useRef(ids);
   const hashRef = useRef(screenOfHash);
+  const overRef = useRef(over);
   useLayoutEffect(() => {
+    overRef.current = over;
     idsRef.current = ids;
     hashRef.current = screenOfHash;
   });
@@ -86,6 +97,7 @@ export function useStage(ids: string[], screenOfHash: (hash: string) => number) 
   const commit = useCallback((idx: number) => {
     const confirm = (i: number) => {
       setTarget(i);
+      overRef.current.left();
       history.replaceState(history.state, "", `${location.pathname}${location.search}#${idsRef.current[i]}`);
     };
     dir.current = idx >= activeRef.current ? 1 : -1;
@@ -152,7 +164,7 @@ export function useStage(ids: string[], screenOfHash: (hash: string) => number) 
   const update = useCallback(() => {
     raf.current = 0;
     const { starts, top } = geo.current;
-    if (!starts.length) return;
+    if (!starts.length || (overRef.current.on && !explicit.current)) return;
     const y = Math.max(0, scrollY - top);
     const guard = 6;
     let raw = 0;
@@ -168,10 +180,21 @@ export function useStage(ids: string[], screenOfHash: (hash: string) => number) 
   const goTo = useCallback((i: number, focus = true) => {
     const { starts, top } = geo.current;
     if (i < 0 || i >= starts.length) return;
+    if (i === activeRef.current) overRef.current.back();
     explicit.current = true; // a deliberate move (wheel gesture, key, tab, link): no hysteresis hold
     scrollTo({ top: top + starts[i] + 8, behavior: "auto" });
     if (focus) pendingFocus.current = i;
   }, []);
+
+  // The page may have scrolled under what was over it: it goes back to the screen that is here.
+  useEffect(() => {
+    if (!over.on) return undefined;
+    explicit.current = false;
+    return () => {
+      const { starts, top } = geo.current, i = activeRef.current;
+      if (scrollY < top + starts[i] || scrollY >= top + (starts[i + 1] ?? Infinity)) scrollTo({ top: top + starts[i] + 8, behavior: "auto" });
+    };
+  }, [over.on]);
 
   useEffect(() => {
     if (phase === "on" && pendingFocus.current === active) {
@@ -227,7 +250,7 @@ export function useStage(ids: string[], screenOfHash: (hash: string) => number) 
         return; // a window (or the terminal inside it) scrolls; the page does not move
       }
       e.preventDefault();
-      if (g.locked) return;
+      if (g.locked || overRef.current.on) return;
       if (Math.sign(dy) !== Math.sign(g.acc)) g.acc = 0;
       g.acc += dy;
       if (Math.abs(g.acc) < 50) return;
@@ -254,6 +277,7 @@ export function useStage(ids: string[], screenOfHash: (hash: string) => number) 
         const body = el?.closest<HTMLElement>(".screen.is-on .win__body") || screens()[i]?.querySelector<HTMLElement>(".win.is-front .win__body");
         const room = body ? (down ? body.scrollHeight - body.clientHeight - body.scrollTop : body.scrollTop) : 0;
         e.preventDefault();
+        if (overRef.current.on) return;
         if (body && room > 2) {
           const step = e.key.startsWith("Arrow") ? 48 : Math.round(body.clientHeight * 0.85);
           body.scrollBy({ top: (down ? 1 : -1) * Math.min(step, room) });
@@ -262,10 +286,10 @@ export function useStage(ids: string[], screenOfHash: (hash: string) => number) 
         goTo(i + (down ? 1 : -1));
       } else if (e.key === "Home") {
         e.preventDefault();
-        goTo(0);
+        if (!overRef.current.on) goTo(0);
       } else if (e.key === "End") {
         e.preventDefault();
-        goTo(count - 1);
+        if (!overRef.current.on) goTo(count - 1);
       }
     };
     const onHash = () => {

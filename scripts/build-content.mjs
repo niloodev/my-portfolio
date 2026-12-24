@@ -173,6 +173,8 @@ for (const [slug, list] of Object.entries(visuals)) {
     // The simulator's script must reach a proposal that waits, and each decision its own end.
     if (v.kind === "sim" && [v.steps, v.approve, v.reject].map((x) => x?.at(-1)?.status).join() !== "proposed,done,rejected")
       problems.push(`_data/visuals.json: ${slug} ${v.file}: steps must end proposed, approve done and reject rejected`);
+    // The last request of the scene opens a section of the same page.
+    if (v.kind === "scene" && !ids.has(v.to)) problems.push(`_data/visuals.json: ${slug} ${v.file} has no section #${v.to} to open`);
   }
 }
 

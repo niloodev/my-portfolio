@@ -4,17 +4,19 @@
 export const PROBLEMS = ["ram", "containers", "disk", "sessions"] as const;
 export type Problem = (typeof PROBLEMS)[number];
 export type Ask = "shutdown" | "stop" | "clean" | "close" | "note";
+/** The last request is about the page itself, not about the computer of the story. */
+export type Request = Ask | "leave";
 /** The island where each problem is. */
 export const HOME = { ram: "dev", containers: "dev", disk: "dev", sessions: "agents" } as const satisfies Record<Problem, string>;
 /** What is still weighing on the computer. */
 export type World = { wsl: boolean; containers: boolean; cache: boolean; idle: boolean; noted: boolean };
-export type Phase = "free" | "looking" | "asking" | "doing" | "end";
-export type State = { world: World; phase: Phase; at: Problem | null; ask: Ask | null };
-export type Action = { go: Problem } | "looked" | "yes" | "no" | "done" | "again";
+export type Phase = "free" | "looking" | "asking" | "doing" | "end" | "left";
+export type State = { world: World; phase: Phase; at: Problem | null; ask: Request | null };
+export type Action = { go: Problem } | "looked" | "yes" | "no" | "done" | "offer" | "again";
 
 export const ASKS: Record<Problem, Ask[]> = { ram: ["shutdown"], containers: ["stop"], disk: ["clean"], sessions: ["close", "note"] };
 /** Asks that the app takes as dangerous: the visitor has to hold the button. */
-export const DANGER: readonly Ask[] = ["shutdown", "clean"];
+export const DANGER: readonly Request[] = ["shutdown", "clean"];
 
 export const START: World = { wsl: true, containers: true, cache: true, idle: true, noted: false };
 export const initial: State = { world: START, phase: "free", at: null, ask: null };
@@ -36,7 +38,7 @@ export const disk = (w: World) => (w.cache ? 0.95 : 0.3);
 
 /** The next thing to ask about the same problem, or back to the visitor. */
 const onward = (s: State): State => {
-  const list = ASKS[s.at!], next = list.slice(list.indexOf(s.ask!) + 1).find((a) => !DONE[a](s.world));
+  const list = ASKS[s.at!], next = list.slice(list.indexOf(s.ask as Ask) + 1).find((a) => !DONE[a](s.world));
   if (next) return { ...s, phase: "asking", ask: next };
   return { ...s, phase: open(s.world).length ? "free" : "end", at: null, ask: null };
 };
@@ -46,9 +48,13 @@ export function reduce(s: State, action: Action): State {
   switch (action) {
     case "looked":
       return s.phase === "looking" ? { ...s, phase: "asking", ask: ASKS[s.at!].find((a) => !DONE[a](s.world))! } : s;
+    case "offer":
+      return s.phase === "end" ? { ...s, phase: "asking", ask: "leave" } : s;
     case "yes":
+      if (s.ask === "leave") return { ...s, phase: "left", ask: null };
       return s.phase === "asking" ? { ...s, phase: "doing", world: { ...s.world, ...EFFECT[s.ask!] } } : s;
     case "no":
+      if (s.ask === "leave") return { ...s, phase: "end", ask: null };
       return s.phase === "asking" ? onward(s) : s;
     case "done":
       return s.phase === "doing" ? onward(s) : s;

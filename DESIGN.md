@@ -294,7 +294,7 @@ At 700px and below, one window at a time: the front window fills the desk and th
 - **Don't** let a fixed-size window (image, photo) maximize.
 - **Don't** draw a chart for a single number, a pie or donut, or any figure the copy does not carry.
 - **Don't** color a segmented bar with rival series.
-- **Don't** use the frog mark, a mascot or decorative 3D. The one 3D scene is `devland.3d`, in the frog-devland page: it demonstrates the project, loads only when turned on, and takes its colors from the tokens.
+- **Don't** use the frog mark, a mascot or decorative 3D. The one 3D scene is `devland.3d`, in the frog-devland page: it demonstrates the project, loads only after a yes, and takes the colors of its labels, cards and screens from the tokens. While it runs it has the whole desk (see `design/STAGE.md`); amber marks the problems, and red the dangerous approval, as in the app.
 - **Don't** use danger red for anything but errors, or cyan for anything but links.
 - **Don't** replay the power on when returning to the screen that is still visible.
 

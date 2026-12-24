@@ -11,6 +11,7 @@ import { hasMail } from "@/lib/markdown";
 import { unPt } from "@/lib/site";
 import { DesktopIcons, MenuBar, TaskBar } from "./Chrome";
 import type { DesktopData } from "./data";
+import { IslandsContext, useIslands } from "./useIslands";
 import { Screen } from "./Screen";
 import { lsLine } from "./Shell";
 
@@ -27,7 +28,13 @@ export function Desktop({ data }: { data: DesktopData }) {
   );
   const ids = useMemo(() => screens.map((s) => s.id), [screens]);
   const screenOfHash = useCallback((hash: string) => findScreen(screens, hash), [screens]);
-  const { track, active, target, phase, resume, boot, quick, goTo, onFocusScreen } = useStage(ids, screenOfHash);
+  // devland.3d takes the whole desk after a yes: the windows power off and the islands of the app come in.
+  const scene = visuals.find((v) => v.kind === "scene");
+  const islands = useIslands();
+  const app = islands.state === "on";
+  const { track, active, target, phase, resume, boot, quick, goTo, onFocusScreen } = useStage(ids, screenOfHash, { on: app, left: islands.quit, back: islands.back });
+  // The section that the last request opens: visuals name it in English, and the mirror has the same sections in order.
+  const opens = scene ? page.sections[(page.lang === "en" ? page.sections.map((s) => s.id) : mirror.sections).indexOf(scene.to)]?.id : "";
   const contactId = page.sections.find((s) => hasMail(s.blocks))?.id || "";
 
   // The terminal of the home and of /work starts with `ls ~/work | head -n` (3 entries on a short screen).
@@ -49,15 +56,18 @@ export function Desktop({ data }: { data: DesktopData }) {
   const mirrorHref = mirrorSec ? `${mirror.slug}#${mirrorSec}` : mirror.slug;
 
   return (
-    <>
+    <IslandsContext.Provider value={islands.context}>
       <a className="skip" href="#main">
         {ui.skip}
       </a>
       <MenuBar data={data} mirrorHref={mirrorHref} />
       {home && <DesktopIcons data={data} contactId={contactId} onContact={() => goTo(screenOfHash(`#${contactId}`))} />}
       <main id="main" className={"track" + (home ? " track--home" : "")} ref={track}>
-        <div className="stage" data-boot={boot ? "" : undefined}>
+        <div className="stage" data-boot={boot ? "" : undefined} data-app={app ? "" : undefined}>
           <GridBackground fade />
+          {scene && islands.App ? (
+            <islands.App v={scene} lang={page.lang} on={app} onReady={islands.ready} onFail={islands.fail} onClose={islands.back} onLeave={() => goTo(screenOfHash(`#${opens}`))} />
+          ) : null}
           {screens.map((s, i) => (
             <Screen
               key={s.id}
@@ -65,10 +75,11 @@ export function Desktop({ data }: { data: DesktopData }) {
               i={i}
               last={i === screens.length - 1 && !s.hero}
               current={i === active}
-              on={i === active && phase === "on"}
+              on={i === active && phase === "on" && !app}
               resume={i === active && resume}
               boot={i === active && boot}
               quick={i === active && quick}
+              covered={app}
               data={data}
               seed={seed}
               onFocusScreen={onFocusScreen}
@@ -77,7 +88,7 @@ export function Desktop({ data }: { data: DesktopData }) {
           <Scanlines vignette />
         </div>
       </main>
-      <TaskBar data={data} screens={screens} target={target} goTo={goTo} />
-    </>
+      <TaskBar data={data} screens={screens} target={target} goTo={goTo} app={app && scene ? { name: scene.file, close: islands.back } : null} />
+    </IslandsContext.Provider>
   );
 }

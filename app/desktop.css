@@ -229,6 +229,94 @@
 .sim__actions { display: flex; flex-wrap: wrap; gap: var(--frog-space-2); padding-block: var(--frog-space-1); }
 .sim__actions [aria-disabled="true"] { opacity: .5; cursor: progress; }
 .sim__script { padding: var(--frog-space-5); }
+/* devland.3d before it runs: a picture, and the card that asks for permission */
+.scene__picture { display: block; width: 100%; height: auto; aspect-ratio: 2 / 1; object-fit: cover; background: var(--frog-surface-sunken); }
+.scene__text { padding: var(--frog-space-4) var(--frog-space-5) var(--frog-space-5); }
+.scene__ask { display: grid; gap: var(--frog-space-2); margin-top: var(--frog-space-4); padding: var(--frog-space-4); border: 1px solid var(--frog-accent-dim); border-radius: var(--frog-radius-sm); background: var(--frog-surface-well); }
+.scene__ask strong { color: var(--frog-text-strong); font-weight: 500; }
+.scene__ask p { margin: 0; font-size: var(--frog-text-sm); color: var(--frog-text-body); line-height: var(--frog-leading-snug); }
+.scene__acts { display: flex; flex-wrap: wrap; gap: var(--frog-space-2); margin: var(--frog-space-1) 0 0; }
+.scene__acts [aria-disabled="true"] { opacity: .6; cursor: progress; }
+.scene__story { list-style: none; margin: var(--frog-space-4) 0; padding: 0; display: grid; gap: var(--frog-space-3); }
+.scene__story li { padding-top: var(--frog-space-3); border-top: 1px solid var(--frog-border); }
+.scene__story strong { color: var(--frog-text-strong); font-weight: 500; }
+.scene__story .p { margin: var(--frog-space-1) 0 0; font-size: var(--frog-text-sm); }
+.scene__story code { overflow-wrap: anywhere; color: var(--frog-text-dim); }
+
+/* devland.3d running: the islands take the desk, between the two bars. Its own flat look, of blocks, is the app's world. */
+.stage[data-app] .screen.is-on { visibility: hidden; transition: visibility 0s 200ms; }
+.islands { position: absolute; z-index: 0; inset: var(--top) 0 var(--task) 0; overflow: hidden; outline: none; touch-action: none; opacity: 0; font-size: var(--frog-text-md); color: var(--frog-text-strong);
+  background: radial-gradient(circle at 50% 45%, color-mix(in srgb, var(--frog-cyan) 13%, var(--frog-surface-sunken)), var(--frog-surface-sunken) 72%); }
+.islands.is-on { opacity: 1; }
+.islands [hidden] { display: none; }
+.islands button { font: inherit; cursor: pointer; border-radius: 0; touch-action: manipulation; }
+.islands :focus-visible { outline: var(--frog-focus-ring); outline-offset: 2px; }
+.islands__scene { display: block; width: 100%; height: 100%; touch-action: none; cursor: grab; }
+.islands__scene:focus-visible { outline-offset: -3px; }
+.islands__chip, .islands__sign, .islands__name, .islands__secret, .islands__mark, .islands__bubble, .ask { position: absolute; left: 0; top: 0; width: max-content; box-sizing: border-box; }
+.islands__chip { z-index: 1; min-height: 44px; padding: 0 var(--frog-space-3); border: 0; background: var(--frog-amber); color: var(--frog-amber-on); font-weight: 700; box-shadow: 3px 3px 0 var(--frog-surface-sunken); --point: var(--frog-amber); }
+.islands .islands__chip { font-weight: 700; }
+.islands__chip small { display: block; font-size: var(--frog-text-xs); font-weight: 400; line-height: 1.1; }
+@media (hover: hover) { .islands__chip:hover { background: var(--frog-text-strong); --point: var(--frog-text-strong); } }
+.islands__chip::after, .islands__bubble::after { content: ""; position: absolute; top: 100%; left: var(--tail); margin-left: -7px; border: 7px solid transparent; border-bottom: 0; border-top-color: var(--point); }
+.islands [data-at="under"]::after { top: auto; bottom: 100%; transform: scaleY(-1); }
+.islands [data-at="side"]::after { top: 50%; left: -14px; margin: -7px 0 0; border: 7px solid transparent; border-right-color: var(--point); }
+.islands__sign { display: none; width: 20px; height: 22px; place-items: center; background: var(--frog-amber); color: var(--frog-amber-on); font-weight: 700; pointer-events: none; }
+.islands__name, .islands__mark { padding: 1px var(--frog-space-2); font-size: var(--frog-text-xs); background: var(--frog-surface-card); border: 1px solid var(--frog-border-control); pointer-events: none; }
+.islands__mark.is-new { background: var(--frog-green); border-color: var(--frog-green); color: var(--frog-green-on); }
+.islands__secret { width: 56px; height: 56px; padding: 0; border: 0; background: none; }
+.islands__bubble { z-index: 2; max-width: min(300px, calc(100% - 16px)); margin: 0; padding: 10px 14px; background: var(--frog-text-strong); color: var(--frog-surface-sunken); line-height: 1.5; text-wrap: balance; box-shadow: 4px 4px 0 var(--frog-surface-app); pointer-events: none; --point: var(--frog-text-strong); }
+.islands .islands__again { position: absolute; z-index: 1; right: var(--gap); bottom: var(--gap); min-height: 46px; padding: 0 var(--frog-space-5); border: 0; background: var(--frog-green); color: var(--frog-green-on); font-weight: 700; }
+
+/* the approval card of the app */
+.ask { z-index: 3; width: min(330px, calc(100% - 16px)); max-height: calc(100% - 16px); overflow: auto; overscroll-behavior: contain; touch-action: pan-y; display: grid; gap: var(--frog-space-2); padding: 14px; background: var(--frog-surface-card); border: 1px solid var(--frog-border-control); box-shadow: 6px 6px 0 var(--frog-surface-sunken); line-height: 1.5; }
+.ask.is-danger { border: 2px solid var(--frog-danger); }
+.islands .ask:focus:not(:focus-visible) { outline: none; }
+.ask p { margin: 0; text-wrap: balance; }
+.ask .ask__found { margin: -14px -14px var(--frog-space-1); padding: 10px 14px; background: var(--frog-text-strong); color: var(--frog-surface-sunken); }
+.ask__title { font-size: var(--frog-text-xs); font-weight: 400; color: var(--frog-text-body); }
+.ask__effect { font-size: var(--frog-text-lg); font-weight: 700; line-height: 1.4; }
+.is-danger .ask__effect { color: var(--frog-danger); }
+.ask__command { padding: 6px var(--frog-space-2); font-family: inherit; font-size: var(--frog-text-xs); color: var(--frog-text-body); background: var(--frog-surface-sunken); overflow-wrap: anywhere; user-select: none; -webkit-user-select: none; }
+.ask .ask__flag { font-size: var(--frog-text-xs); line-height: 1.4; color: var(--frog-text-body); }
+.ask__acts { display: grid; grid-template-columns: 1fr 1.2fr; gap: var(--frog-space-2); margin-top: var(--frog-space-1); white-space: nowrap; }
+.islands .ask__acts button { position: relative; min-height: 46px; padding: 4px var(--frog-space-2); border: 1px solid var(--frog-border-control); background: none; color: inherit; overflow: hidden; user-select: none; -webkit-user-select: none; }
+.ask__acts kbd { margin-left: 5px; font: inherit; font-size: var(--frog-label-sm); }
+.islands .ask:not(.is-danger) .ask__yes { background: var(--frog-green); border-color: var(--frog-green); color: var(--frog-green-on); font-weight: 700; }
+.islands .is-danger .ask__no { background: var(--frog-text-strong); border-color: var(--frog-text-strong); color: var(--frog-surface-sunken); font-weight: 700; }
+.islands .is-danger .ask__yes { border-color: var(--frog-danger); touch-action: none; }
+.ask__yes i { position: absolute; inset: 0; background: color-mix(in srgb, var(--frog-danger) 42%, var(--frog-surface-sunken)); transform: scaleX(0); transform-origin: 0 0; }
+.ask__yes span { position: relative; }
+@media (pointer: coarse) { .ask__acts kbd { display: none; } }
+@media (prefers-reduced-motion: no-preference) {
+  .islands.is-on { transition: opacity 320ms var(--frog-ease-out) 120ms; }
+  .ask { animation: ask-in 160ms var(--frog-ease-out); }
+  .ask:not(.is-danger) .ask__yes { animation: ask-ready 600ms step-end; }
+}
+@keyframes ask-in { from { scale: .94; } } /* never from nothing: on a slow computer the card must be there at once */
+@keyframes ask-ready { from { opacity: .5; } }
+@media (max-width: 999px) { .islands__chip { font-size: var(--frog-text-sm); padding: 0 var(--frog-space-2); } }
+/* the same width as NARROW in lib/devland/place.ts */
+@media (max-width: 639px) {
+  .islands { font-size: var(--frog-text-sm); }
+  .islands__list { position: absolute; z-index: 1; inset: auto 8px 8px; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .islands__list .islands__chip { position: static; width: auto; padding: 0 6px; font-size: var(--frog-text-xs); }
+  .islands__list .islands__chip::after { display: none; }
+  .islands__sign { display: grid; }
+  .ask { width: calc(100% - 16px); }
+  .islands .islands__again { left: 8px; right: 8px; bottom: 8px; }
+}
+
+/* what has the whole desk is the open task, with a × */
+.task--app { flex: none; cursor: default; padding-right: 0; }
+.task__close { all: unset; box-sizing: border-box; display: grid; place-items: center; width: 28px; height: 100%; cursor: pointer; color: var(--frog-text-strong); border-radius: var(--frog-radius-sm); }
+.task__close:hover { background: var(--frog-surface-raised); }
+.task__close:focus-visible { outline: var(--frog-focus-ring); outline-offset: -2px; }
+@media (max-width: 700px) {
+  .taskbar[data-app] .tasks__phone, .taskbar[data-app] .tray { display: none; }
+  .task--app { margin-inline: auto; height: 44px; padding-left: var(--frog-space-4); font-size: var(--frog-text-sm); }
+  .task__close { width: 48px; }
+}
 .report { margin: 0; display: grid; gap: var(--frog-space-2); }
 .report__row { display: grid; grid-template-columns: auto minmax(var(--frog-space-4), 1fr) auto; align-items: baseline; gap: var(--frog-space-2); }
 .report__label { margin: 0; font-size: var(--frog-text-sm); color: var(--frog-text-body); }

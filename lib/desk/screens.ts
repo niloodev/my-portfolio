@@ -1,7 +1,7 @@
 // Which sections share a desktop, and how a desk is named and packed. Pure functions, ported from
 // design/prototype/app.js (buildScreens, packColumns, shortTitle, shortName, kindOf) with the same rules.
 import type { Block, Page, Section, Visual } from "@/lib/content/types";
-import { hasEntries, isEntry, links, parts, weight } from "@/lib/markdown";
+import { hasEntries, isEntry, links, parts, slugify, weight } from "@/lib/markdown";
 import { unPt } from "@/lib/site";
 
 /** Project screenshots (fit: "cover" fills the frame, "contain" keeps logos whole on the sunken background). */
@@ -79,7 +79,7 @@ export function visualsFor(page: Page, enPage: Page | undefined, visuals: Visual
 }
 
 /** Desk weight of each kind of visual (a 1440x900 desk holds about LIMIT). */
-export const VW: Record<Visual["kind"], number> = { flow: 800, report: 450, meters: 500, split: 700, bars: 700, timeline: 700, sim: 800 };
+export const VW: Record<Visual["kind"], number> = { flow: 800, report: 450, meters: 500, split: 700, bars: 700, timeline: 700, sim: 800, scene: 800 };
 
 export type DeskSection = Section & { kind: SecKind; vis: PageVisual[]; w: number; part?: 1 | 2; intoNext?: boolean };
 export type Screen = { id: string; hero?: boolean; secs: DeskSection[]; w: number; solo: boolean };
@@ -212,7 +212,10 @@ export function nameScreens(screens: Screen[], overview: string): TaskScreen[] {
   }));
 }
 
-/** The screen that holds a hash: a screen id or the id of any section in it. */
+/** The hash of the window of a visual: `#devland-3d` for devland.3d. */
+export const visualHash = (v: { file: string }) => slugify(v.file);
+
+/** The screen that holds a hash: a screen id, or the id of any section or visual in it. */
 export function screenOfHash(screens: Screen[], hash: string) {
   let id = (hash || "").slice(1);
   try {
@@ -221,5 +224,5 @@ export function screenOfHash(screens: Screen[], hash: string) {
     return -1; // a malformed hash (#%) opens the first screen, never breaks the page
   }
   if (!id) return -1;
-  return screens.findIndex((sc) => sc.id === id || sc.secs.some((s) => s.id === id));
+  return screens.findIndex((sc) => sc.id === id || sc.secs.some((s) => s.id === id || s.vis.some((v) => visualHash(v) === id)));
 }

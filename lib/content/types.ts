@@ -1,4 +1,5 @@
 import type { AnsiText } from "@/lib/ansi";
+import type { SceneData } from "@/lib/devland/text";
 import type { Lang } from "@/lib/site";
 
 export type Block =
@@ -54,7 +55,8 @@ export type Visual =
   | (VisualBase & SplitData & { kind: "split"; rows?: ReportRow[] })
   | (VisualBase & { kind: "bars"; title: T; categories: T[]; values: number[] })
   | (VisualBase & { kind: "timeline" })
-  | (VisualBase & SimData & { kind: "sim" });
+  | (VisualBase & SimData & { kind: "sim" })
+  | (VisualBase & SceneData & { kind: "scene" });
 /** onofre.exe: a scripted approval. The proposal waits for the visitor, who approves or rejects it. */
 export type SimStatus = "proposed" | "approved" | "rejected" | "executing" | "done";
 export type SimStep = { text: T; status?: SimStatus };
