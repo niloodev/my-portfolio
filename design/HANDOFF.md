@@ -1,7 +1,7 @@
 # Handoff: do protótipo para o Next (etapa 3)
 
 > Protótipo congelado em 2026-12-15 (v7). O Ezequiel aprovou o resultado ("ficou massa"). Este documento diz o que a implementação no `my-portfolio` precisa fazer para o site ficar igual ao protótipo **e** cumprir o contrato de copy e SEO da etapa 1.
-> ⚠️ `AGENTS.md`: o Next do repo (16.2.x) tem mudanças que quebram APIs. **Ler `node_modules/next/dist/docs/` antes de escrever código.**
+> ⚠️ `AGENTS.md`: o Next do repo (16.5.x) tem mudanças que quebram APIs. **Ler `node_modules/next/dist/docs/` antes de escrever código.**
 
 ## 1. Fontes de verdade
 | O quê | Onde | Regra |
