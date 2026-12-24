@@ -30,8 +30,9 @@
   - JSON-LD (Person, Article, SoftwareSourceCode and more);
   - a sitemap with language alternates, and `robots.txt` open to search and AI crawlers;
   - `llms.txt`, a Markdown mirror of each page (`/about.md`) and one Open Graph image per page.
-- It is also a **public MCP server**, at `https://www.niloo.dev/mcp`: 6 read-only tools over the same content, and a contact tool that only writes a draft. To connect it: `claude mcp add --transport http niloo https://www.niloo.dev/mcp`. The code is in `lib/mcp/` and `app/mcp/`.
+- It is also a **public MCP server**, at `https://www.niloo.dev/mcp`, with 6 read-only tools: five read the same content, and one only writes a draft of an email to me. To connect it: `claude mcp add --transport http niloo https://www.niloo.dev/mcp`. The code is in `lib/mcp/` and `app/mcp/`.
 - `curl -L niloo.dev` prints any page as text for a terminal, in windows drawn with box characters (`lib/ansi.ts`).
+- Two projects run inside their own pages: `onofre.exe`, a scripted simulation where the visitor approves or rejects what the agent proposed, and `devland.3d`, the islands of frog-devland drawn in blocks with three.js. The 3D takes the whole desk, and nothing of it is downloaded before a yes (`design/STAGE.md`).
 - I designed it in a separate HTML prototype first, refined over seven critique rounds (`design/`), then ported it here with tests that prove it behaves the same.
 - I instrumented it with **Vercel Analytics** and **Speed Insights**.
 
@@ -78,20 +79,24 @@ I deploy it on [Vercel](https://vercel.com/) as a standard Next.js app. The cano
 ```
 app/
   (en)/, (pt)/pt/      # one root layout per language (<html lang> on the server), same routes
-  og/, md/             # Open Graph images and the Markdown mirror (/about.md)
+  og/, md/, ansi/      # Open Graph images, the Markdown mirror (/about.md) and the pages as text for curl
+  mcp/                 # the MCP server
   robots.txt/, llms.txt/, sitemap.ts
   desktop.css          # the desktop, ported as is from the prototype
 components/
-  desktop/             # menu bar, task bar, windows, screens, desks, terminal
+  desktop/             # menu bar, task bar, windows, screens, desks, terminal, the 3D islands
   content/             # the copy's blocks (paragraphs, lists, quotes, entries)
-  visuals/             # flows, reports, meters, splits, bars and the timeline
+  visuals/             # flows, reports, meters, splits, bars, the timeline, onofre.exe and devland.3d
 hooks/                 # the stage (screen switching) and browser facts
 lib/
   content/             # typed access to content/content.json (server only)
   desk/                # which sections share a screen, how a desk is named and packed
   seo/                 # metadata, alternates and JSON-LD
+  mcp/                 # the tools and the search of the MCP server
+  devland/             # devland.3d: the story, the order of things and the drawing
+  ansi.ts, sim.ts      # the pages as terminal text; the states of onofre.exe
 content/content.json   # the copy, generated
-design/                # the HTML prototype, its critiques and the handoff to this app
+design/                # the HTML prototype, its critiques, the handoff to this app and the checker of the 3D scene
 scripts/               # content build, SEO check, parity and performance tools
 tests/                 # unit (Vitest) and end-to-end (Playwright)
 ```
@@ -109,6 +114,11 @@ This application uses the following open-source packages:
 ##### Interface
 
 - [@niloodev/frog-ui](https://frog-ui.niloo.dev) (My retro terminal design system for React: windows, terminal, charts, the CRT reveal)
+- [three.js](https://threejs.org/) (The 3D scene, loaded only on demand)
+
+##### Agents
+
+- [MCP TypeScript SDK](https://github.com/modelcontextprotocol/typescript-sdk) and [Zod](https://zod.dev/) (The MCP server and the limits of its input)
 
 ##### Analytics
 

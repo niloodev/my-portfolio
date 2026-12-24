@@ -244,7 +244,7 @@ Shortcuts to the same destinations as the menu bar: folder, file, link, contact.
 Folder windows list entries as files: accent file icon, title in subhead type, one proof line, meta in dim. A parts folder shows a tree of the section's parts (active item on the well with an accent-dim inset ring and accent text) and a pager (`n of N`) under the document window.
 
 ### Terminal
-The home's terminal window (`Terminal: niloo:~`, prompt `niloo:~$`) accepts `help`, `whoami`, `ls`, `open`; it is a shortcut for explorers, never the only route.
+The home's terminal window (`Terminal: niloo:~`, prompt `niloo:~$`) accepts `help`, `whoami`, `ls`, `open`, `run`, `mcp`, `curl`, `contact`, `pt`/`en` and `clear`; it is a shortcut for explorers, never the only route.
 
 ### next.md
 The last window of a case or project: Related links first when present, then the next case as the primary button, then the copyable email.
@@ -257,6 +257,8 @@ Each visual is a window on the desk of the section it proves, tied to one decisi
 - **Segmented bar**: one whole in up to 6 parts, one hue (see The One Hue Split Rule), the amount printed on parts of 8% or more, a legend with every amount.
 - **Bars** (`BarChart` in rows): comparing magnitudes, with values and the data table.
 - **Timeline** (`Timeline`): built from the bold lead-ins of the copy itself.
+- **Simulator** (`onofre.exe`): a scripted approval in a terminal, with the states above it and a note that it is a simulation. Without JS it is an ordered list.
+- **Scene** (`devland.3d`): a picture and a permission card; after a yes it takes the desk (`design/STAGE.md`). After a no, on failure or without JS, the same story is text.
 
 ### Named Rules
 **The One Layer One Role Rule.** Pages, screens and shortcuts never share a component: the menu bar is the only page navigation that is always visible, the task bar only ever lists screens of this page, and icons only appear on the home.
@@ -295,7 +297,7 @@ At 700px and below, one window at a time: the front window fills the desk and th
 - **Don't** draw a chart for a single number, a pie or donut, or any figure the copy does not carry.
 - **Don't** color a segmented bar with rival series.
 - **Don't** use the frog mark, a mascot or decorative 3D. The one 3D scene is `devland.3d`, in the frog-devland page: it demonstrates the project, loads only after a yes, and takes the colors of its labels, cards and screens from the tokens. While it runs it has the whole desk (see `design/STAGE.md`); amber marks the problems, and red the dangerous approval, as in the app.
-- **Don't** use danger red for anything but errors, or cyan for anything but links.
+- **Don't** use danger red for anything but errors (and the dangerous approval of `devland.3d`), or cyan for anything but links.
 - **Don't** replay the power on when returning to the screen that is still visible.
 
 ## Decisions log
