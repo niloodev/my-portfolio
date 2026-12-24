@@ -57,6 +57,13 @@ export type SplitData = { label: T; parts: { label: T; value: number }[] };
 
 export type Ui = Record<string, string> & { icons: Record<string, string> };
 
+/** What agents read on /mcp: server instructions, tool descriptions and the strings of the answers. */
+export type McpCopy = {
+  instructions: string;
+  tools: Record<string, { title: string; description: string }>;
+  params: Record<"lang" | "slug" | "query" | "subject" | "message", string>;
+} & Record<Lang, Record<"contact" | "notSent" | "openDraft" | "noResults" | "noPage" | "canonical" | "otherLang", string>>;
+
 /** The brand from career-kb canais/marca: the symbol's 16 x 16 pixel grid and its generated SVGs (1 px per grid pixel). */
 export type Marca = { simbolo: string[]; "simbolo-tela": string; "nome-tela": string };
 
@@ -65,5 +72,6 @@ export type Content = {
   pages: Record<string, Page>;
   visuals: Record<string, Visual[]>;
   ui: Record<Lang, Ui>;
+  mcp: McpCopy;
   llms: string;
 };

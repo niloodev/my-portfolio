@@ -8,6 +8,7 @@ export const SITE = {
   github: "https://github.com/niloodev",
   npm: "https://www.npmjs.com/~niloodev",
   photo: "/ezequiel-nilo.webp",
+  mcp: "https://www.niloo.dev/mcp",
 } as const;
 
 export type Lang = "en" | "pt";

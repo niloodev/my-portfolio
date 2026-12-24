@@ -4,7 +4,7 @@
 import { useEffect, useState } from "react";
 import {
   ArrowDownIcon, ArrowUpIcon, Breadcrumb, Button, ChevronDownIcon, ChevronRightIcon, ChevronUpIcon, ClockIcon,
-  DropdownMenu, ExternalLinkIcon, FolderIcon, IconButton, InboxIcon, MenuIcon, UserIcon,
+  DropdownMenu, ExternalLinkIcon, FileIcon, FolderIcon, IconButton, InboxIcon, MenuIcon, UserIcon,
   type MenuEntry,
 } from "@niloodev/frog-ui";
 import type { Ui } from "@/lib/content/types";
@@ -169,6 +169,7 @@ export function DesktopIcons({ data, contactId, onContact }: { data: DesktopData
     { label: ui.icons.work, url: `${base}/work`, Icon: FolderIcon },
     { label: ui.icons.projects, url: `${base}/projects`, Icon: FolderIcon },
     { label: ui.icons.about, url: `${base}/about`, Icon: UserIcon },
+    { label: ui.icons.mcp, url: `${base}/projects/niloo-mcp`, Icon: FileIcon },
     { label: ui.icons.github, url: SITE.github, Icon: ExternalLinkIcon },
     { label: ui.icons.contact, url: `#${contactId}`, Icon: InboxIcon, onClick: onContact },
   ];

@@ -22,7 +22,8 @@ Um dev fullstack que constrói servidores MCP e agentes de IA que agem com segur
 ## Operating Context
 - Desktop e celular; entra pela home ou direto num case (link, busca, LinkedIn quando voltar).
 - Inglês por padrão em `/`, português em `/pt`, mesmos slugs.
-- 18 páginas por idioma: home, `/about`, `/work` e 7 cases, `/projects` e 7 projetos open source, mais `/llms.txt`.
+- 19 páginas por idioma: home, `/about`, `/work` e 7 cases, `/projects` e 8 projetos open source, mais `/llms.txt`.
+- `/mcp`: o próprio site como servidor MCP público e só de leitura, apresentado em `/projects/niloo-mcp`.
 
 ## Capabilities and Constraints
 - Next.js (App Router) no repo `my-portfolio`, deploy na Vercel; host canônico `https://www.niloo.dev`.

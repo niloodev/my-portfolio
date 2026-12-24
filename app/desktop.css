@@ -119,6 +119,7 @@
 .actions { display: flex; flex-wrap: wrap; gap: var(--frog-space-3); align-items: center; margin: var(--frog-space-4) 0 var(--frog-space-1); }
 .actions__links { color: var(--frog-text-dim); font-size: var(--frog-text-sm); }
 .mail { flex: 1 1 260px; max-width: 360px; }
+.code-field { max-width: 100%; margin-bottom: var(--frog-space-3); }
 .review { margin: 0 0 var(--frog-space-3); }
 .review blockquote { margin: 0; color: var(--frog-text-strong); line-height: var(--frog-leading-normal); }
 .review blockquote p { margin: 0 0 var(--frog-space-2); }

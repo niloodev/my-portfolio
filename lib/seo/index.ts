@@ -32,6 +32,20 @@ export const OG_SIZE = { width: 1200, height: 630 };
 /** Path of the page's Markdown mirror: /about.md, /pt/work/x.md; the homes are /index.md and /pt/index.md. */
 export const mdPath = (page: Page) => (unPt(page.slug) === "/" ? `${page.slug === "/" ? "" : "/pt"}/index.md` : `${page.slug}.md`);
 
+/** A page as a Markdown document for agents (/<page>.md and the MCP server's get_page): absolute links, canonical and mirror. */
+export function markdownDoc(page: Page): string {
+  const { canonical, languages } = alternates(page);
+  const t = content.mcp[page.lang];
+  return [
+    page.md.replace(/\]\(\//g, `](${SITE.url}/`),
+    "",
+    "---",
+    `${t.canonical}: ${canonical}`,
+    `${t.otherLang}: ${page.lang === "pt" ? languages.en : languages["pt-BR"]}`,
+    "",
+  ].join("\n");
+}
+
 export function metadataFor(page: Page): Metadata {
   const { meta } = page;
   const title = meta.og_title || meta.title;

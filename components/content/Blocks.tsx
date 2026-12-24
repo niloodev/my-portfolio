@@ -81,6 +81,8 @@ export function Actions({ text, ui }: { text: string; ui: Ui }) {
 
 export function Para({ text, k, ui, date }: { text: string; k: string } & Ctx) {
   if (isActionRow(text)) return <Actions text={text} ui={ui} />;
+  const code = text.match(/^`([^`]+)`$/);
+  if (code) return <CopyField className="code-field" value={code[1]} aria-label={ui.codeField} copyLabel={ui.copyCode} copiedLabel={ui.copied} />;
   const meta = metaFields(text);
   if (meta)
     return (

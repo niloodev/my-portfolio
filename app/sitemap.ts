@@ -2,7 +2,7 @@ import type { MetadataRoute } from "next";
 import { content } from "@/lib/content";
 import { alternates } from "@/lib/seo";
 
-// The 36 URLs with their en / pt-BR / x-default alternates and the real lastmod of each language.
+// Every URL with their en / pt-BR / x-default alternates and the real lastmod of each language.
 // No changefreq or priority (handoff-etapa2 §5).
 export default function sitemap(): MetadataRoute.Sitemap {
   return Object.values(content.pages)

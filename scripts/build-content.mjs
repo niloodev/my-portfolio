@@ -162,6 +162,7 @@ const data = (name) => {
 };
 const visuals = data("visuals.json").pages;
 const ui = data("ui.json");
+const mcp = data("mcp.json");
 
 for (const slug of Object.keys(visuals)) if (!pages[slug]) problems.push(`_data/visuals.json: unknown page ${slug}`);
 for (const [slug, list] of Object.entries(visuals)) {
@@ -201,7 +202,7 @@ if (problems.length) {
 }
 
 const sorted = Object.fromEntries(Object.entries(pages).sort(([a], [b]) => a.localeCompare(b)));
-const json = JSON.stringify({ pages: sorted, visuals, ui, llms, marca }, null, 1) + "\n";
+const json = JSON.stringify({ pages: sorted, visuals, ui, mcp, llms, marca }, null, 1) + "\n";
 // The favicon: the symbol on its dark tile, 16 x 16, crisp at any integer scale.
 const iconFile = join(root, "app/icon.svg");
 const icon = marca["simbolo-tela"] + "\n";
