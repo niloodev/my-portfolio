@@ -31,6 +31,7 @@
   - a sitemap with language alternates, and `robots.txt` open to search and AI crawlers;
   - `llms.txt`, a Markdown mirror of each page (`/about.md`) and one Open Graph image per page.
 - It is also a **public MCP server**, at `https://www.niloo.dev/mcp`: 6 read-only tools over the same content, and a contact tool that only writes a draft. To connect it: `claude mcp add --transport http niloo https://www.niloo.dev/mcp`. The code is in `lib/mcp/` and `app/mcp/`.
+- `curl -L niloo.dev` prints any page as text for a terminal, in windows drawn with box characters (`lib/ansi.ts`).
 - I designed it in a separate HTML prototype first, refined over seven critique rounds (`design/`), then ported it here with tests that prove it behaves the same.
 - I instrumented it with **Vercel Analytics** and **Speed Insights**.
 

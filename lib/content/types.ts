@@ -1,3 +1,4 @@
+import type { AnsiText } from "@/lib/ansi";
 import type { Lang } from "@/lib/site";
 
 export type Block =
@@ -73,5 +74,6 @@ export type Content = {
   visuals: Record<string, Visual[]>;
   ui: Record<Lang, Ui>;
   mcp: McpCopy;
+  ansi: Record<Lang, AnsiText>;
   llms: string;
 };

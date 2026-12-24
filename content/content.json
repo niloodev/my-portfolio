@@ -6848,7 +6848,7 @@
     "contact": "contact.txt",
     "mcp": "mcp.json"
    },
-   "help": "Commands: help, whoami, ls work, ls projects, open <name>, mcp, contact, pt, en, clear",
+   "help": "Commands: help, whoami, ls work, ls projects, open <name>, mcp, curl, contact, pt, en, clear",
    "notFound": "command not found",
    "noFile": "no such file",
    "tryHelp": "Try help.",
@@ -6874,7 +6874,8 @@
    "copyCode": "Copy",
    "codeField": "Text to copy",
    "mcpIntro": "This portfolio is also an MCP server. Connect your AI agent:",
-   "mcpMore": "more: open niloo-mcp"
+   "mcpMore": "more: open niloo-mcp",
+   "curlHint": "This page also runs in your own terminal:"
   },
   "pt": {
    "home": "Início",
@@ -6918,7 +6919,7 @@
     "contact": "contato.txt",
     "mcp": "mcp.json"
    },
-   "help": "Comandos: help, whoami, ls work, ls projects, open <nome>, mcp, contact, pt, en, clear",
+   "help": "Comandos: help, whoami, ls work, ls projects, open <nome>, mcp, curl, contact, pt, en, clear",
    "notFound": "comando não encontrado",
    "noFile": "arquivo não encontrado",
    "tryHelp": "Tente help.",
@@ -6944,7 +6945,8 @@
    "copyCode": "Copiar",
    "codeField": "Texto para copiar",
    "mcpIntro": "Este portfólio também é um servidor MCP. Conecte seu agente de IA:",
-   "mcpMore": "mais: open niloo-mcp"
+   "mcpMore": "mais: open niloo-mcp",
+   "curlHint": "Esta página também roda no seu terminal:"
   }
  },
  "mcp": {
@@ -6999,6 +7001,20 @@
    "noPage": "Não existe página neste caminho. Use um slug de list_work, list_projects ou search.",
    "canonical": "Canonical",
    "otherLang": "In English"
+  }
+ },
+ "ansi": {
+  "en": {
+   "links": "Links on this page",
+   "navigate": "Keep going",
+   "plain": "Plain Markdown:",
+   "agent": "Connect your AI agent (MCP):"
+  },
+  "pt": {
+   "links": "Links desta página",
+   "navigate": "Continue por aqui",
+   "plain": "Markdown puro:",
+   "agent": "Conecte seu agente de IA (MCP):"
   }
  },
  "llms": "# Ezequiel Nilo (niloodev)\n\n> Ezequiel Nilo (niloodev) is a Senior Fullstack Software Developer based in São Paulo, Brazil, working since 2019. He builds MCP servers and AI agents that act on real systems with a person in control, and modernizes web and mobile products with Flutter, Angular, Spring Boot and micro-frontends. He works full-time at Prezensa and part-time at Cheesecake Labs.\n\nHe has worked on 25+ projects across frontend, backend, mobile and cloud, including work for Veloe, Alelo, Cheesecake Labs, Bauducco (through AMPFY), Olhar Digital and CartaCapital (through OKN). This site is available in English and Portuguese. Contact: niloodev@gmail.com.\n\n## About\n\n- [About Ezequiel Nilo](https://www.niloo.dev/about): career from PHP developer (2019) to Tech Lead at OKN (2023) to AI agents in production, how he works, recommendations, education and stack\n\n## Work (case studies)\n\n- [All case studies](https://www.niloo.dev/work)\n- [Payload CMS MCP server for a marketing team](https://www.niloo.dev/work/cheesecake-labs-payload-mcp): rebuilt cheesecakelabs.com on Payload CMS with an MCP server (38 tools, OAuth 2.1, drafts only); marketing went from 2 to 4 weeks per page to publishing every week\n- [Onofre, an AI sales agent with human approval](https://www.niloo.dev/work/onofre-ai-sales-agent): Slack agent that only reads and proposes; a worker acts after a person approves; built in one week, about 840 tests, in production\n- [Flutter add-to-app in a payments app](https://www.niloo.dev/work/veloe-flutter-app): Veloe app (Flutter inside native iOS and Android; two screens moved to Flutter and 29 native data calls moved from the native bridge to GraphQL) and back office (Angular micro-frontends, Spring Boot BFF)\n- [Single-SPA micro-frontend migration at Alelo](https://www.niloo.dev/work/alelo-pede-pronto-micro-frontend): fixed, within a week, the RTK Query and shared API client boot-order problem that blocked Pede Pronto's migration; the Pede Pronto portal now serves 10,000+ merchants\n- [Nextpress, headless WordPress + Next.js](https://www.niloo.dev/work/nextpress-headless-wordpress): created from scratch at OKN, ~5 interns trained, 10+ projects\n- [WordPress performance for big news sites](https://www.niloo.dev/work/okn-news-portals): Olhar Digital kept its existing infrastructure (as part of the team), PageSpeed from 78 to 98; Revista Piauí specials\n- [Live social wall for Bauducco at BGS 2023](https://www.niloo.dev/work/bauducco-bgs-social-wall): moderated hashtag wall built in two weeks\n\n## MCP server\n\n- [niloo-mcp](https://www.niloo.dev/projects/niloo-mcp): the public, read-only MCP server of Ezequiel Nilo's portfolio, at `https://www.niloo.dev/mcp` (Streamable HTTP, no login). Tools: `whoami`, `list_work`, `list_projects`, `get_page`, `search` and `draft_contact_message`, which writes a draft and sends nothing\n\n## Open source projects\n\n- [All open source projects](https://www.niloo.dev/projects)\n- [@niloodev/frog-ui](https://www.niloo.dev/projects/frog-ui): retro terminal design system for React on npm; 100 components, zero runtime dependencies, axe checks on every story\n- [frog-devland](https://www.niloo.dev/projects/frog-devland): native Windows 11 developer dashboard in Rust with a local MCP server (36 tools)\n- [magista-rpg](https://www.niloo.dev/projects/magista-rpg): real-time tabletop RPG app with server-side dice and a WebGL battle map, WCAG 2.1 AA\n- [Lycaria](https://www.niloo.dev/projects/lycaria): turn-based online game, his technical-school final project and where he moved from PHP into single-page apps, Node.js and npm\n- [vee](https://www.niloo.dev/projects/vee): local-first media and games journal with a key-protected MCP server; gave rise to frog-ui\n- [blocari-cms](https://www.niloo.dev/projects/blocari-cms): block-based page builder on Next.js and Puck\n- [tadpole-kit](https://www.niloo.dev/projects/tadpole-kit): how I work with AI coding agents, written down: I decide and validate, agents build and review\n\n## Profiles\n\n- [GitHub](https://github.com/niloodev)\n- [npm](https://www.npmjs.com/~niloodev)\n\n## Em português\n\nEzequiel Nilo (niloodev) é desenvolvedor de software fullstack sênior em São Paulo, trabalhando desde 2019. Cada página em inglês tem o espelho em português em `/pt`, com o mesmo slug.\n\n- [Página inicial](https://www.niloo.dev/pt)\n- [Sobre](https://www.niloo.dev/pt/about)\n- [Cases](https://www.niloo.dev/pt/work)\n- [Projetos](https://www.niloo.dev/pt/projects)\n\n## Optional\n\n- [Sitemap](https://www.niloo.dev/sitemap.xml)\n",

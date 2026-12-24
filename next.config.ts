@@ -1,5 +1,8 @@
 import type { NextConfig } from "next";
 
+// The pages by address (never /mcp, *.md, /llms.txt, /og or the assets), for the terminal version below.
+const PAGES = ["/", "/:page(pt|about|work|projects)", "/pt/:page(about|work|projects)", "/:kind(work|projects)/:slug([a-z0-9-]+)", "/pt/:kind(work|projects)/:slug([a-z0-9-]+)"];
+
 const nextConfig: NextConfig = {
   // Two root layouts (app/(en) and app/(pt)/pt, one <html lang> each) need a global 404.
   experimental: { globalNotFound: true },
@@ -16,7 +19,16 @@ const nextConfig: NextConfig = {
     );
   },
   async rewrites() {
-    return [{ source: "/:path(.+)\\.md", destination: "/md/:path" }];
+    return {
+      // `curl -L niloo.dev` gets the page as text for a terminal (lib/ansi.ts); browsers and crawlers never do.
+      beforeFiles: PAGES.map((source) => ({
+        source,
+        destination: `/ansi${source === "/" ? "" : source.replace(/\([^)]*\)/g, "")}`,
+        has: [{ type: "header" as const, key: "user-agent", value: "(?:curl|Wget|HTTPie)/.*" }],
+      })),
+      afterFiles: [{ source: "/:path(.+)\\.md", destination: "/md/:path" }],
+      fallback: [],
+    };
   },
   async headers() {
     return [
