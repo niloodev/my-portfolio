@@ -71,6 +71,9 @@ const planks = (many: InstancedMesh) =>
 const shown = (o: Object3D | null): boolean => !o || (o.visible && shown(o.parent));
 const top = (o: Object3D): Object3D => (!o.parent?.parent || o.parent.userData.id ? o : top(o.parent));
 
+// Nothing has to be painted, only placed
+const gl = WebGL2RenderingContext.prototype;
+gl.drawArrays = gl.drawElements = gl.drawArraysInstanced = gl.drawElementsInstanced = gl.uniformMatrix4fv = () => {};
 // The clock is ours: every frame is 1/30 s, however slow the drawing is
 let clock = 1000, queue: FrameRequestCallback[] = [];
 performance.now = () => clock;
