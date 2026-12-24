@@ -294,7 +294,7 @@ At 700px and below, one window at a time: the front window fills the desk and th
 - **Don't** let a fixed-size window (image, photo) maximize.
 - **Don't** draw a chart for a single number, a pie or donut, or any figure the copy does not carry.
 - **Don't** color a segmented bar with rival series.
-- **Don't** use the frog mark, a mascot or 3D.
+- **Don't** use the frog mark, a mascot or decorative 3D. The one 3D scene is `devland.3d`, in the frog-devland page: it demonstrates the project, loads only when turned on, and takes its colors from the tokens.
 - **Don't** use danger red for anything but errors, or cyan for anything but links.
 - **Don't** replay the power on when returning to the screen that is still visible.
 
@@ -311,7 +311,7 @@ At 700px and below, one window at a time: the front window fills the desk and th
 | Limite do vinho | O vinho puro tem **1,99:1** no fundo: só em preenchimento (botão primário, LED, barra acesa, fósforo). Nunca é a única pista de estado ou foco; o anel de foco usa `accent-text` |
 | Links | **Ciano**, o `--frog-link` padrão do pacote. Segundo tom do site, só em link |
 | Erro | `danger` do pacote (`#ff6b6b`) fica reservado para erro; não aparece como enfeite |
-| Sapo | Fora: sem `FrogMark`, sem 3D, sem mascote |
+| Sapo | Fora: sem `FrogMark`, sem 3D de enfeite, sem mascote. Exceção de 2026-12-24: a cena `devland.3d` do frog-devland, com o Wooglet, que é parte do app |
 | Marca | `NILOO_` em pixel continua possível como marca visual; o nome da entidade no texto é "Ezequiel Nilo (niloodev)" |
 | Tema | Só escuro (regra do pacote) |
 | Tipos | Os do pacote: VT323 (títulos e números grandes), JetBrains Mono (tudo que se lê), Silkscreen (rótulos curtos) |

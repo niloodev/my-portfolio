@@ -34,7 +34,7 @@ Um dev fullstack que constrói servidores MCP e agentes de IA que agem com segur
 
 ## Brand Commitments
 - Nome da entidade: **"Ezequiel Nilo (niloodev)"**; `niloo` só como marca visual e no domínio.
-- **Sem sapo** no site (decisão de 2026-12-15): nem modelo 3D, nem mascote. O frog-ui segue como a biblioteca, não como tema.
+- **Sem sapo** no site (decisão de 2026-12-15): nem modelo 3D de enfeite, nem mascote. O frog-ui segue como a biblioteca, não como tema. **3D só como demonstração de projeto** (decisão de 2026-12-24): `devland.3d`, na página do frog-devland, carregado quando a pessoa liga a cena. O Wooglet aparece ali porque é parte do app, não mascote do site.
 - Destaque: **o verde do frog-ui** (decidido em 2026-12-15, depois de testar um vinho próprio).
 - Voz: primeira pessoa, fato logo depois da afirmação, humor como tempero, nunca no lugar da prova. Sem regra de negócio de clientes.
 
@@ -47,7 +47,7 @@ Um dev fullstack que constrói servidores MCP e agentes de IA que agem com segur
 1. Prova antes de personalidade: cada tela mostra um fato, um caso ou um caminho.
 2. A navegação de terminal é a assinatura; todo o resto se cala em volta dela.
 3. Legível por máquina e por pessoa: o mesmo texto serve ao recrutador, ao buscador e à IA.
-4. Maduro: sem mascote, sem efeito em tudo; um efeito bem feito na troca de tela.
+4. Maduro: sem mascote, sem efeito em tudo; um efeito bem feito na troca de tela. O que é interativo demonstra um projeto.
 
 ## Accessibility & Inclusion
 WCAG 2.2 AA (padrão do frog-ui): teclado em tudo (inclusive na navegação de telas), foco visível, contraste medido, `prefers-reduced-motion` respeitado, 320 px sem corte.
