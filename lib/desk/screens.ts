@@ -79,7 +79,7 @@ export function visualsFor(page: Page, enPage: Page | undefined, visuals: Visual
 }
 
 /** Desk weight of each kind of visual (a 1440x900 desk holds about LIMIT). */
-export const VW: Record<Visual["kind"], number> = { flow: 800, report: 450, meters: 500, split: 700, bars: 700, timeline: 700 };
+export const VW: Record<Visual["kind"], number> = { flow: 800, report: 450, meters: 500, split: 700, bars: 700, timeline: 700, sim: 800 };
 
 export type DeskSection = Section & { kind: SecKind; vis: PageVisual[]; w: number; part?: 1 | 2; intoNext?: boolean };
 export type Screen = { id: string; hero?: boolean; secs: DeskSection[]; w: number; solo: boolean };

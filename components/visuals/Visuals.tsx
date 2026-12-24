@@ -189,5 +189,7 @@ export function VisualBody({ v, s, lang, ui }: { v: Visual; s: Section; lang: La
       return <Bars v={v} lang={lang} ui={ui} />;
     case "timeline":
       return <Trajectory s={s} nt={ui.newTab} />;
+    case "sim":
+      return null; // a window of its own (Sim.tsx): its buttons live in the footer
   }
 }

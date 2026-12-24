@@ -168,7 +168,12 @@ const ansi = data("ansi.json");
 for (const slug of Object.keys(visuals)) if (!pages[slug]) problems.push(`_data/visuals.json: unknown page ${slug}`);
 for (const [slug, list] of Object.entries(visuals)) {
   const ids = new Set(pages[slug]?.sections.map((s) => s.id));
-  for (const v of list) if (!ids.has(v.at)) problems.push(`_data/visuals.json: ${slug} has no section #${v.at}`);
+  for (const v of list) {
+    if (!ids.has(v.at)) problems.push(`_data/visuals.json: ${slug} has no section #${v.at}`);
+    // The simulator's script must reach a proposal that waits, and each decision its own end.
+    if (v.kind === "sim" && [v.steps, v.approve, v.reject].map((x) => x?.at(-1)?.status).join() !== "proposed,done,rejected")
+      problems.push(`_data/visuals.json: ${slug} ${v.file}: steps must end proposed, approve done and reject rejected`);
+  }
 }
 
 if (problems.length) {

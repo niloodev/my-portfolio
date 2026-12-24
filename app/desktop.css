@@ -213,6 +213,22 @@
   .flow__link { height: auto; width: var(--frog-space-6); flex: none; align-self: center; }
   .flow__link > * { transform: none; }
 }
+/* onofre.exe: the states of the proposal, its log and the decision in the footer */
+.sim__states { list-style: none; margin: 0; padding: var(--frog-space-2) var(--frog-space-4) 0; display: flex; flex-wrap: wrap; gap: 0 var(--frog-space-2); font-size: var(--frog-text-xs); color: var(--frog-text-dim); }
+.sim__states li + li::before { content: ">"; content: ">" / ""; margin-right: var(--frog-space-2); color: var(--frog-text-dim); }
+.sim__states .is-past { color: var(--frog-text-body); }
+.sim__states .is-on { color: var(--frog-accent-text); font-weight: 700; }
+.sim__states .is-on[data-state="proposed"] { color: var(--frog-amber); }
+.sim__states .is-on[data-state="rejected"] { color: var(--frog-danger); }
+.sim__note { margin: 0; padding: 0 var(--frog-space-4) var(--frog-space-2); border-bottom: 1px solid var(--frog-border); font-size: var(--frog-text-xs); color: var(--frog-text-dim); }
+.sim__log.frog-terminal { height: 13rem; border: 0; border-radius: 0; }
+.win--sim .frog-window__footer { padding-inline: var(--frog-space-4); }
+/* Beside the decisions it keeps clear of the documents, which overlap the folder on purpose. */
+.desk--parts .col--folder .win--sim { margin-right: var(--overlap); }
+.desk--parts .col--folder .win--sim .win__body { padding-right: 0; }
+.sim__actions { display: flex; flex-wrap: wrap; gap: var(--frog-space-2); padding-block: var(--frog-space-1); }
+.sim__actions [aria-disabled="true"] { opacity: .5; cursor: progress; }
+.sim__script { padding: var(--frog-space-5); }
 .report { margin: 0; display: grid; gap: var(--frog-space-2); }
 .report__row { display: grid; grid-template-columns: auto minmax(var(--frog-space-4), 1fr) auto; align-items: baseline; gap: var(--frog-space-2); }
 .report__label { margin: 0; font-size: var(--frog-text-sm); color: var(--frog-text-body); }
@@ -289,6 +305,8 @@
   .wctl, .shelf { display: none; }
   .desk--parts .col--folder .win__body { padding-right: var(--frog-space-5); }
   .win--photo { width: auto; }
+  .desk--parts .col--folder .win--sim { margin-right: 0; }
+  .sim__log.frog-terminal { height: min(50vh, 22rem); }
   .win--term .win__body { overflow: auto; }
   .crumbs { display: none; }
   .tasks { display: none; }

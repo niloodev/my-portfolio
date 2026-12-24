@@ -5538,6 +5538,135 @@
     ]
    },
    {
+    "at": "what-i-did",
+    "kind": "sim",
+    "file": "onofre.exe",
+    "source": "Every proposal follows a state machine (proposed, approved, executing, done or failed)... Each approval click has a unique id and counts only once... A separate, deterministic worker executes an action only after an authorized person clicks approve in Slack. The request is made up (fatos-novos.md, I4).",
+    "note": {
+     "en": "A simulation with a made-up request: no model, no network.",
+     "pt": "Uma simulação com um pedido inventado: sem modelo e sem rede."
+    },
+    "labels": {
+     "log": {
+      "en": "Approval simulation",
+      "pt": "Simulação de aprovação"
+     },
+     "states": {
+      "en": "State of the proposal",
+      "pt": "Estado da proposta"
+     },
+     "run": {
+      "en": "Run",
+      "pt": "Rodar"
+     },
+     "approve": {
+      "en": "Approve",
+      "pt": "Aprovar"
+     },
+     "reject": {
+      "en": "Reject",
+      "pt": "Rejeitar"
+     },
+     "again": {
+      "en": "Run again",
+      "pt": "Rodar de novo"
+     }
+    },
+    "states": {
+     "proposed": {
+      "en": "proposed",
+      "pt": "proposta"
+     },
+     "approved": {
+      "en": "approved",
+      "pt": "aprovada"
+     },
+     "rejected": {
+      "en": "rejected",
+      "pt": "rejeitada"
+     },
+     "executing": {
+      "en": "executing",
+      "pt": "executando"
+     },
+     "done": {
+      "en": "done",
+      "pt": "concluída"
+     }
+    },
+    "ask": {
+     "en": "prepare Friday's summary and send it to the team",
+     "pt": "prepara o resumo de sexta e manda pro time"
+    },
+    "steps": [
+     {
+      "text": {
+       "en": "Onofre reads the week's notes (read-only tool)",
+       "pt": "O Onofre lê as notas da semana (ferramenta de leitura)"
+      }
+     },
+     {
+      "text": {
+       "en": "Onofre reads the team's channel (read-only tool)",
+       "pt": "O Onofre lê o canal do time (ferramenta de leitura)"
+      }
+     },
+     {
+      "text": {
+       "en": "Onofre files a proposal: \"Post Friday's summary in the team's channel\"",
+       "pt": "O Onofre registra a proposta: \"Postar o resumo de sexta no canal do time\""
+      }
+     },
+     {
+      "status": "proposed",
+      "text": {
+       "en": "Nothing ran. The proposal waits for an authorized person: you.",
+       "pt": "Nada rodou. A proposta espera uma pessoa autorizada: você."
+      }
+     }
+    ],
+    "approve": [
+     {
+      "status": "approved",
+      "text": {
+       "en": "Your click was recorded, once.",
+       "pt": "Seu clique foi registrado, uma vez."
+      }
+     },
+     {
+      "status": "executing",
+      "text": {
+       "en": "The worker picks up the approved proposal.",
+       "pt": "O worker pega a proposta aprovada."
+      }
+     },
+     {
+      "status": "done",
+      "text": {
+       "en": "The worker posted the summary, once.",
+       "pt": "O worker postou o resumo, uma vez."
+      }
+     }
+    ],
+    "reject": [
+     {
+      "status": "rejected",
+      "text": {
+       "en": "Nothing ran, and the decision stays in the history.",
+       "pt": "Nada rodou, e a decisão ficou no histórico."
+      }
+     }
+    ],
+    "repeat": {
+     "en": "This interaction was already recorded.",
+     "pt": "Esta interação já foi registrada."
+    },
+    "hint": {
+     "en": "Press Run to send Onofre a request.",
+     "pt": "Clique em Rodar para mandar um pedido ao Onofre."
+    }
+   },
+   {
     "at": "result",
     "kind": "report",
     "file": "numbers.csv",
@@ -6848,7 +6977,7 @@
     "contact": "contact.txt",
     "mcp": "mcp.json"
    },
-   "help": "Commands: help, whoami, ls work, ls projects, open <name>, mcp, curl, contact, pt, en, clear",
+   "help": "Commands: help, whoami, ls work, ls projects, open <name>, run onofre, mcp, curl, contact, pt, en, clear",
    "notFound": "command not found",
    "noFile": "no such file",
    "tryHelp": "Try help.",
@@ -6919,7 +7048,7 @@
     "contact": "contato.txt",
     "mcp": "mcp.json"
    },
-   "help": "Comandos: help, whoami, ls work, ls projects, open <nome>, mcp, curl, contact, pt, en, clear",
+   "help": "Comandos: help, whoami, ls work, ls projects, open <nome>, run onofre, mcp, curl, contact, pt, en, clear",
    "notFound": "comando não encontrado",
    "noFile": "arquivo não encontrado",
    "tryHelp": "Tente help.",

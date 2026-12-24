@@ -1,5 +1,5 @@
 "use client";
-// The terminal: shortcuts for whoever explores (help, whoami, ls, open, mcp, curl, contact, pt/en, clear).
+// The terminal: shortcuts for whoever explores (help, whoami, ls, open, run, mcp, curl, contact, pt/en, clear).
 import { useState, type ReactNode } from "react";
 import { Link, Terminal, type TerminalLine } from "@niloodev/frog-ui";
 import { SITE, inLang, unPt } from "@/lib/site";
@@ -56,6 +56,10 @@ export function Shell({ id, data, order, seed, className = "" }: Props) {
     if (v === "ls") return say((arg.startsWith("proj") ? projects : work).map((x) => ({ ...lsLine(x), id: uid("l") })));
     if (v === "mcp") return say([ui.mcpIntro, <code key="c">{`claude mcp add --transport http niloo ${SITE.mcp}`}</code>, <Link key="l" href={`${base}/projects/niloo-mcp`}>{ui.mcpMore}</Link>]);
     if (v === "curl") return say([ui.curlHint, <code key="c">curl -L niloo.dev{unPt(page.slug) === "/" && lang === "en" ? "" : page.slug}</code>]);
+    if (v === "run") {
+      if (!/^onofre/.test(arg)) return err(`${v}: ${arg || "?"}: ${ui.noFile}. ${ui.tryHelp}`);
+      return go(`${base}/work/onofre-ai-sales-agent#${lang === "pt" ? "o-que-eu-fiz" : "what-i-did"}`);
+    }
     if (v === "contact" || v === "email" || v === "mail") return say([<Link key="m" href={`mailto:${SITE.email}`}>{SITE.email}</Link>]);
     if (v === "pt" || v === "en") return go(inLang(unPt(page.slug), v));
     if (["open", "cd", "cat"].includes(v)) {

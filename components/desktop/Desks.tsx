@@ -5,6 +5,7 @@ import Image from "next/image";
 import { useState, type ReactNode } from "react";
 import { Button, ChevronLeftIcon, ChevronRightIcon, FileIcon, Heading, Link, type TerminalLine } from "@niloodev/frog-ui";
 import { Blocks, Entry, MailField, Para, Quote, inline } from "@/components/content/Blocks";
+import { SimWin } from "@/components/visuals/Sim";
 import { VisualBody } from "@/components/visuals/Visuals";
 import { useHydrated } from "@/hooks/env";
 import type { Ui } from "@/lib/content/types";
@@ -26,6 +27,7 @@ const sectionHead = (s: DeskSection) => (
 );
 
 function VisualWin({ v, s, data, order }: { v: PageVisual; s: DeskSection; data: DesktopData; order: number }) {
+  if (v.kind === "sim") return <SimWin v={v} id={`${s.id}-${v.key}`} order={order} lang={data.page.lang} />;
   return (
     <Win id={`${s.id}-${v.key}`} title={v.file} order={order} className={"win--vis win--vis-" + v.kind}>
       <VisualBody v={v} s={s} lang={data.page.lang} ui={data.ui} />
@@ -97,6 +99,12 @@ function PartsDesk({ s, data }: { s: DeskSection; data: DesktopData }) {
             })}
           </ul>
         </Win>
+        {/* A simulator belongs to the whole section, so it stays beside every decision. */}
+        {s.vis
+          .filter((v) => v.kind === "sim")
+          .map((v) => (
+            <VisualWin key={v.key} v={v} s={s} data={data} order={3} />
+          ))}
       </div>
       <div className="col col--doc">
         <Win id={`${s.id}-doc`} title={`${shortName(s.id)}/${String(sel + 1).padStart(2, "0")}.md`} order={1} lead footer={pager}>
@@ -110,7 +118,7 @@ function PartsDesk({ s, data }: { s: DeskSection; data: DesktopData }) {
           </div>
         </Win>
         {s.vis
-          .filter((v) => !hydrated || !v.part || v.part === sel + 1)
+          .filter((v) => v.kind !== "sim" && (!hydrated || !v.part || v.part === sel + 1))
           .map((v, i) => (
             <VisualWin key={v.key} v={v} s={s} data={data} order={2 + i} />
           ))}
