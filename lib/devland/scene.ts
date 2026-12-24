@@ -707,8 +707,8 @@ export function createDevland(canvas: HTMLCanvasElement, { palette, still, onPic
     },
     async scan(p) {
       const at = target(p), wide = p === "sessions" ? 7.5 : p === "containers" ? 6 : 4.6;
+      if (still) return; // it stays facing the visitor
       await face(at);
-      if (still) return;
       for (let i = 0; i < 80; i++) {
         const turn = i * 0.36, late = i * 0.012;
         emit("read", { from: time + late, life: 1.1, size: 0.42, path: (k, to) => to.set(at.x + Math.cos(turn + k * 3) * wide, at.y - 2.4 + k * 8, at.z + Math.sin(turn + k * 3) * wide) });

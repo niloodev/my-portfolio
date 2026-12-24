@@ -90,18 +90,19 @@ function place() {
   const pin = (e: HTMLElement, x: number, y: number) => (e.style.transform = `translate(${Math.round(x)}px, ${Math.round(y)}px)`);
   const label = (e: HTMLElement, spot: Spot, gap = 12) => {
     if (e.hidden) return;
-    const { w: ew, h: eh } = size(e), hit = (o: (typeof put)[number]) => x < o.x + o.w + 6 && x + ew + 6 > o.x && y < o.y + o.h + 6 && y + eh + 6 > o.y;
-    let x = Math.min(w - ew - 8, Math.max(8, where![spot].x - ew / 2));
-    let y = Math.min(h - eh - 8, Math.max(8, where![spot].y - eh - gap));
-    for (const o of [...put].sort((a, b) => b.y - a.y)) if (hit(o)) y = Math.max(8, o.y - eh - 6);
-    // no room left above: to the side
-    for (const o of put) if (hit(o)) x = o.x + o.w / 2 > x + ew / 2 ? Math.max(8, o.x - ew - 6) : Math.min(w - ew - 8, o.x + o.w + 6);
+    const { w: ew, h: eh } = size(e), gapX = 6;
+    const inside = (x: number, y: number) => ({ x: Math.min(w - ew - 8, Math.max(8, x)), y: Math.min(h - eh - 8, Math.max(8, y)) });
+    const free = (at: { x: number; y: number }) => put.every((o) => at.x >= o.x + o.w + gapX || at.x + ew + gapX <= o.x || at.y >= o.y + o.h + gapX || at.y + eh + gapX <= o.y);
+    // where it belongs, or the closest place that is free around the ones already there
+    const want = inside(where![spot].x - ew / 2, where![spot].y - eh - gap), xs = [want.x, ...put.flatMap((o) => [o.x - ew - gapX, o.x + o.w + gapX])], ys = [want.y, ...put.flatMap((o) => [o.y - eh - gapX, o.y + o.h + gapX])];
+    const off = (at: { x: number; y: number }) => Math.abs(at.x - want.x) + (at.y > want.y ? 6 : 1) * Math.abs(at.y - want.y); // lower, it would point at something else
+    const { x, y } = xs.flatMap((a) => ys.map((c) => inside(a, c))).filter(free).sort((a, c) => off(a) - off(c))[0] ?? want;
     put.push({ x, y, w: ew, h: eh });
     pin(e, x, y);
     e.style.setProperty("--tail", `${Math.min(ew - 14, Math.max(14, where![spot].x - x))}px`);
   };
   if (!bubble.hidden) label(bubble, "frog", 14);
-  [...chips].sort((a, b) => where![b.spot].y - where![a.spot].y).forEach(({ e, spot, sign }) => {
+  [...chips].sort((a, b) => where![a.spot].y - where![b.spot].y).forEach(({ e, spot, sign }) => {
     if (narrow) {
       e.style.transform = ""; // in the list under the scene
       label(sign, spot, 2);
