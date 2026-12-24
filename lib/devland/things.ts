@@ -338,7 +338,7 @@ export function things(atlas: Atlas, color: Palette) {
   /** A session in its own small window: stopped, waiting for an answer, or put away to be resumed. */
   function session(kind: "idle" | "waiting" | "kept") {
     const mark = kind === "idle" ? ["#.#", "#.#", "#.#", "#.#"] : kind === "waiting" ? ["###", "..#", ".#.", "...", ".#."] : ["#..", "##.", "###", "##.", "#.."];
-    const ink = kind === "idle" ? "#8791a1" : kind === "waiting" ? AMBER : GREEN;
+    const ink = kind === "waiting" ? AMBER : "#8791a1"; // green would look like it is running
     const g = sheet().box(0, 0, 0, 17, 13, 2, (f, u, v, w, h) => {
       if (f !== "pz") return pick(["#4a515a", "#525a64"], hash(u, v, 1));
       if (v >= h - 2) return u === 1 ? RED : u === 3 ? AMBER : u === 5 ? GREEN : "#3a414d";

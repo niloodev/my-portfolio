@@ -6,16 +6,17 @@ const words: Words = {
   hello: "hello", found: { ram: "ram", containers: "containers", disk: "disk", sessions: "sessions" },
   done: { shutdown: "off", stop: "stopped", clean: "clean", close: "closed", note: "noted" },
   refused: { shutdown: "no", stop: "no", clean: "no", close: "no", note: "no" },
-  together: "both", sessions: ["idle", "idle", "idle", "waiting"], board: "new", pet: ["aw"], bug: "bug", duck: "duck", end: "end",
+  together: "both", sessions: ["idle", "idle", "idle", "waiting"], board: "new", pet: ["aw"], bug: "bug", duck: "duck", never: "never", end: "end",
 };
 /** A scene where everything takes time: `tick` ends what is going on, and `set` drops it, as in the real one. */
 function stage() {
-  let going: (() => void)[] = [], boxes = 6;
+  let going: (() => void)[] = [], boxes = 6, clock = 0;
+  vi.spyOn(performance, "now").mockImplementation(() => clock);
   const later = <T>(v: T) => new Promise<T>((done) => going.push(() => done(v)));
   const scene = {
     set: vi.fn(() => { going = []; boxes = 6; }), focus: vi.fn(), freeze: vi.fn(), talk: vi.fn(), hint: vi.fn(),
     wait: () => later(undefined), go: vi.fn(() => later(undefined)), scan: () => later(undefined), act: vi.fn(() => later(undefined)),
-    eat: vi.fn(() => later(--boxes > 0)), react: () => later(undefined), pet: () => later(undefined), snap: () => later(undefined),
+    eat: vi.fn(() => later(--boxes > 0)), react: () => later(undefined), cheer: () => later(undefined), quack: () => later(undefined), pet: () => later(undefined), snap: () => later(undefined),
   };
   let view = {} as View;
   const play = createPlay(scene as unknown as Devland, words, (v) => (view = v));
@@ -23,15 +24,18 @@ function stage() {
     for (let i = 0; i < times; i++) {
       const now = going;
       going = [];
+      clock += 1000;
       now.forEach((f) => f());
       await new Promise((r) => setTimeout(r));
     }
   };
   play.start();
-  return { play, scene, tick, view: () => view };
+  return { play, scene, tick, view: () => view, pass: (ms: number) => (clock += ms) };
 }
 
 describe("devland.3d play", () => {
+  afterEach(() => void vi.restoreAllMocks());
+
   it("shows the card only after looking, and acts only after a yes", async () => {
     const { play, scene, tick, view } = stage();
     void play.go("ram");
@@ -81,6 +85,50 @@ describe("devland.3d play", () => {
     void play.go("sessions");
     await tick(8);
     expect(view().card?.ask).toBe("close");
+  });
+
+  it("does not take the clicks of the first card as a yes to the second", async () => {
+    const { play, scene, tick, view, pass } = stage();
+    void play.go("sessions");
+    await tick(6);
+    void play.answer(true);
+    await tick(4);
+    expect(view().card?.ask).toBe("note");
+    for (let i = 0; i < 20; i++) {
+      pass(200);
+      void play.answer(true);
+    }
+    expect(scene.act).toHaveBeenCalledTimes(1);
+    pass(700);
+    void play.answer(true);
+    expect(scene.act).toHaveBeenLastCalledWith("note");
+  });
+
+  it("eats a box for each click, also for those made while it chews", async () => {
+    const { play, scene, tick } = stage();
+    void play.go("disk");
+    await tick(6);
+    void play.answer(true);
+    for (let i = 0; i < 3; i++) play.feed();
+    await tick(3);
+    expect(scene.eat).toHaveBeenCalledTimes(3);
+  });
+
+  it("has something to say to who refuses everything, once", async () => {
+    const { play, scene, tick, view } = stage(), said: (string | null)[] = [];
+    for (let round = 0; round < 2; round++)
+      for (const p of ["ram", "containers", "disk", "sessions"] as const) {
+        void play.go(p);
+        await tick(6);
+        void play.answer(false);
+        if (p === "sessions") await tick(4);
+        if (p === "sessions") void play.answer(false);
+        await tick(2);
+        said.push(view().bubble);
+        await tick(4);
+      }
+    expect(said.slice(0, 4)).toEqual([null, null, null, "never"]);
+    expect(scene.act).not.toHaveBeenCalled();
   });
 
   it("says nothing after it is closed", async () => {

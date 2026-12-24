@@ -1,7 +1,7 @@
 // Runs devland.3d: takes what the visitor does, asks story.ts what it means, moves the scene and says what the page has
 // to show. It has no words of its own and does not touch the DOM, so the site and the prototype share it.
 import type { Devland, Pick, Spot } from "./scene";
-import { type Ask, DANGER, HOME, initial, open, type Problem, reduce, type State } from "./story";
+import { type Ask, ASKS, DANGER, HOME, initial, open, type Problem, reduce, type State } from "./story";
 
 export type Words = {
   hello: string;
@@ -17,6 +17,8 @@ export type Words = {
   pet: string[];
   bug: string;
   duck: string;
+  /** Said once, when everything was refused. */
+  never: string;
   end: string;
 };
 /** What is on the page over the scene. */
@@ -37,10 +39,13 @@ export type View = {
 };
 
 export const HOLD = 0.9;
+/** A yes only counts this long after the card opens, and after the last press: who is still clicking has not read it. */
+const CALM = 600;
 const EMPTY: View = { problems: [], bubble: null, card: null, marks: [], feed: false, far: false, idle: false, end: false };
 
 export function createPlay(scene: Devland, words: Words, show: (v: View) => void) {
-  let state: State = initial, view = EMPTY, pets = 0, bite: (() => void) | null = null;
+  let state: State = initial, view = EMPTY, pets = 0, bite: (() => void) | null = null, bites = 0, calm = 0;
+  let refused = new Set<Ask>();
   /** `era` goes up when everything starts again, `run` with each thing that is said. */
   let era = 0, run = 0, playing = false, later: Problem | null = null;
   const put = (part: Partial<View>) => show((view = { ...view, ...part }));
@@ -58,11 +63,14 @@ export function createPlay(scene: Devland, words: Words, show: (v: View) => void
     void after(scene.wait(Math.min(1.8, text.length * 0.035))).then(() => mine === run && scene.talk(false));
   };
 
-  const ask = (found: string) => {
+  /** The world stops and the hand goes up; the card comes right after, so that both are seen. */
+  const ask = async (found: string) => {
     const a = state.ask!, danger = DANGER.includes(a);
     run++;
     scene.talk(false);
     scene.freeze(true, danger);
+    await after(scene.wait(0.25));
+    calm = performance.now();
     put({ bubble: null, card: { ask: a, danger, found } });
   };
   /** Every problem at hand again, seen from far. */
@@ -73,21 +81,33 @@ export function createPlay(scene: Devland, words: Words, show: (v: View) => void
   };
   /** Back to the visitor, or to the next question about the same problem. */
   const onward = async (text: string, from: Problem | null) => {
-    if (state.phase === "asking") return ask(text);
+    if (state.phase === "asking") {
+      say(text);
+      await after(scene.wait(1));
+      return ask(text);
+    }
     if (state.phase === "end") {
       say(text);
       await after(scene.wait(reading(text)));
       put({ bubble: null, marks: [] });
       await after(scene.go("home"));
-      put({ far: true, idle: true, end: true });
+      put({ far: true });
+      await after(scene.cheer());
+      put({ idle: true, end: true });
       return say(words.end);
     }
     // first the others of the same island, that are still in view
-    put({ problems: open(state.world).filter((p) => from && HOME[p] === HOME[from]), idle: true });
+    const here = open(state.world).filter((p) => from && HOME[p] === HOME[from]);
+    put({ problems: here, idle: true });
     say(text);
     const mine = run;
-    await after(scene.wait(reading(text)));
-    if (mine === run) settle();
+    await after(scene.wait(reading(text) * (here.length ? 1 : 0.7)));
+    if (mine !== run) return;
+    settle();
+    if (state.world !== initial.world || !Object.values(ASKS).flat().every((a) => refused.has(a))) return;
+    refused = new Set();
+    say(words.never);
+    void scene.react("no");
   };
 
   async function go(p: Problem) {
@@ -102,33 +122,45 @@ export function createPlay(scene: Devland, words: Words, show: (v: View) => void
     await after(scene.go(p));
     if (p === "sessions") put({ marks: words.sessions.map((text, i) => ({ spot: `window${i}` as Spot, text })).filter((_, i) => i === 3 || state.world.idle) });
     await after(scene.scan(p));
-    say(words.found[p]);
-    await after(scene.wait(1.5));
     state = reduce(state, "looked");
-    ask(words.found[p]);
+    await ask(words.found[p]);
   }
 
   async function answer(yes: boolean) {
     const a = state.ask, at = state.at, had = state.world;
-    if (!a || !at || state.phase !== "asking") return;
+    if (!a || !at || state.phase !== "asking" || !view.card) return;
+    const now = performance.now(), early = now - calm < CALM;
+    if (yes && early) return void (calm = now);
     state = reduce(state, yes ? "yes" : "no");
     scene.freeze(false);
     put({ card: null });
     if (!yes) {
-      await after(scene.react("no"));
+      refused.add(a);
+      await after(scene.react(DANGER.includes(a) ? "phew" : "no"));
       return onward(words.refused[a], at);
     }
     if (a === "close") put({ marks: view.marks.slice(3) });
     if (a === "note") put({ marks: [] });
     if (a === "clean") {
       put({ feed: true });
-      do await after(Promise.race([new Promise<void>((done) => (bite = done)), scene.wait(1.5)]));
-      while (await after(scene.eat()));
+      bites = 0;
+      let pause = 1.5; // time to see that the boxes can be given
+      const chew = () => {
+        bites++;
+        pause = 1.5; // who is giving them sets the pace
+      };
+      do {
+        bite = chew; // what is given while it chews waits in line
+        if (!bites) await after(Promise.race([new Promise<void>((done) => (bite = () => (chew(), done()))), scene.wait(pause)]));
+        if (!bites) pause = 0.2;
+        bites = Math.max(0, bites - 1);
+        bite = chew;
+      } while (await after(scene.eat()));
       bite = null;
       put({ feed: false });
     } else await after(scene.act(a));
     if (a === "note") put({ marks: [{ spot: "card", text: words.board }] });
-    await after(scene.react("yes"));
+    if (a !== "clean" && a !== "shutdown") await after(scene.react("yes")); // the burp and the relief are enough
     state = reduce(state, "done");
     await onward(a === "shutdown" && had.containers ? words.together : words.done[a], a === "note" ? null : at); // the note took the frog to the board
   }
@@ -140,12 +172,19 @@ export function createPlay(scene: Devland, words: Words, show: (v: View) => void
     if (!view.idle || playing) return;
     playing = true;
     if (what === "frog") {
+      run++;
+      put({ bubble: null }); // it would cover the hearts
+      const petting = scene.pet();
+      await after(scene.wait(0.7));
       say(words.pet[pets++ % words.pet.length]);
-      await after(scene.pet());
+      await after(petting);
     } else if (what === "bug") {
       await after(scene.snap());
       say(words.bug);
     } else {
+      run++;
+      put({ bubble: null });
+      await after(scene.quack());
       say(words.duck);
       await after(scene.react("no"));
     }
@@ -165,6 +204,7 @@ export function createPlay(scene: Devland, words: Words, show: (v: View) => void
     run++;
     playing = false;
     bite = later = null;
+    refused = new Set();
   };
   return {
     start() {
@@ -192,7 +232,7 @@ const APART = 500;
  * arms it and another press confirms. Going out of the button, by pointer or by focus, cancels it all.
  */
 export function holdable(button: HTMLElement, { progress, armed, done }: { progress: (k: number) => void; armed: (on: boolean) => void; done: () => void }) {
-  let from = 0, raf = 0, ready = 0;
+  let from = 0, last = 0, held = 0, raf = 0, ready = 0;
   const arm = (on: boolean) => {
     if (on === !!ready) return;
     ready = on ? performance.now() : 0;
@@ -215,14 +255,17 @@ export function holdable(button: HTMLElement, { progress, armed, done }: { progr
     done();
   };
   const step = (now: number) => {
-    const k = Math.min(1, Math.max(0, now - from) / (HOLD * 1000));
+    held += Math.min(250, Math.max(0, now - last)); // a page that was hidden does not count as holding
+    last = now;
+    const k = Math.min(1, held / (HOLD * 1000));
     progress(k);
     if (k === 1) finish();
     else raf = requestAnimationFrame(step);
   };
   const press = () => {
     if (from) return;
-    from = performance.now();
+    from = last = performance.now();
+    held = 0;
     raf = requestAnimationFrame(step);
   };
   const confirm = (at: number) => {
