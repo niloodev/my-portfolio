@@ -1,97 +1,114 @@
-// What can happen in onofre.exe, as a pure reducer: nothing here knows about the words or the windows on screen.
-// A request goes through the four parts of the agent, and only moves when the visitor works one of them. The rules are
-// the ones of the real app: the model reads and proposes, a person decides once, and a worker runs what was approved, once.
+// What can happen in onofre.exe, as a pure reducer: nothing here knows about the words or the drawing.
+// The visitor is the agent, from the first message to the end. It reads and proposes; what comes after a proposal (a person
+// decides, a worker runs it once) happens by itself, out of its reach, as in the real app.
 
-export const PLACES = ["chat", "model", "db", "worker"] as const;
-export type Place = (typeof PLACES)[number];
 export const READS = ["notes", "rules", "menu"] as const;
 export type Read = (typeof READS)[number];
-/** Everything the model can ask for. There is no tool that posts and none that approves. */
-export const TOOLS = [...READS, "propose"] as const;
+/** What the visitor can write. There is no tool that posts: whoever tries gets that as the answer. */
+export const TOOLS = [...READS, "propose", "post"] as const;
 export type Tool = (typeof TOOLS)[number];
 /** What a proposal cannot do without. */
 const NEEDS: readonly Read[] = ["notes", "rules"];
 export const MAX_CALLS = 8;
 
+/** Everything on the map. A read has the name of the system that it asks. */
+export type Node = "slack" | "me" | "code" | Read | "db" | "person" | "worker" | "channel";
 export type Status = "proposed" | "approved" | "rejected" | "executing" | "done";
-export type Phase = "ask" | "thinking" | "stopped" | Status;
-/** One call to the model: the tool it asked for, and what the code gave back. */
-export type Call = { tool: Tool; back: "result" | "repeated" | "early" | "filed" };
-export type Say = "start" | "think" | Read | "repeated" | "early" | "ready" | "stopped" | "proposed" | "approved" | "rejected" | "executing" | "done" | "forced" | "kept" | "asleep" | "once";
+export type Phase = "start" | "reading" | "thinking" | "calling" | "deciding" | "returned" | "approved" | "executing" | "done" | "stopped";
+export type Back = "result" | "repeated" | "early" | "unknown" | "filed";
+/** What is in the head of the agent, which only grows. */
+export type Item = { kind: "request" } | { kind: "call"; tool: Tool; back: Back } | { kind: "refusal" };
+export type Say = Phase | Read | "propose" | "repeated" | "early" | "unknown" | "ready";
 export type State = {
   phase: Phase;
-  calls: Call[];
-  /** What Onofre says about the last thing that happened. */
+  head: Item[];
+  /** Calls to the model in this turn. A refusal is a new message, so it starts another turn. */
+  used: number;
+  /** What was written and is not back yet. */
+  tool: Tool | null;
+  proposals: { menu: boolean; status: Status }[];
   say: Say[];
-  /** The last answer of a part that was pushed out of its turn. */
-  refused: "forced" | "kept" | null;
-  empty: "asleep" | "once" | null;
 };
-export type Action = "restart" | "send" | { use: Tool } | "approve" | "reject" | "force" | "look" | "finish";
+export type Action = "read" | { use: Tool } | "tick" | "restart";
 
-export const initial: State = { phase: "ask", calls: [], say: ["start"], refused: null, empty: null };
+export const initial: State = { phase: "start", head: [], used: 0, tool: null, proposals: [], say: ["start"] };
 
-const inStack = (calls: Call[], tool: Tool) => calls.some((c) => c.tool === tool);
-export const ready = (s: State) => NEEDS.every((tool) => inStack(s.calls, tool));
-
-function callModel(s: State, tool: Tool): State {
-  const call = (back: Call["back"], ...say: Say[]): State => {
-    const calls = [...s.calls, { tool, back }];
-    if (back === "filed") return { ...s, phase: "proposed", calls, say };
-    return calls.length === MAX_CALLS ? { ...s, phase: "stopped", calls, say: ["stopped"] } : { ...s, calls, say };
-  };
-  if (tool === "propose") return ready(s) ? call("filed", "proposed") : call("early", "early");
-  if (inStack(s.calls, tool)) return call("repeated", "repeated");
-  const now = ready(s), then = NEEDS.every((n) => n === tool || inStack(s.calls, n));
-  return !now && then ? call("result", tool, "ready") : call("result", tool);
+const knows = (s: State, tool: Read) => s.head.some((i) => i.kind === "call" && i.tool === tool && i.back === "result");
+export const ready = (s: State) => NEEDS.every((tool) => knows(s, tool));
+/** What the code will answer to a tool. */
+export function answer(s: State, tool: Tool): Back {
+  if (tool === "post") return "unknown";
+  if (tool === "propose") return ready(s) ? "filed" : "early";
+  return knows(s, tool) ? "repeated" : "result";
 }
 
-export function reduce(s: State, action: Action): State {
-  const { phase } = s;
-  if (typeof action === "object") return phase === "thinking" ? callModel(s, action.use) : s;
-  switch (action) {
-    case "restart":
-      return initial;
-    case "send":
-      return phase === "ask" || phase === "stopped" ? { ...initial, phase: "thinking", say: ["think"] } : s;
-    case "approve":
-    case "reject": {
-      if (phase !== "proposed") return s; // a decision counts once
-      const status = action === "approve" ? "approved" : "rejected";
-      return { ...s, phase: status, say: [status], refused: null, empty: null };
+const decided = (s: State, status: Status): State["proposals"] => [...s.proposals.slice(0, -1), { ...s.proposals[s.proposals.length - 1], status }];
+
+function arrived(s: State): State {
+  const tool = s.tool!, back = answer(s, tool);
+  const next: State = { ...s, tool: null, head: [...s.head, { kind: "call", tool, back }] };
+  if (back === "filed") {
+    // Whoever refused the lunch menu once does not get it again.
+    const menu = knows(s, "menu") && !s.head.some((i) => i.kind === "refusal");
+    return { ...next, phase: "deciding", proposals: [...s.proposals, { menu, status: "proposed" }], say: ["deciding"] };
+  }
+  if (s.used === MAX_CALLS) return { ...next, phase: "stopped", say: ["stopped"] };
+  const say: Say[] = back === "result" ? [tool as Read] : [back];
+  return { ...next, phase: "thinking", say: !ready(s) && ready(next) ? [...say, "ready"] : say };
+}
+
+/** What happens by itself, one step at a time. */
+function tick(s: State): State {
+  switch (s.phase) {
+    case "reading":
+      return { ...s, phase: "thinking", head: [{ kind: "request" }], say: ["thinking"] };
+    case "calling":
+      return arrived(s);
+    case "deciding": {
+      const refused = s.proposals[s.proposals.length - 1].menu;
+      return refused ? { ...s, phase: "returned", proposals: decided(s, "rejected"), say: ["returned"] } : { ...s, phase: "approved", proposals: decided(s, "approved"), say: ["approved"] };
     }
-    case "force": {
-      if (!history(s).length) return s; // nothing is kept yet
-      const refused = phase === "done" || phase === "rejected" ? "kept" : "forced";
-      return { ...s, refused, say: [refused] };
-    }
-    case "look": {
-      if (phase === "approved") return { ...s, phase: "executing", say: ["executing"], refused: null, empty: null };
-      if (phase === "executing") return s; // it is taken: nobody else gets it
-      const empty = phase === "done" ? "once" : "asleep";
-      return { ...s, empty, say: [empty] };
-    }
-    case "finish":
-      return phase === "executing" ? { ...s, phase: "done", say: ["done"] } : s;
+    case "returned":
+      return { ...s, phase: "thinking", used: 0, head: [...s.head, { kind: "refusal" }] };
+    case "approved":
+      return { ...s, phase: "executing", proposals: decided(s, "executing"), say: ["executing"] };
+    case "executing":
+      return { ...s, phase: "done", proposals: decided(s, "done"), say: ["done"] };
+    default:
+      return s;
   }
 }
 
-const PATH: Status[] = ["proposed", "approved", "executing", "done"];
-/** The states the proposal went through, which the database only adds to. */
-export function history({ phase }: State): Status[] {
-  if (phase === "rejected") return ["proposed", "rejected"];
-  return PATH.slice(0, PATH.indexOf(phase as Status) + 1);
+export function reduce(s: State, action: Action): State {
+  if (typeof action === "object")
+    return s.phase === "thinking" ? { ...s, phase: "calling", tool: action.use, used: s.used + 1, say: [action.use === "propose" && ready(s) ? "propose" : "calling"] } : s;
+  if (action === "restart") return initial;
+  if (action === "read") return s.phase === "start" ? { ...s, phase: "reading", say: ["reading"] } : s;
+  return tick(s);
 }
-/** Where the request is. */
-export const at = ({ phase }: State): Place =>
-  phase === "thinking" || phase === "stopped" ? "model" : phase === "proposed" || phase === "approved" ? "db" : phase === "executing" ? "worker" : "chat";
-/** The part that makes it move on, if the story is not over. */
-export const turn = ({ phase }: State): Place | null =>
-  phase === "ask" || phase === "stopped" || phase === "proposed" ? "chat" : phase === "thinking" ? "model" : phase === "approved" || phase === "executing" ? "worker" : null;
 
-const TIME: Record<Status, number> = { proposed: 50, approved: 56, rejected: 56, executing: 57, done: 58 };
+/** The way of what is travelling now, from one node to the next. */
+export function route(s: State): Node[] {
+  switch (s.phase) {
+    case "reading":
+      return ["slack", "me"];
+    case "calling": {
+      const back = answer(s, s.tool!);
+      if (back === "filed") return ["me", "db"];
+      return back === "early" || back === "unknown" ? ["me", "code", "me"] : ["me", "code", s.tool as Read, "code", "me"];
+    }
+    case "deciding":
+      return ["db", "person"];
+    case "returned":
+      return ["person", "me"];
+    case "approved":
+      return ["person", "worker"];
+    case "executing":
+      return ["worker", "channel"];
+    default:
+      return [];
+  }
+}
+
 /** The clock of the story, on a Friday that ends at 18:00. */
-export const clock = (s: State | Status) => {
-  if (typeof s === "string") return `17:${TIME[s]}`;
-  return `17:${s.phase in TIME ? TIME[s.phase as Status] : s.phase === "ask" ? 40 : 41 + s.calls.length}`;
-};
+export const clock = (s: State) => `17:${s.phase === "done" ? 58 : s.phase === "executing" ? 57 : s.phase === "approved" ? 56 : Math.min(40 + s.head.length, 55)}`;

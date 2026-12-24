@@ -1,5 +1,5 @@
 "use client";
-// onofre.exe before it opens: the start of the story and the button. The four parts of the agent (desktop/Xray.tsx) take the
+// onofre.exe before it opens: the start of the story and the button. The map of the agent (desktop/Xray.tsx) takes the
 // whole desk. Without JS, and if they do not open, the same story is text.
 import { useMemo, useRef } from "react";
 import { Button } from "@niloodev/frog-ui";
@@ -8,40 +8,40 @@ import { Win } from "@/components/desktop/Win";
 import { useHydrated } from "@/hooks/env";
 import { inLanguage } from "@/lib/content/language";
 import type { Visual } from "@/lib/content/types";
-import { PLACES, READS } from "@/lib/onofre/story";
 import type { SimText } from "@/lib/onofre/text";
 import type { Lang } from "@/lib/site";
 
+const MAP = ["me", "code", "db", "person", "worker"] as const;
+
 function Story({ t }: { t: SimText }) {
-  const { labels, says } = t;
   return (
     <>
-      <ol className="sim__parts">
-        {PLACES.map((p) => (
-          <li key={p}>
-            <strong>{t.windows[p].file}</strong> {t.windows[p].what} {t.windows[p].why}
+      <ul className="sim__parts">
+        {MAP.map((n) => (
+          <li key={n}>
+            <strong>{t.nodes[n].name}:</strong> {t.nodes[n].what}
           </li>
         ))}
-      </ol>
+      </ul>
       <ol className="sim__parts">
         <li>
-          {labels.you}: {t.ask}
+          {t.labels.team}: {t.ask}
         </li>
-        {READS.filter((r) => r !== "menu").map((r) => (
+        {(["notes", "rules"] as const).map((r) => (
           <li key={r}>
             <code>{t.tools[r].name}</code> {t.results[r]}
           </li>
         ))}
         <li>
-          {t.proposal} {t.draft}
+          <code>{t.tools.propose.name}</code> {t.drafts.clean}
         </li>
-        <li>{says.proposed}</li>
+        <li>{t.says.deciding}</li>
       </ol>
       <p className="p">
-        <strong>{labels.approve}:</strong> {says.done}
+        <strong>{t.labels.yes}:</strong> {t.says.done}
       </p>
       <p className="p">
-        <strong>{labels.reject}:</strong> {says.rejected}
+        <strong>{t.labels.no}:</strong> {t.says.returned}
       </p>
     </>
   );

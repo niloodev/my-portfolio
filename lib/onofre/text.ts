@@ -1,30 +1,30 @@
 import type { Localized } from "@/lib/content/language";
-import type { Place, Read, Say, Status, Tool } from "./story";
+import type { Back, Node, Read, Say, Status, Tool } from "./story";
 
 export type SimText = {
   /** Always on screen: this is a simulation. */
   note: string;
   lead: string;
   labels: Record<
-    | "open" | "loading" | "failed" | "said" | "you" | "verified" | "bot" | "channel" | "send" | "resend" | "inside" | "outside" | "calls" | "stack" | "next" | "missing" | "waiting" | "stopped" | "filed"
-    | "approve" | "reject" | "number" | "nothing" | "force" | "erase" | "forced" | "kept" | "look" | "sleeping" | "returned" | "recorded" | "team" | "asleep" | "once" | "took" | "posted" | "yourTurn" | "again" | "leave" | "request" | "summary",
+    "open" | "loading" | "failed" | "read" | "head" | "tools" | "team" | "unread" | "calls" | "asking" | "asked" | "reading" | "sleeping" | "working" | "empty" | "yourself" | "again" | "leave" | "yes" | "no" | "request",
     string
   >;
-  /** What each part is, in one sentence, and the rule it follows as code. */
-  windows: Record<Place, { file: string; what: string; code: string; why: string }>;
+  /** The two areas around the agent. */
+  zones: Record<"outside" | "beyond", string>;
+  nodes: Record<Node, { name: string; what: string }>;
   states: Record<Status, string>;
-  /** Who moved the proposal to each state. */
-  by: Record<Status, string>;
-  /** Who is waiting for the summary: before the request, and at each end. */
-  team: Record<"before" | "done" | "rejected", string>;
+  /** What the agent knows before anything arrives. */
+  rules: { tag: string; text: string };
   ask: string;
-  /** What the model gets in every call, before anything that was read. */
-  fixed: Record<"rules" | "tools" | "request", { tag: string; text: string }>;
   tools: Record<Tool, { name: string; what: string }>;
-  results: Record<Read | "repeated" | "early", string>;
-  resultTag: string;
-  proposal: string;
-  draft: string;
+  results: Record<Read, string>;
+  backs: Record<Exclude<Back, "result" | "filed">, string>;
+  drafts: Record<"clean" | "menu", string>;
+  /** What people say: who waits for the summary, and who decides. */
+  thanks: string;
+  refusal: string;
+  approval: string;
+  loop: string;
   says: Record<Say, string>;
 };
 /** `to` is the section that the end of the story opens. */
