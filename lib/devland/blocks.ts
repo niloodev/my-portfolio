@@ -87,7 +87,8 @@ export class Sheet {
       for (const [u, v] of [[0, 0], [1, 0], [1, 1], [0, 0], [1, 1], [0, 1]]) {
         to.pos.push(...at(u * fw, v * fh));
         to.nor.push(...normal);
-        to.uv.push((tx + u * tw) / SIZE, (ty + v * th) / SIZE);
+        // a hair inside the face, or its border shows the pixel of the neighbor
+        to.uv.push((tx + 0.04 + u * (tw - 0.08)) / SIZE, (ty + 0.04 + v * (th - 0.08)) / SIZE);
       }
     }
     return this;

@@ -13,7 +13,7 @@ const ABOUT: Record<IslandId, string> = {
 };
 let anchored: { e: HTMLElement; spot: Spot }[] = [], pins: { e: HTMLElement; spot: Spot }[] = [], where: Spots | null = null;
 const place = () => { if (!where) return; const w = canvas.clientWidth, h = canvas.clientHeight;
-  for (const { e, spot } of [...anchored, ...pins]) { const { x, y } = where[spot], ew = e.offsetWidth, eh = e.offsetHeight, left = Math.min(w - ew - 8, Math.max(8, x - ew / 2)), top = Math.min(h - eh - 8, Math.max(8, y - eh - 14));
+  for (const { e, spot } of [...anchored, ...pins]) { const { x, y } = where[spot], ew = e.offsetWidth, eh = e.offsetHeight, left = Math.min(w - ew - 8, Math.max(8, x - ew / 2)), top = Math.min(h - eh - 8, Math.max(8, spot === "card" ? y + 10 : y - eh - 14)); // the card is named from below
     e.style.transform = `translate(${Math.round(left)}px, ${Math.round(top)}px)`; e.style.setProperty("--tail", `${Math.min(ew - 14, Math.max(14, x - left))}px`); } };
 const clear = () => { anchored.forEach(({ e }) => e.remove()); anchored = []; };
 const float = (e: HTMLElement, spot: Spot) => { tags.append(e); anchored.push({ e, spot }); place(); };
@@ -72,6 +72,7 @@ try {
   
   for (let i = 0; i < 5; i++) $("#dots").append(el("li", ""));
   pins = ISLANDS.map((id) => { const e = el("button", "pin") as HTMLButtonElement; e.append(el("b", "", NAME[id]), el("span", "", ROLE[id])); e.onclick = () => about(id); tags.append(e); return { e, spot: id }; });
+  if (new URLSearchParams(location.search).has("debug")) Object.assign(window, { s });
   s.play(true); go(0); document.body.dataset.ready = "";
 } catch (e) { $("#text").textContent = String(e); throw e; }
 canvas.addEventListener("keydown", (e) => { if (e.key === "ArrowLeft") s.turn(-0.3); if (e.key === "ArrowRight") s.turn(0.3); });

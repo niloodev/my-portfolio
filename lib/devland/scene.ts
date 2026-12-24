@@ -6,6 +6,7 @@ import {
   NeutralToneMapping, Object3D, PCFSoftShadowMap, PerspectiveCamera, Raycaster, Scene, Vector2, Vector3, WebGLRenderer,
 } from "three";
 import { Atlas } from "./blocks";
+import { nature } from "./nature";
 import { type Palette, things } from "./things";
 
 export const ISLANDS = ["dev", "tasks", "agents", "swamp"] as const;
@@ -109,19 +110,29 @@ export function createDevland(canvas: HTMLCanvasElement, { palette, still, onPic
   // Dev: the computer and the containers; the api one is alone in front
   put("dev", make.computer(), -4.2, 0, -0.4, 0.25);
   put("dev", make.container(true), 5, 0, -5.4, Math.PI / 2);
-  put("dev", make.container(true), 5.4, 3.9, -5.4, Math.PI / 2 + 0.12);
+  put("dev", make.container(true), 5.1, 3.9, -5.4, Math.PI / 2 + 0.06);
   put("dev", make.tree(["#4f8f4a", "#5a9d54", "#457f41"]), -7.4, 0, -7.2);
+  put("dev", make.antenna(), -0.4, 0, -8.6);
+  put("dev", make.cable(), 0, 0, 0);
+  put("dev", make.mug(), -6.6, 0, 5.8, -0.6);
+  put("dev", make.spring(), 24 * PIXEL, 0, -4 * PIXEL);
+  put("dev", make.stream(18, 8), 32.5 * PIXEL, -0.8, -4 * PIXEL);
+  put("dev", make.fall(8, 60), 41 * PIXEL, -0.65, -4 * PIXEL, Math.PI / 2);
   const api = put("dev", make.container(true), 5, 0, 3, 0.5);
   const apiOn = api.children[0], apiOff = make.container(false), lamp = make.lamp();
   apiOff.scale.setScalar(PIXEL);
   lamp.scale.setScalar(PIXEL);
   lamp.position.y = 13 * PIXEL;
   api.add(apiOff, lamp);
+  const LEAN = 0.18; // it stands on an edge while it is off
   const smoke = Array.from({ length: 6 }, (_, i) => put("dev", make.smoke(i), 5, 5, 3));
 
   // Task Land: the board, and the card of the story
   put("tasks", make.board(COLUMNS.map((x) => x / PIXEL)), 0, 0, -2.4);
   put("tasks", make.tree(["#d9803a", "#e6934a", "#c9702f", "#efa65a"], 12), -7.8, 0, 5.4);
+  ([[7.5, 4, 2, 0.3], [9.7, 0.9, 0, 1], [5.4, 6.4, 1, 0.7]] as const).forEach(([x, z, i, turn]) => put("tasks", make.pumpkin(i), x, 0, z, turn));
+  put("tasks", make.hay(), -2.7, 0, 8.3, 0.35);
+  put("tasks", make.pencil(), 1.8, 0, 2.9, 0.2);
   const row = (n: number) => 8.7 - n * 2.55, FRONT = -1.4;
   put("tasks", make.card(palette("azure")), COLUMNS[0], row(0), FRONT);
   put("tasks", make.card(palette("magenta")), COLUMNS[0], row(1), FRONT);
@@ -131,7 +142,11 @@ export function createDevland(canvas: HTMLCanvasElement, { palette, still, onPic
 
   // Agent Land: the agent of code, its terminal and the usage limits
   const bot = make.robot();
-  const robot = put("agents", bot.root, -4.6, 0, 1, 0.4);
+  const FLOOR = PIXEL; // the robot stands on its dock
+  const robot = put("agents", bot.root, -4.6, FLOOR, 1, 0.4);
+  put("agents", make.dock(), -4.6, 0, 1, 0.4);
+  put("agents", make.keys(), -4.6, FLOOR, 1, 0.4);
+  put("agents", make.rack(), -4.4, 0, -6.6, 0.15);
   put("agents", make.terminal(), 3.2, 0, -4.4, -0.12);
   const typed = [24, 16, 21, 11, 18, 8].map((w, i) => {
     const g = put("agents", make.typed(w, i), 0, 0, 0, -0.12);
@@ -145,19 +160,25 @@ export function createDevland(canvas: HTMLCanvasElement, { palette, still, onPic
   const zzz = [0, 1, 2].map(() => put("agents", make.zed(), 0, 0, 0, 0.4));
 
   // Swamp Land: the pond, the lily pad that is a stage, and the frog that stands for the Wooglet
-  put("swamp", make.water(30), 0, -0.8, 0);
+  put("swamp", make.water(30, 41), 0, -0.8, 0);
+  put("swamp", make.fall(16, 72), -8 * PIXEL, -0.65, 41 * PIXEL);
+  put("swamp", make.willow(), -9, 0, -5.7, 0.2);
+  put("swamp", make.lantern(), 10.2, 0, 1.4, -0.5);
   const pad = put("swamp", make.lilyPad(17), 0, -0.7, 0.4);
   const bloom = make.flower();
-  bloom.scale.setScalar(PIXEL);
-  bloom.position.set(-3.7, 0.3, 2.2);
+  bloom.scale.setScalar(PIXEL * 0.75);
+  bloom.position.set(-4, 0.3, 3.2);
   pad.add(bloom);
-  put("swamp", make.lilyPad(5), 7, -0.72, 4);
-  put("swamp", make.reeds([[-22, -16, 15], [-18, -20, 20], [-25, -11, 11], [21, -18, 17], [24, -13, 12]]), 0, -1.8, 0);
+  put("swamp", make.lilyPad(3), 6.2, -0.72, 6.2);
+  put("swamp", make.reeds([[-22, 15, 13], [-19, 21, 16], [17, -22, 22], [21, -18, 18], [23, -12, 13]]), 0, -2.4, 0);
   const toad = make.frog();
   const FROG_Y = -0.35;
   const frog = put("swamp", toad.root, 0, FROG_Y, 0.2);
   for (const g of [pad, frog]) g.scale.setScalar(1.25);
-  const sign = put("swamp", make.sign(), 7, 6, 1);
+  const sign = put("swamp", make.sign(), 6.2, 1.2, 6.2);
+
+  const around = nature(make, put, islands, PIXEL);
+  scene.add(...around.meshes);
 
   // Messages between the islands: a stream of small cubes, and a burst of them where something changes
   type Bit = { from: number; life: number; size: number; path: (k: number, to: Vector3) => void };
@@ -204,9 +225,11 @@ export function createDevland(canvas: HTMLCanvasElement, { palette, still, onPic
   const view = { yaw: 0.42, pitch: 0.46, dist: FAR, at: new Vector3(0, 1, 0) };
   const goal = { yaw: 0.42, pitch: 0.46, dist: FAR, at: new Vector3(0, 1, 0) };
   const aim = (id: IslandId | null) => {
-    if (id) goal.at.set(...PLACES[id]).add(new Vector3(0, 4, 0));
+    const dev = id === "dev"; // seen from higher, over the terminal of the next island
+    if (id) goal.at.set(...PLACES[id]).add(dev ? new Vector3(1, 3.5, 0) : new Vector3(0, 4, 0));
     else goal.at.set(0, 1, 0);
-    goal.dist = id ? NEAR : FAR;
+    goal.dist = dev ? 42 : id ? NEAR : FAR;
+    goal.pitch = dev ? 0.62 : 0.46;
     ISLANDS.forEach((other) =>
       islands[other].traverse((o) => {
         if (!(o instanceof Mesh)) return;
@@ -219,8 +242,8 @@ export function createDevland(canvas: HTMLCanvasElement, { palette, still, onPic
   };
 
   const SPOTS: Record<Spot, [IslandId, number, number, number]> = {
-    dev: ["dev", 0, 11, 0], tasks: ["tasks", 0, 14.4, 0], agents: ["agents", 0, 12.5, 0], swamp: ["swamp", 0, -3.4, 12],
-    api: ["dev", 5, 6.4, 3], card: ["tasks", COLUMNS[1], 3.4, 0], robot: ["agents", -4.6, 10.2, 1], frog: ["swamp", 0, 6, 1.6],
+    dev: ["dev", 0, 11, 0], tasks: ["tasks", 0, 14.4, 0], agents: ["agents", -4.6, 11.6, 1], swamp: ["swamp", 0, 6.6, 0],
+    api: ["dev", 5, 6.4, 3], card: ["tasks", COLUMNS[0], row(2) - 0.2, FRONT], robot: ["agents", -4.6, 10.2, 1], frog: ["swamp", 0, 6, 1.6],
   };
   const spots = () => {
     const { clientWidth: w, clientHeight: h } = canvas;
@@ -228,6 +251,7 @@ export function createDevland(canvas: HTMLCanvasElement, { palette, still, onPic
       p.project(camera);
       return { x: ((p.x + 1) / 2) * w, y: ((1 - p.y) / 2) * h };
     };
+    SPOTS.api[2] = story.api ? 6.4 : 10; // over the smoke
     const all = Object.fromEntries(Object.entries(SPOTS).map(([name, [id, x, y, z]]) => [name, on(new Vector3(x, y, z).add(islands[id].position))]));
     return all as Spots;
   };
@@ -236,9 +260,10 @@ export function createDevland(canvas: HTMLCanvasElement, { palette, still, onPic
   const idle = () => {
     const t = still ? 0.4 : time;
     ISLANDS.forEach((id, i) => (islands[id].position.y = PLACES[id][1] + (still ? 0 : Math.sin(t * 0.9 + i * 1.7) * 0.4)));
+    around.move(t);
     pad.position.y = -0.7 + Math.sin(t * 1.4) * 0.07;
     sign.visible = story.asking;
-    sign.position.y = 3 + Math.abs(Math.sin(t * 3.2)) * 0.8;
+    sign.position.y = 1.2 + Math.abs(Math.sin(t * 3.2)) * 0.8;
     apiOn.visible = lamp.visible = story.api;
     apiOff.visible = !story.api;
     smoke.forEach((g, i) => {
@@ -252,7 +277,7 @@ export function createDevland(canvas: HTMLCanvasElement, { palette, still, onPic
     zzz.forEach((g, i) => {
       const k = (t * 0.35 + i / zzz.length) % 1;
       g.visible = !story.awake;
-      g.position.set(-1.8 + k * 2.6, 6.6 + k * 4, 1.6);
+      g.position.set(-1.6 + k * 2.6, 7.2 + k * 4, 1.6);
       g.scale.setScalar(0.4 + k * 0.8);
     });
   };
@@ -336,7 +361,7 @@ export function createDevland(canvas: HTMLCanvasElement, { palette, still, onPic
   // --- the story ---
   const drowse = (k: number) => {
     robot.rotation.x = 0.06 * (1 - k);
-    robot.position.y = 0;
+    robot.position.y = FLOOR;
   };
   const above = (id: IslandId, y = 7) => new Vector3(...PLACES[id]).add(new Vector3(0, y, 0));
   const apiAt = above("dev", 0).add(new Vector3(5, 0, 3));
@@ -352,7 +377,7 @@ export function createDevland(canvas: HTMLCanvasElement, { palette, still, onPic
     frog.position.y = FROG_Y;
     frog.rotation.set(0, 0, 0);
     api.rotation.z = 0.09;
-    api.position.y = 0;
+    api.position.y = LEAN;
     drowse(0);
     aim(null);
   };
@@ -428,7 +453,7 @@ export function createDevland(canvas: HTMLCanvasElement, { palette, still, onPic
       fresh.visible = card !== "none";
       if (card === "done") fresh.position.set(COLUMNS[2], row(1), FRONT);
       story.api = up;
-      if (up) api.rotation.z = 0;
+      if (up) api.rotation.z = api.position.y = 0;
       story.awake = awake;
       if (awake) drowse(1);
       typed.forEach((g) => {
@@ -484,7 +509,7 @@ export function createDevland(canvas: HTMLCanvasElement, { palette, still, onPic
     react: (how) =>
       tween(how === "yes" ? 0.8 : 0.7, (k) => {
         const s = Math.sin(k * Math.PI);
-        frog.position.y = FROG_Y + (how === "yes" ? s * 4 : how === "no" ? -s * 1.6 : s * 0.9);
+        frog.position.y = FROG_Y + (how === "yes" ? s * 4 : how === "no" ? 0 : s * 0.9);
         frog.rotation.y = how === "no" ? Math.sin(k * Math.PI * 4) * 0.25 : 0;
         frog.rotation.x = how === "heard" ? s * 0.18 : 0;
       }),
@@ -498,7 +523,7 @@ export function createDevland(canvas: HTMLCanvasElement, { palette, still, onPic
       });
     },
     async startApi() {
-      await tween(0.35, (k) => (api.position.y = Math.sin((k * Math.PI) / 2) * 3));
+      await tween(0.35, (k) => (api.position.y = Math.max(LEAN, Math.sin((k * Math.PI) / 2) * 3)));
       story.api = true;
       burst("read", apiAt.clone().add(new Vector3(0, 4, 0)), 36);
       await tween(0.45, (k) => {
@@ -512,7 +537,7 @@ export function createDevland(canvas: HTMLCanvasElement, { palette, still, onPic
         drowse(back(k));
         robot.position.y = Math.sin(k * Math.PI) * 2;
       });
-      robot.position.y = 0;
+      robot.position.y = FLOOR;
       for (const g of typed) {
         g.visible = true;
         await tween(0.28, (k) => (g.scale.x = 0.05 + 0.95 * k));
@@ -531,7 +556,7 @@ export function createDevland(canvas: HTMLCanvasElement, { palette, still, onPic
       canvas.removeEventListener("pointermove", move);
       canvas.removeEventListener("pointerup", up);
       canvas.removeEventListener("pointercancel", up);
-      dust.dispose();
+      for (const many of [dust, ...around.meshes]) many.dispose();
       scene.traverse((o) => {
         if (o instanceof Mesh) {
           o.geometry.dispose();
@@ -539,6 +564,7 @@ export function createDevland(canvas: HTMLCanvasElement, { palette, still, onPic
         }
       });
       atlas.texture.dispose();
+      make.falling.dispose();
       renderer.dispose();
     },
   };
