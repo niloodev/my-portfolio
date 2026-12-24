@@ -42,7 +42,7 @@ const NOTCH: Record<Theme, [number, number][]> = { dev: [[-1, 4], [0, 4]], tasks
 
 export function things(atlas: Atlas, color: Palette) {
   const sheet = () => new Sheet(atlas);
-  const GREEN = color("green"), AMBER = color("amber"), AZURE = color("azure"), SCREEN = "#0d1411";
+  const GREEN = color("green"), AMBER = color("amber"), AZURE = color("azure"), SCREEN = "#0d1411", RED = color("red");
 
   function frog() {
     const root = new Group(), head = new Group();
@@ -76,6 +76,13 @@ export function things(atlas: Atlas, color: Palette) {
       for (const toe of [-2, 0, 2]) s.box(toe, 0, 3, 1, 1, 2, plain("#a5eba9"));
       return s.mesh();
     };
+    // the arm that goes up when it asks for permission takes the place of the one on the ground
+    const down = new Group(), hand = new Group(), palm = sheet().box(0, 0, 0, 5, 4, 2, grain(["#93e299", "#88d98f"], 3));
+    for (const toe of [-2, 0, 2]) palm.box(toe, 4, 0, 1, 2, 1, plain("#a5eba9"));
+    hand.add(limb(3, 9, 3, 27), at(palm.mesh(), 0, 8.5, 0.5));
+    at(hand, 9.6, 4, 4).rotation.z = -0.28;
+    const tongue = sheet().box(0, 0, 0.5, 3, 1, 1, plain("#e58ab8")).box(0, -0.2, 1, 4, 1.4, 0.12, plain("#f3a5cf")).mesh();
+    root.add(down, hand, at(tongue, 0, 6.4, 6));
     for (const s of [-1, 1]) {
       const parts: [Group, number, number, number, number][] = [
         [limb(3, 5, 3, 21), s * 8, 0.6, 5, 0], [foot(1), s * 9, 0, 7, s * 0.45],
@@ -83,10 +90,10 @@ export function things(atlas: Atlas, color: Palette) {
       ];
       for (const [g, x, y, z, turn] of parts) {
         g.rotation.y = turn;
-        root.add(at(g, x, y, z));
+        (s === 1 && z > 4 ? down : root).add(at(g, x, y, z));
       }
     }
-    return { root, head, lids };
+    return { root, head, lids, down, hand, tongue };
   }
 
   function lilyPad(r: number) {
@@ -250,9 +257,9 @@ export function things(atlas: Atlas, color: Palette) {
     return s.box(5, 2, 0, 3, 1, 2, plain("#e2e5e9")).box(5, 5, 0, 3, 1, 2, plain("#e2e5e9")).box(6, 3, 0, 1, 2, 2, plain("#e2e5e9")).mesh();
   }
   /** From the computer to the containers, along the ground. */
-  function cable() {
+  function cable(on: boolean) {
     const s = sheet();
-    for (const [x, z, w, d] of [[1.5, -6, 6, 1], [4, -4.5, 1, 24], [5.2, -16, 1.6, 1], [6, 7, 3, 1]]) s.box(x, 0, z, w, 0.8, d, (f, u, v) => (f === "py" && (u + v) % 6 === 2 ? GREEN : DARK[0]));
+    for (const [x, z, w, d] of [[1.5, -6, 6, 1], [4, -4.5, 1, 24], [5.2, -16, 1.6, 1], [6, 7, 3, 1]]) s.box(x, 0, z, w, 0.8, d, (f, u, v) => (f === "py" && (u + v) % 6 === 2 ? (on ? GREEN : "#565e68") : DARK[0]));
     return s.mesh();
   }
   function antenna() {
@@ -289,7 +296,7 @@ export function things(atlas: Atlas, color: Palette) {
   /** The Dev island: what the machine is doing. */
   function computer() {
     const CASE = ["#d9d2bf", "#e2dccb", "#cfc8b4"], EDGE = "#b3ab97";
-    return sheet()
+    const root = sheet()
       .box(0, 0, -3, 26, 6, 17, (f, u, v, w, h) => {
         if (f === "pz" && v >= 2 && v <= 3 && u >= 3 && u <= 11) return v === 3 ? DARK[0] : EDGE;
         if (f === "pz" && u === w - 4 && v === 3) return GREEN;
@@ -299,12 +306,49 @@ export function things(atlas: Atlas, color: Palette) {
       .box(0, 8, -4, 24, 19, 15, (f, u, v, w, h) => (f === "nz" && u > 4 && u < w - 5 && v > 5 && v < 14 && v % 2 ? DARK[1] : f === "pz" && u > 1 && u < w - 2 && v > 1 && v < h - 2 ? DARK[2] : pick(CASE, hash(u, v, 2))))
       .box(0, 11, -3.7, 18, 13, 15, (f, u, v) => {
         if (f !== "pz") return f === "nz" ? null : DARK[0];
-        const bar = Math.floor((u - 2) / 5), on = (u - 2) % 5 < 3 && u >= 2 && bar < 3 && v >= 2 && v < 2 + [8, 4, 6][bar];
-        return on ? GREEN : v % 2 ? SCREEN : "#111a16";
+        return v % 2 ? SCREEN : "#111a16";
       }, true)
       .box(0, 0, 10, 24, 2, 7, (f, u, v, w, h) => (f === "py" && u > 0 && u < w - 1 && v > 0 && v < h - 1 && u % 2 === 1 && v % 2 === 1 ? "#8f8874" : pick(CASE, hash(u, v, 3))))
       .mesh();
+    // how it feels, and under it how full the memory and the disk are
+    const faces = [["#...........#", ".##.......##.", "...#.....#...", ".##.......##.", "#...........#", ".............", "...##.##.##..", "..#..#..#..#."],
+      [".............", "..##.....##..", "..##.....##..", "..##.....##..", ".............", ".............", "...#######...", "............."],
+      [".............", "..##.....##..", ".#..#...#..#.", ".............", "..#.......#..", "...#.....#...", "....#####....", "............."]].map((rows, i) =>
+      at(drawn(rows, [RED, AMBER, GREEN][i]), 0, 15.5, 4));
+    const fills = [13.2, 11.6].map((y) => {
+      const track = sheet().box(0, 0, 0, 15, 1.1, 0.2, plain("#2a3039"), true).mesh(), fill = sheet().box(7.5, 0, 0, 15, 1.1, 0.3, plain("#ffffff"), true).mesh();
+      root.add(at(track, 0, y, 3.9), at(fill, -7.5, y, 4));
+      return fill;
+    });
+    root.add(...faces);
+    return { root, faces, fills };
   }
+  /** A flat picture made of its pixels, one string per row. */
+  function drawn(rows: string[], ink: string, deep = 0.2) {
+    const s = sheet();
+    rows.forEach((row, y) => [...row].forEach((c, x) => c === "#" && s.box(x + 0.5 - row.length / 2, rows.length - 1 - y, 0, 1, 1, deep, plain(ink), true)));
+    return s.mesh();
+  }
+  const heart = () => drawn([".#.#.", "#####", "#####", ".###.", "..#.."], color("magenta"), 1);
+  /** A box of things that can be made again: the cache. */
+  const crate = (i: number) =>
+    sheet().box(0, 0, 0, 7, 7, 7, (f, u, v) => (f !== "ny" && (f === "py" || v > 3) && u === 3 ? "#e9dcae" : f === "pz" && v === 1 && u > 3 && u < 6 ? "#6d4e33" : u === 0 || u === 6 || v === 0 || v === 6 ? "#9a7146" : pick(["#c39a64", "#cba36d", "#b98f5a"], hash(u, v, i)))).mesh();
+  /** A session in its own small window: stopped, waiting for an answer, or put away to be resumed. */
+  function session(kind: "idle" | "waiting" | "kept") {
+    const mark = kind === "idle" ? ["#.#", "#.#", "#.#", "#.#"] : kind === "waiting" ? ["###", "..#", ".#.", "...", ".#."] : ["#..", "##.", "###", "##.", "#.."];
+    const ink = kind === "idle" ? "#8791a1" : kind === "waiting" ? AMBER : GREEN;
+    const g = sheet().box(0, 0, 0, 17, 13, 2, (f, u, v, w, h) => {
+      if (f !== "pz") return pick(["#4a515a", "#525a64"], hash(u, v, 1));
+      if (v >= h - 2) return u === 1 ? RED : u === 3 ? AMBER : u === 5 ? GREEN : "#3a414d";
+      if (u === 0 || u === w - 1 || v === 0) return "#525a64";
+      return SCREEN;
+    }, false).mesh();
+    g.add(at(drawn(mark, ink), 0, 3, 1.1));
+    return g;
+  }
+  const mosquito = () => sheet().box(0, 0, 0, 2, 2, 4, grain(["#4a4038", "#5b4f45"], 1)).box(0, 0.5, 2.5, 1.6, 1.6, 1.4, plain("#d2473f")).box(0, 0.4, 4, 0.4, 0.4, 2, plain("#2d2620")).box(-2, 2, 0, 3, 0.3, 2, plain("#e8f4ff"), true).box(2, 2, 0, 3, 0.3, 2, plain("#e8f4ff"), true).mesh();
+  const duck = () =>
+    sheet().box(0, 0, 0, 6, 4, 8, grain(["#f7cf55", "#ffdd6e", "#f2c744"], 1)).box(0, 3, -4, 4, 2, 2, plain("#f2c744")).box(0, 4, 2, 4, 4, 4, (f, u, v, w) => ((f === "px" && u === 1 && v === 2) || (f === "nx" && u === w - 2 && v === 2) ? INK : pick(["#f7cf55", "#ffdd6e"], hash(u, v, 2)))).box(0, 4.6, 4.8, 3, 1, 2, plain("#ee8a3c")).mesh();
   function container(on: boolean) {
     const side = on ? ["#4a83dd", "#3b6fc4"] : ["#767d86", "#626971"], post = on ? "#2c4f8f" : "#474d55";
     return sheet().box(0, 0, 0, 13, 13, 21, (f, u, v, w, h) => {
@@ -376,7 +420,6 @@ export function things(atlas: Atlas, color: Palette) {
 
   const smoke = (i: number) => sheet().box(0, -2, 0, 4, 4, 4, grain(["#a7adb5", "#b7bdc5", "#979da6"], i)).mesh();
   const zed = () => sheet().box(0, 4, 0, 5, 1, 1, plain(AZURE), true).box(1, 3, 0, 1, 1, 1, plain(AZURE), true).box(0, 2, 0, 1, 1, 1, plain(AZURE), true).box(-1, 1, 0, 1, 1, 1, plain(AZURE), true).box(0, 0, 0, 5, 1, 1, plain(AZURE), true).mesh();
-  const sign = () => sheet().box(0, 5, 0, 3, 9, 3, plain(AMBER), true).box(0, 0, 0, 3, 3, 3, plain(AMBER), true).mesh();
 
-  return { frog, lilyPad, flower, water, stream, fall, falling, willow, rock, lantern, fish, mug, cable, antenna, pumpkin, hay, pencil, rack, dock, spring, keys, island, reeds, tree, crystals, computer, container, lamp, board, card, robot, terminal, typed, gauge, smoke, zed, sign };
+  return { frog, lilyPad, flower, water, stream, fall, falling, willow, rock, lantern, fish, mug, cable, antenna, pumpkin, hay, pencil, rack, dock, spring, keys, island, reeds, tree, crystals, computer, container, lamp, board, card, robot, terminal, typed, gauge, smoke, zed, heart, crate, session, mosquito, duck };
 }

@@ -103,7 +103,7 @@ export function nature(make: ReturnType<typeof things>, put: Put, islands: Recor
   // steam of the coffee
   some(5, "dev", ["#f2f4f6"], (i) => (t, p) => {
     const k = (t * 0.3 + i / 5) % 1;
-    p.set(-6.6 + Math.sin(k * 6 + i) * 0.35, 2.8 + k * 3, 5.8);
+    p.set(-8.7 + Math.sin(k * 6 + i) * 0.35, 2.8 + k * 3, 5.9);
     return 0.42 * Math.sin(k * Math.PI);
   });
   // sparks of the crystals

@@ -1,26 +1,48 @@
-// devland.3d: the four islands of frog-devland as a small world of blocks where one story happens. Loaded only when the
-// visitor turns it on (this file and three.js are never in the first bundle). There are no model files: blocks.ts paints
-// the boxes and things.ts builds the shapes. Drawn only while the scene is on screen.
+// devland.3d: the four islands of frog-devland as a small world of blocks. The frog goes to the problem that the visitor
+// picks, and what happens there comes from story.ts. Loaded only when the visitor turns it on (this file and three.js are
+// never in the first bundle). There are no model files: blocks.ts paints the boxes and things.ts builds the shapes.
 import {
   BoxGeometry, Color, DirectionalLight, Group, HemisphereLight, InstancedMesh, Mesh, MeshBasicMaterial, type MeshStandardMaterial,
   NeutralToneMapping, Object3D, PCFSoftShadowMap, PerspectiveCamera, Raycaster, Scene, Vector2, Vector3, WebGLRenderer,
 } from "three";
 import { Atlas } from "./blocks";
 import { nature } from "./nature";
+import { type Ask, disk, HOME, memory, type Problem, START, type World } from "./story";
 import { type Palette, things } from "./things";
 
 export const ISLANDS = ["dev", "tasks", "agents", "swamp"] as const;
 export type IslandId = (typeof ISLANDS)[number];
 export type { Palette };
+/** What the visitor may point at in the scene. */
+export type Pick = Problem | "frog" | "bug" | "duck";
 /** Points that the page may label, in CSS pixels of the canvas. */
-export type Spot = IslandId | "api" | "frog" | "card" | "robot";
+export type Spot = Pick | IslandId | "side" | "card" | "window0" | "window1" | "window2" | "window3";
 export type Spots = Record<Spot, { x: number; y: number }>;
 
 const PIXEL = 0.3; // the size of one pixel of texture in the scene
 const IDLE_FPS = 24;
-const FAR = 92, NEAR = 46;
+const FAR = 95, YAW = 0.42;
 const PLACES: Record<IslandId, [number, number, number]> = { dev: [-14.5, 1.5, -11], tasks: [14.5, 4, -11], agents: [-14.5, -2, 14], swamp: [14.5, 0, 14] };
 const COLUMNS = [-5.7, 0, 5.7];
+
+// The lily pads where the frog lands, and which one it reaches from which
+const PADS = { middle: [-1.4, 0.6, 6.4], dev: [0.4, 2.9, -1.4], agents: [-0.6, -1.8, 24.4], tasks: [13.2, 2.4, 6.4] } as const;
+type Pad = keyof typeof PADS | "home";
+const NEXT: Record<Pad, Pad[]> = { home: ["middle", "agents"], middle: ["home", "dev", "tasks"], dev: ["middle", "tasks"], tasks: ["middle", "dev"], agents: ["home"] };
+const way = (from: Pad, to: Pad): Pad[] => {
+  const seen: Pad[][] = [[from]];
+  for (const path of seen) {
+    if (path[path.length - 1] === to) return path.slice(1);
+    for (const n of NEXT[path[path.length - 1]]) if (!path.includes(n)) seen.push([...path, n]);
+  }
+  return [];
+};
+
+/** Where the camera looks when it gets closer: the island and the frog in the same picture. */
+const VIEWS: Record<IslandId, { at: [number, number, number]; dist: number; pitch: number; yaw: number }> = {
+  dev: { at: [-9, 4.6, -6.6], dist: 54, pitch: 0.67, yaw: 0.64 }, agents: { at: [-8.6, 4, 16.6], dist: 56, pitch: 0.4, yaw: 0.36 },
+  tasks: { at: [12.6, 8, -6], dist: 56, pitch: 0.38, yaw: 0.2 }, swamp: { at: [14.5, 4, 14], dist: 46, pitch: 0.46, yaw: YAW },
+};
 
 export type Devland = {
   /** Gets closer to an island, or back to all of them. */
@@ -29,34 +51,37 @@ export type Devland = {
   turn: (by: number) => void;
   /** Whether the scene may draw at all (its screen is on and the tab is visible). */
   play: (on: boolean) => void;
-  /** Back to the start of the story: the api is down, the agent of code sleeps. A sequence in progress stops for good. */
-  reset: () => void;
+  /** Shows a world as it is, without animations. */
+  set: (world: World) => void;
   wait: (seconds: number) => Promise<void>;
-  /** Puts the story at a point, without its animations. */
-  jump: (to: { card: "none" | "new" | "done"; api: boolean; awake: boolean }) => void;
-  /** A message goes from one island to another as a stream of cubes: it reads, or it writes. */
-  fly: (from: IslandId, to: IslandId, tone: "read" | "write") => Promise<void>;
-  /** Cubes go up around the api container: the agent looks at it. */
-  scan: () => Promise<void>;
-  /** The frog's mouth moves while its bubble is written. */
+  /** The frog jumps from pad to pad until the problem, the board or its pond. The camera goes along, once. */
+  go: (to: Problem | "tasks" | "home") => Promise<void>;
+  /** The frog looks at the problem: small cubes go up around it. */
+  scan: (at: Problem) => Promise<void>;
+  /** Everything stops except the frog, that raises its hand. */
+  freeze: (on: boolean) => void;
+  /** What a yes would do, `k` from 0 to 1, while the button is held. */
+  preview: (ask: Ask, k: number) => void;
+  /** What happens after a yes. The boxes of the cache go one by one, with \`eat\`. */
+  act: (ask: Exclude<Ask, "clean">) => Promise<void>;
+  /** The frog eats the next box; false when there are none left. */
+  eat: () => Promise<boolean>;
+  react: (how: "yes" | "no") => Promise<void>;
+  /** The frog's mouth moves while its bubble is new. */
   talk: (on: boolean) => void;
-  /** The Wooglet waits for an answer, with a sign over its head. */
-  ask: (on: boolean) => void;
-  /** A hop for yes, a shrug for no, a nod for a question it heard. */
-  react: (how: "yes" | "no" | "heard") => Promise<void>;
-  landCard: () => Promise<void>;
-  startApi: () => Promise<void>;
-  /** The agent of code wakes up and its terminal fills. */
-  wake: () => Promise<void>;
-  /** The card goes to the last column. */
-  finishCard: () => Promise<void>;
+  /** Hearts, as in the app. */
+  pet: () => Promise<void>;
+  /** It eats the mosquito that was around it. */
+  snap: () => Promise<void>;
+  /** The visitor points at a problem: its things move more. */
+  hint: (at: Pick | null) => void;
   dispose: () => void;
 };
 type Options = {
   palette: Palette;
   /** No motion: every change is immediate. */
   still: boolean;
-  onPick: (id: IslandId) => void;
+  onPick: (what: Pick) => void;
   onFrame?: (spots: Spots) => void;
 };
 
@@ -107,25 +132,38 @@ export function createDevland(canvas: HTMLCanvasElement, { palette, still, onPic
     return g;
   };
 
-  // Dev: the computer and the containers; the api one is alone in front
-  put("dev", make.computer(), -4.2, 0, -0.4, 0.25);
-  put("dev", make.container(true), 5, 0, -5.4, Math.PI / 2);
-  put("dev", make.container(true), 5.1, 3.9, -5.4, Math.PI / 2 + 0.06);
+  /** Lets the visitor point at something. */
+  const touch: Object3D[] = [];
+  const mark = <T extends Object3D>(what: Pick, o: T) => {
+    o.userData.pick = what;
+    touch.push(o);
+    return o;
+  };
+
+  // Dev: the computer that suffers, its containers and the boxes of the cache
+  const pc = make.computer();
+  const computer = mark("ram", put("dev", pc.root, -4.2, 0, -0.4, 0.25));
+  const containers = ([[5, 0, 3, 0.5], [5.1, 3.9, -5.4, Math.PI / 2 + 0.06], [5, 0, -5.4, Math.PI / 2]] as const).map(([x, y, z, turn], i) => {
+    const g = mark("containers", put("dev", make.container(true), x, y, z, turn)), on = g.children[0], off = make.container(false);
+    off.scale.setScalar(PIXEL);
+    g.add(off);
+    const lamp = i < 2 ? make.lamp() : null; // the last one is under another
+    if (lamp) {
+      lamp.scale.setScalar(PIXEL);
+      lamp.position.y = 13 * PIXEL;
+      g.add(lamp);
+    }
+    return { g, on, off, lamp, y, up: true };
+  });
+  const cables = [true, false].map((on) => put("dev", make.cable(on), 0, 0, 0));
   put("dev", make.tree(["#4f8f4a", "#5a9d54", "#457f41"]), -7.4, 0, -7.2);
   put("dev", make.antenna(), -0.4, 0, -8.6);
-  put("dev", make.cable(), 0, 0, 0);
-  put("dev", make.mug(), -6.6, 0, 5.8, -0.6);
+  put("dev", make.mug(), -8.7, 0, 5.9, -0.6);
   put("dev", make.spring(), 24 * PIXEL, 0, -4 * PIXEL);
   put("dev", make.stream(18, 8), 32.5 * PIXEL, -0.8, -4 * PIXEL);
   put("dev", make.fall(8, 60), 41 * PIXEL, -0.65, -4 * PIXEL, Math.PI / 2);
-  const api = put("dev", make.container(true), 5, 0, 3, 0.5);
-  const apiOn = api.children[0], apiOff = make.container(false), lamp = make.lamp();
-  apiOff.scale.setScalar(PIXEL);
-  lamp.scale.setScalar(PIXEL);
-  lamp.position.y = 13 * PIXEL;
-  api.add(apiOff, lamp);
-  const LEAN = 0.18; // it stands on an edge while it is off
-  const smoke = Array.from({ length: 6 }, (_, i) => put("dev", make.smoke(i), 5, 5, 3));
+  const crates = ([[-3.6, 4.2, 6.9, 0.3], [-4.7, 2.1, 6.8, 0.1], [-2.5, 2.1, 7, -0.2], [-5.8, 0, 6.9, 0.05], [-3.6, 0, 6.8, -0.08], [-1.4, 0, 7.1, 0.12]] as const).map(([x, y, z, turn], i) => ({ g: mark("disk", put("dev", make.crate(i), x, y, z, turn)), at: new Vector3(x, y, z), turn }));
+  const smoke = Array.from({ length: 6 }, (_, i) => put("dev", make.smoke(i), 0, 0, 0));
 
   // Task Land: the board, and the card of the story
   put("tasks", make.board(COLUMNS.map((x) => x / PIXEL)), 0, 0, -2.4);
@@ -148,15 +186,21 @@ export function createDevland(canvas: HTMLCanvasElement, { palette, still, onPic
   put("agents", make.keys(), -4.6, FLOOR, 1, 0.4);
   put("agents", make.rack(), -4.4, 0, -6.6, 0.15);
   put("agents", make.terminal(), 3.2, 0, -4.4, -0.12);
-  const typed = [24, 16, 21, 11, 18, 8].map((w, i) => {
+  [24, 16, 21, 11, 18, 8].forEach((w, i) => {
     const g = put("agents", make.typed(w, i), 0, 0, 0, -0.12);
     // on the glass of the terminal, from its left edge
     g.position.copy(new Vector3(-15.5 * PIXEL, (26.5 - i * 3.4) * PIXEL, 1.95 * PIXEL).applyAxisAngle(new Vector3(0, 1, 0), -0.12)).add(new Vector3(3.2, 0, -4.4));
-    return g;
   });
   put("agents", make.gauge(0.55, "green"), 4, 0, 3.4, -0.12);
   put("agents", make.gauge(0.8, "amber"), 4, 0, 5.8, -0.12);
   put("agents", make.crystals(), -8.2, 0, -5.2);
+  // too many sessions: small windows around the robot, and where the idle ones are kept
+  const windows = ([[-9, 8.6, 1.4], [-1.4, 10.8, 2.4], [-5, 2.1, 8.6], [7.6, 5.6, 4]] as const).map(([x, y, z], i) => {
+    const g = mark("sessions", put("agents", make.session(i < 3 ? "idle" : "waiting"), x, y, z, 0.3)), kept = i < 3 ? make.session("kept") : null;
+    kept?.scale.setScalar(PIXEL);
+    if (kept) g.add(kept);
+    return { g, open: g.children[0], kept, from: new Vector3(x, y, z), to: new Vector3(-6.8 + i * 3.1, 0.9, 6.7) };
+  });
   const zzz = [0, 1, 2].map(() => put("agents", make.zed(), 0, 0, 0, 0.4));
 
   // Swamp Land: the pond, the lily pad that is a stage, and the frog that stands for the Wooglet
@@ -171,11 +215,30 @@ export function createDevland(canvas: HTMLCanvasElement, { palette, still, onPic
   pad.add(bloom);
   put("swamp", make.lilyPad(3), 6.2, -0.72, 6.2);
   put("swamp", make.reeds([[-22, 15, 13], [-19, 21, 16], [17, -22, 22], [21, -18, 18], [23, -12, 13]]), 0, -2.4, 0);
-  const toad = make.frog();
-  const FROG_Y = -0.35;
-  const frog = put("swamp", toad.root, 0, FROG_Y, 0.2);
-  for (const g of [pad, frog]) g.scale.setScalar(1.25);
-  const sign = put("swamp", make.sign(), 6.2, 1.2, 6.2);
+  const duck = mark("duck", put("swamp", make.duck(), -2.3, -0.75, 9.9, -0.9));
+
+  // The frog that stands for the Wooglet: it lives in the pond, and it goes where the problem is
+  const toad = make.frog(), frog = mark("frog", new Group());
+  toad.root.scale.setScalar(PIXEL);
+  frog.add(toad.root);
+  frog.scale.setScalar(1.25);
+  pad.scale.setScalar(1.25);
+  scene.add(frog);
+  const pads = Object.fromEntries(
+    (Object.keys(PADS) as (keyof typeof PADS)[]).map((name, i) => {
+      const g = new Group(), leaf = make.lilyPad(name === "middle" ? 9 : name === "tasks" ? 12 : 13);
+      leaf.scale.setScalar(PIXEL * 1.25);
+      g.add(leaf);
+      g.rotation.y = i * 1.3;
+      g.position.fromArray(PADS[name]);
+      scene.add(g);
+      return [name, g];
+    }),
+  ) as Record<keyof typeof PADS, Group>;
+  const bug = mark("bug", make.mosquito());
+  bug.scale.setScalar(PIXEL);
+  const hearts = Array.from({ length: 5 }, () => make.heart());
+  scene.add(bug, ...hearts);
 
   const around = nature(make, put, islands, PIXEL);
   scene.add(...around.meshes);
@@ -187,7 +250,7 @@ export function createDevland(canvas: HTMLCanvasElement, { palette, still, onPic
   dust.frustumCulled = false;
   scene.add(dust);
   const bits: (Bit | null)[] = Array.from({ length: BITS }, () => null);
-  const TONES = { read: ["green", "gray-100", "green"], write: ["amber", "gray-100", "amber"], smoke: ["gray-300", "gray-400", "gray-500"] };
+  const TONES = { read: ["green", "gray-100", "green"], write: ["amber", "gray-100", "amber"], smoke: ["gray-300", "gray-400", "gray-500"], sweat: ["azure", "cyan", "gray-100"] };
   let slot = 0;
   const ghost = new Object3D(), tint = new Color();
   const emit = (tone: keyof typeof TONES, bit: Bit) => {
@@ -207,8 +270,8 @@ export function createDevland(canvas: HTMLCanvasElement, { palette, still, onPic
   // --- time ---
   type Tween = { start: number; seconds: number; step: (k: number) => void; done: () => void };
   let tweens: Tween[] = [];
-  let playing = false, raf = 0, timer = 0, last = 0, time = 0, fit = 1, dragging = false;
-  const story = { api: false, awake: false, asking: false, talking: false };
+  let playing = false, raf = 0, timer = 0, last = 0, time = 0, world = 0, flow = 1, fit = 1, dragging = false;
+  const now = { talking: false, frozen: false, gape: 0, bug: 0, hint: null as Pick | null, hold: null as Ask | null, held: 0, dark: 0, wsl: true, memory: memory(START), disk: disk(START), closed: false };
   const tween = (seconds: number, step: (k: number) => void) =>
     new Promise<void>((done) => {
       if (still) {
@@ -221,65 +284,141 @@ export function createDevland(canvas: HTMLCanvasElement, { palette, still, onPic
       wake();
     });
 
-  // --- camera ---
-  const view = { yaw: 0.42, pitch: 0.46, dist: FAR, at: new Vector3(0, 1, 0) };
-  const goal = { yaw: 0.42, pitch: 0.46, dist: FAR, at: new Vector3(0, 1, 0) };
+  // --- camera and light ---
+  const view = { yaw: YAW, pitch: 0.46, dist: FAR, at: new Vector3(0, 1, 0), x: 0, y: 0 };
+  const goal = { yaw: YAW, pitch: 0.46, dist: FAR, at: new Vector3(0, 1, 0), x: 0, y: 0 };
+  let near: IslandId | null = null;
+  /** Leaves room for the card: to the right of the frog, or under it on a narrow canvas. */
+  const room = () => {
+    const w = canvas.clientWidth, narrow = w < 640, tight = !narrow && w < 1000;
+    goal.x = near && near !== "tasks" && !narrow ? (tight ? 0.2 : 0.13) : 0;
+    goal.dist = near ? VIEWS[near].dist * (tight ? 1.14 : 1) : FAR;
+    goal.y = narrow ? (near ? 0.2 : 0.09) : 0;
+  };
   const aim = (id: IslandId | null) => {
-    const dev = id === "dev"; // seen from higher, over the terminal of the next island
-    if (id) goal.at.set(...PLACES[id]).add(dev ? new Vector3(1, 3.5, 0) : new Vector3(0, 4, 0));
-    else goal.at.set(0, 1, 0);
-    goal.dist = dev ? 42 : id ? NEAR : FAR;
-    goal.pitch = dev ? 0.62 : 0.46;
-    ISLANDS.forEach((other) =>
-      islands[other].traverse((o) => {
-        if (!(o instanceof Mesh)) return;
-        const m = o.material as MeshStandardMaterial;
-        m.userData.color ??= m.color.clone();
-        m.color.copy(m.userData.color as Color).multiplyScalar(!id || id === other ? 1 : 0.4);
-      }),
-    );
+    const to = id && VIEWS[id];
+    near = id;
+    goal.at.fromArray(to ? to.at : [0, 1, 0]);
+    goal.pitch = to ? to.pitch : 0.46;
+    const yaw = to ? to.yaw : YAW;
+    goal.yaw = yaw + Math.round((view.yaw - yaw) / (Math.PI * 2)) * Math.PI * 2;
+    room();
     wake();
   };
-
-  const SPOTS: Record<Spot, [IslandId, number, number, number]> = {
-    dev: ["dev", 0, 11, 0], tasks: ["tasks", 0, 14.4, 0], agents: ["agents", -4.6, 11.6, 1], swamp: ["swamp", 0, 6.6, 0],
-    api: ["dev", 5, 6.4, 3], card: ["tasks", COLUMNS[0], row(2) - 0.2, FRONT], robot: ["agents", -4.6, 10.2, 1], frog: ["swamp", 0, 6, 1.6],
+  // Every island has its own light, on the colors of its materials: the frog keeps the full one
+  type Lit = MeshStandardMaterial | MeshBasicMaterial;
+  const lights = [...ISLANDS, null].map((id) => {
+    const list = new Set<Lit>();
+    if (id) islands[id].traverse((o) => o instanceof Mesh && list.add(o.material as Lit));
+    else for (const m of around.meshes) list.add(m.material as Lit);
+    list.forEach((m) => (m.userData.color = m.color.clone()));
+    return { id, list, k: 1 };
+  });
+  const dim = (id: IslandId | null) => {
+    const far = near && id !== near ? 0.45 : 1, ice = now.frozen ? 0.5 : 1;
+    return far * ice * (id === "dev" ? 1 - 0.9 * Math.max(now.dark, now.hold === "shutdown" ? now.held : 0) : 1);
   };
+  /** Moves the light towards what it should be; true while it is on its way. */
+  const shine = (k: number) => {
+    let busy = false;
+    for (const l of lights) {
+      const to = dim(l.id);
+      if (Math.abs(to - l.k) < 0.004) l.k = to;
+      else {
+        l.k += (to - l.k) * k;
+        busy = true;
+      }
+      l.list.forEach((m) => m.color.copy(m.userData.color as Color).multiplyScalar(l.k));
+    }
+    return busy;
+  };
+
+  const SPOTS: [Spot, IslandId, number, number, number][] = [
+    ["ram", "dev", -4.2, 10.2, -0.4], ["containers", "dev", 5, 8.8, -5.4], ["disk", "dev", -3.6, 5.2, 6.9], ["sessions", "agents", -1.4, 15.2, 2.4],
+    ["card", "tasks", COLUMNS[0], 3.4, -1.4], ["duck", "swamp", -2.3, 0.6, 9.9],
+    ["dev", "dev", 0, 0, 12.4], ["tasks", "tasks", 0, 14.6, -2.4], ["agents", "agents", 0, 0, 12.4], ["swamp", "swamp", 7.6, 0, 7.4],
+  ];
   const spots = () => {
     const { clientWidth: w, clientHeight: h } = canvas;
     const on = (p: Vector3) => {
       p.project(camera);
       return { x: ((p.x + 1) / 2) * w, y: ((1 - p.y) / 2) * h };
     };
-    SPOTS.api[2] = story.api ? 6.4 : 10; // over the smoke
-    const all = Object.fromEntries(Object.entries(SPOTS).map(([name, [id, x, y, z]]) => [name, on(new Vector3(x, y, z).add(islands[id].position))]));
+    const right = new Vector3(Math.cos(view.yaw), 0, -Math.sin(view.yaw)).multiplyScalar(5.4);
+    const all: Partial<Spots> = { side: on(frog.position.clone().add(right).add(new Vector3(0, 5, 0))), frog: on(frog.position.clone().add(new Vector3(0, 6.4, 0))), bug: on(bug.position.clone()) };
+    for (const [name, id, x, y, z] of SPOTS) all[name] = on(new Vector3(x, y, z).add(islands[id].position));
+    windows.forEach(({ g }, i) => (all[`window${i as 0 | 1 | 2 | 3}`] = on(g.position.clone().add(islands.agents.position).add(new Vector3(0, 4 * g.scale.y, 0)))));
     return all as Spots;
   };
 
   // --- drawing ---
+  /** Where the frog stands on each pad, that moves with the water or with the air. */
+  const ground = (p: Pad) => (p === "home" ? new Vector3(0, -0.35, 0.2).add(islands.swamp.position) : pads[p].position.clone().add(new Vector3(0, 0.36, 0)));
+  let on: Pad = "home", hopping = false;
+  const mood = new Color();
   const idle = () => {
-    const t = still ? 0.4 : time;
-    ISLANDS.forEach((id, i) => (islands[id].position.y = PLACES[id][1] + (still ? 0 : Math.sin(t * 0.9 + i * 1.7) * 0.4)));
+    const t = still ? 0.4 : world, shake = still ? 0 : 1;
+    ISLANDS.forEach((id, i) => (islands[id].position.y = PLACES[id][1] + shake * Math.sin(t * 0.9 + i * 1.7) * 0.4));
     around.move(t);
     pad.position.y = -0.7 + Math.sin(t * 1.4) * 0.07;
-    sign.visible = story.asking;
-    sign.position.y = 1.2 + Math.abs(Math.sin(t * 3.2)) * 0.8;
-    apiOn.visible = lamp.visible = story.api;
-    apiOff.visible = !story.api;
+    duck.position.y = -0.75 + Math.sin(t * 1.6) * 0.08;
+    duck.rotation.z = Math.sin(t * 1.6 + 1) * 0.07 * shake;
+    (Object.keys(PADS) as (keyof typeof PADS)[]).forEach((name, i) => (pads[name].position.y = PADS[name][1] + shake * Math.sin(t * 1.1 + i * 1.9) * 0.2));
+    if (!hopping) frog.position.copy(ground(on));
+
+    // the computer swells with its memory, and smokes; its face and its bars say the same
+    const heavy = Math.max(0, (now.memory - 0.35) / 0.6), more = (p: Pick) => (now.hint === p ? 2.2 : 1);
+    computer.scale.setScalar(1 + heavy * (0.09 + shake * Math.sin(t * 5) * 0.018 * more("ram")));
+    computer.rotation.z = shake * heavy * Math.sin(t * 17) * 0.006 * more("ram");
+    const full = Math.max(now.memory, now.disk - 0.15), face = full > 0.7 ? 0 : full > 0.4 ? 1 : 2;
+    pc.faces.forEach((f, i) => (f.visible = i === face));
+    [now.memory, now.disk].forEach((k, i) => {
+      pc.fills[i].scale.x = Math.max(0.02, k);
+      const m = (pc.fills[i].children[0] as Mesh).material as MeshBasicMaterial;
+      (m.userData.color as Color).copy(mood.set(palette(k > 0.7 ? "red" : k > 0.4 ? "amber" : "green")));
+    });
     smoke.forEach((g, i) => {
-      const k = (t * 0.45 + i / smoke.length) % 1;
-      g.visible = !story.api;
-      g.position.set(5 + Math.sin(i * 2.1 + k * 4) * 0.8, 4 + k * 5.5, 3);
-      g.scale.setScalar(0.3 + Math.sin(k * Math.PI) * 0.8);
+      const k = (t * 0.4 + i / smoke.length) % 1;
+      g.visible = heavy > 0.45;
+      g.position.set(-4.4 + Math.sin(i * 2.1 + k * 4) * 0.9, 9.4 + k * 4.5, -1.4);
+      g.scale.setScalar((0.2 + Math.sin(k * Math.PI) * 0.7) * heavy);
     });
-    bot.open.visible = story.awake;
-    bot.closed.visible = !story.awake;
+    cables[0].visible = now.wsl;
+    cables[1].visible = !now.wsl;
+    containers.forEach((c, i) => {
+      c.on.visible = c.up;
+      c.off.visible = !c.up;
+      if (c.lamp) c.lamp.visible = c.up && (still || Math.sin(t * 6 + i) > -0.6);
+      c.g.rotation.z = c.up ? shake * Math.sin(t * 21 + i * 2) * 0.007 * more("containers") : 0;
+    });
+    const shaking = now.hold === "clean" ? now.held : 0;
+    crates.forEach(({ g, turn }, i) => {
+      g.rotation.y = turn + shake * Math.sin(t * 2.2 + i) * 0.03 * more("disk") + Math.sin(time * 40 + i) * 0.09 * shaking;
+      g.scale.setScalar(1 - 0.14 * shaking);
+    });
+
+    // the robot works; the idle sessions sleep around it
+    bot.open.visible = true;
+    bot.closed.visible = false;
+    windows.forEach((w, i) => {
+      if (!now.closed || !w.kept) w.g.position.y = w.from.y + shake * Math.sin(t * 1.5 + i * 1.4) * 0.3 * more("sessions");
+      if (w.kept) w.kept.visible = now.closed;
+      w.open.visible = !now.closed || !w.kept;
+      w.g.rotation.y = 0.3 + shake * Math.sin(t * 0.8 + i) * 0.08;
+    });
     zzz.forEach((g, i) => {
-      const k = (t * 0.35 + i / zzz.length) % 1;
-      g.visible = !story.awake;
-      g.position.set(-1.6 + k * 2.6, 7.2 + k * 4, 1.6);
-      g.scale.setScalar(0.4 + k * 0.8);
+      const k = (t * 0.3 + i / zzz.length) % 1;
+      g.visible = !now.closed;
+      g.position.copy(windows[i].from).add(new Vector3(1.4 + k * 1.2, 3.6 + k * 2.4, 0.4));
+      g.scale.setScalar((0.3 + k * 0.5) * Math.min(1, (1 - k) * 6));
     });
+
+    const turn = time * 1.5;
+    bug.visible = now.bug <= time && !now.frozen;
+    // from side to side behind its head, never over its mouth
+    bug.position.set(Math.cos(turn) * 7, 5.6 + Math.sin(turn * 2) * 1.2, -3 - Math.cos(turn) * 3).add(frog.position);
+    bug.rotation.y = Math.sin(turn) > 0 ? -1.2 : 1.9;
+    bug.children.forEach((c, i) => i && (c.scale.y = 1 + Math.sin(time * 60) * 2));
   };
   /** Moves the cubes; true while there is any in the air. */
   const sprinkle = () => {
@@ -302,42 +441,50 @@ export function createDevland(canvas: HTMLCanvasElement, { palette, still, onPic
     return any;
   };
   const breathe = () => {
-    if (still) {
-      toad.lids.forEach((lid) => (lid.visible = false));
-      return;
-    }
-    toad.head.rotation.x = story.talking ? -0.1 - Math.abs(Math.sin(time * 9)) * 0.22 : -Math.max(0, Math.sin(time * 1.1)) * 0.04;
-    toad.lids.forEach((lid) => (lid.visible = time % 3.4 < 0.13));
-    // the robot types while it is awake
-    bot.arms.forEach((arm, i) => (arm.rotation.x = story.awake ? -0.9 + Math.sin(time * 11 + i * 2.4) * 0.22 : 0));
-    bot.head.rotation.x = story.awake ? 0 : 0.16 + Math.sin(time * 1.2) * 0.04;
-    robot.scale.y = 1 + 0.012 * Math.sin(time * 1.2);
+    toad.hand.visible = now.frozen;
+    toad.down.visible = !now.frozen;
+    toad.head.rotation.x = -now.gape * 0.62;
+    toad.lids.forEach((lid) => (lid.visible = !still && time % 3.4 < 0.13));
+    if (still) return;
+    if (!now.gape) toad.head.rotation.x = now.talking ? -0.1 - Math.abs(Math.sin(time * 9)) * 0.22 : -Math.max(0, Math.sin(time * 1.1)) * 0.04;
+    toad.hand.rotation.z = -0.28 + Math.sin(time * 5) * 0.16;
+    // the robot types
+    bot.arms.forEach((arm, i) => (arm.rotation.x = -0.9 + Math.sin(world * 11 + i * 2.4) * 0.22));
+    robot.scale.y = 1 + 0.012 * Math.sin(world * 1.2);
   };
   let flying = false;
+  const size = { w: 1, h: 1 };
   const draw = () => {
     idle();
     breathe();
+    if (still) shine(1);
     flying = sprinkle();
     const d = view.dist * fit;
     camera.position.set(view.at.x + d * Math.cos(view.pitch) * Math.sin(view.yaw), view.at.y + d * Math.sin(view.pitch), view.at.z + d * Math.cos(view.pitch) * Math.cos(view.yaw));
     camera.lookAt(view.at);
+    camera.setViewOffset(size.w, size.h, view.x * size.w, view.y * size.h, size.w, size.h);
     renderer.render(scene, camera);
     onFrame?.(spots());
   };
   const approach = (dt: number) => {
     const k = still ? 1 : 1 - Math.exp(-dt * 3.6);
-    const gap = Math.abs(goal.yaw - view.yaw) + Math.abs(goal.pitch - view.pitch) + Math.abs(goal.dist - view.dist) / 50 + goal.at.distanceTo(view.at) / 20;
+    const gap = Math.abs(goal.yaw - view.yaw) + Math.abs(goal.pitch - view.pitch) + Math.abs(goal.dist - view.dist) / 50 + goal.at.distanceTo(view.at) / 20 + Math.abs(goal.x - view.x) + Math.abs(goal.y - view.y);
     view.yaw += (goal.yaw - view.yaw) * k;
     view.pitch += (goal.pitch - view.pitch) * k;
     view.dist += (goal.dist - view.dist) * k;
     view.at.lerp(goal.at, k);
-    return !still && gap > 0.003;
+    view.x += (goal.x - view.x) * k;
+    view.y += (goal.y - view.y) * k;
+    const lit = shine(still || now.hold ? 1 : 1 - Math.exp(-dt * 9));
+    flow += ((now.frozen ? 0 : 1) - flow) * (still ? 1 : 1 - Math.exp(-dt * 10));
+    return !still && (gap > 0.003 || lit);
   };
-  const frame = (now: number) => {
+  const frame = (at: number) => {
     raf = 0;
-    const dt = Math.min(0.1, (now - last) / 1000);
-    last = now;
+    const dt = Math.min(0.1, (at - last) / 1000);
+    last = at;
     time += dt;
+    world += dt * flow;
     const ended: Tween[] = [];
     for (const w of tweens) {
       const k = Math.min(1, (time - w.start) / w.seconds);
@@ -350,7 +497,7 @@ export function createDevland(canvas: HTMLCanvasElement, { palette, still, onPic
     ended.forEach((w) => w.done());
     if (!playing || still) return;
     // Smooth while something happens, fewer frames a second otherwise.
-    if (busy || dragging || flying || tweens.length) raf = requestAnimationFrame(frame);
+    if (busy || dragging || flying || tweens.length || now.frozen) raf = requestAnimationFrame(frame);
     else timer = window.setTimeout(wake, 1000 / IDLE_FPS);
   };
   function wake() {
@@ -359,30 +506,103 @@ export function createDevland(canvas: HTMLCanvasElement, { palette, still, onPic
   }
 
   // --- the story ---
-  const drowse = (k: number) => {
-    robot.rotation.x = 0.06 * (1 - k);
-    robot.position.y = FLOOR;
+  const spot = (id: IslandId, x: number, y: number, z: number) => new Vector3(x, y, z).add(islands[id].position);
+  const target = (p: Problem) => (p === "ram" ? spot("dev", -4.2, 3, -0.4) : p === "containers" ? spot("dev", 5, 2, -1.2) : p === "disk" ? spot("dev", -3.6, 1, 6.9) : spot("agents", 1, 5, 1));
+  const slide = (seconds: number, to: { memory?: number; disk?: number }) => {
+    const a = now.memory, b = now.disk;
+    return tween(seconds, (k) => {
+      now.memory = a + ((to.memory ?? a) - a) * smooth(k);
+      now.disk = b + ((to.disk ?? b) - b) * smooth(k);
+    });
   };
-  const above = (id: IslandId, y = 7) => new Vector3(...PLACES[id]).add(new Vector3(0, y, 0));
-  const apiAt = above("dev", 0).add(new Vector3(5, 0, 3));
+  const face = (to: Vector3 | null, seconds = 0.22) => {
+    const from = frog.rotation.y, want = to ? Math.atan2(to.x - frog.position.x, to.z - frog.position.z) : 0.3;
+    const by = Math.atan2(Math.sin(want - from), Math.cos(want - from));
+    return tween(seconds, (k) => (frog.rotation.y = from + by * smooth(k)));
+  };
+  const hop = async (to: Pad) => {
+    await face(ground(to), 0.12);
+    const from = on, far = ground(from).distanceTo(ground(to));
+    hopping = true;
+    await tween(0.36 + far * 0.014, (k) => {
+      frog.position.lerpVectors(ground(from), ground(to), k).y += Math.sin(k * Math.PI) * (4 + far * 0.36); // over the willow
+      const s = Math.sin(k * Math.PI);
+      frog.scale.set(1.25 - 0.12 * s, 1.25 + 0.2 * s, 1.25 - 0.12 * s);
+    });
+    on = to;
+    hopping = false;
+    burst("sweat", ground(to), 8);
+    await tween(0.14, (k) => {
+      const s = Math.sin(k * Math.PI);
+      frog.scale.set(1.25 + 0.16 * s, 1.25 - 0.26 * s, 1.25 + 0.16 * s);
+    });
+  };
+  const travel = async (to: Pad) => {
+    for (const p of still ? (on === to ? [] : [to]) : way(on, to)) await hop(p);
+    await face(null);
+  };
+  /** The tongue goes out to something, that comes back with it. */
+  const lick = async (at: Vector3, hold: (where: Vector3, k: number) => void) => {
+    await face(at, 0.14);
+    const mouth = new Vector3(0, 6.4, 6).multiplyScalar(PIXEL).applyMatrix4(frog.matrixWorld), gap = at.clone().sub(mouth), far = gap.length() / (PIXEL * 1.25);
+    toad.tongue.rotation.x = -Math.atan2(gap.y, Math.hypot(gap.x, gap.z));
+    toad.tongue.visible = true;
+    await tween(0.13, (k) => {
+      now.gape = 1;
+      toad.tongue.scale.z = Math.max(0.01, far * k);
+    });
+    const tip = new Vector3();
+    await tween(0.2, (k) => {
+      toad.tongue.scale.z = Math.max(0.01, far * (1 - k));
+      hold(tip.copy(mouth).addScaledVector(gap, 1 - k), k);
+    });
+    toad.tongue.visible = false;
+    now.gape = 0;
+    await tween(0.2, (k) => {
+      const s = Math.sin(k * Math.PI);
+      frog.scale.set(1.25 + 0.14 * s, 1.25 - 0.1 * s, 1.25 + 0.14 * s);
+    });
+  };
+  const stopOne = async (i: number) => {
+    const c = containers[i];
+    if (!c.up) return;
+    await tween(0.16, (k) => (c.g.position.y = c.y + Math.sin((k * Math.PI) / 2) * 1.1));
+    c.up = false;
+    await tween(0.16, (k) => (c.g.position.y = c.y + 1.1 * (1 - k * k)));
+    burst("smoke", c.g.position.clone().add(islands.dev.position).add(new Vector3(0, 1, 0)), 14);
+  };
 
-  const reset = () => {
+  let start = 0;
+  const set = (w: World) => {
+    start++;
     tweens = []; // what was moving never ends, so the sequence that waited for it stops there
-    Object.assign(story, { api: false, awake: false, asking: false, talking: false });
     bits.fill(null);
-    fresh.visible = false;
+    Object.assign(now, { talking: false, frozen: false, gape: 0, hold: null, held: 0, dark: 0, wsl: w.wsl, memory: memory(w), disk: disk(w), closed: !w.idle });
+    hopping = false;
+    frog.scale.setScalar(1.25);
+    frog.rotation.set(0, 0.3, 0);
+    toad.tongue.visible = false;
+    hearts.forEach((h) => (h.visible = false));
+    containers.forEach((c) => {
+      c.up = w.containers;
+      c.g.position.y = c.y;
+    });
+    crates.forEach(({ g, at }) => {
+      g.visible = w.cache;
+      g.position.copy(at);
+    });
+    windows.forEach((x) => {
+      x.g.position.copy(now.closed && x.kept ? x.to : x.from);
+      x.g.scale.setScalar(now.closed && x.kept ? 0.52 : 1);
+    });
+    windows[3].g.visible = !w.noted;
+    fresh.visible = w.noted;
     fresh.position.set(COLUMNS[0], row(2), FRONT);
     fresh.scale.setScalar(1);
-    typed.forEach((g) => (g.visible = false));
-    frog.position.y = FROG_Y;
-    frog.rotation.set(0, 0, 0);
-    api.rotation.z = 0.09;
-    api.position.y = LEAN;
-    drowse(0);
-    aim(null);
+    wake();
   };
-  reset();
 
+  set(START);
   const resize = () => {
     const { clientWidth: w, clientHeight: h } = canvas;
     if (!w || !h) return;
@@ -390,11 +610,14 @@ export function createDevland(canvas: HTMLCanvasElement, { palette, still, onPic
     camera.aspect = w / h;
     camera.updateProjectionMatrix();
     fit = Math.max(1, 1.5 / camera.aspect); // a narrow canvas looks from farther away
+    Object.assign(size, { w, h });
+    room();
     if (playing) draw();
   };
   const sized = new ResizeObserver(resize);
   sized.observe(canvas);
 
+  const shown = (o: Object3D | null): boolean => !o || (o.visible && shown(o.parent));
   const ray = new Raycaster();
   let from = { x: 0, y: 0, yaw: 0, pitch: 0 }, moved = false;
   const down = (e: PointerEvent) => {
@@ -404,10 +627,29 @@ export function createDevland(canvas: HTMLCanvasElement, { palette, still, onPic
     from = { x: e.clientX, y: e.clientY, yaw: goal.yaw, pitch: goal.pitch };
     canvas.setPointerCapture(e.pointerId);
   };
+  const point = (e: PointerEvent): Pick | null => {
+    const box = canvas.getBoundingClientRect();
+    ray.setFromCamera(new Vector2(((e.clientX - box.left) / box.width) * 2 - 1, 1 - ((e.clientY - box.top) / box.height) * 2), camera);
+    for (const { object } of ray.intersectObjects(touch, true)) {
+      let o: Object3D | null = object;
+      if (!shown(o)) continue;
+      while (o && !o.userData.pick) o = o.parent;
+      if (o) return o.userData.pick as Pick;
+    }
+    return null;
+  };
+  let looked = 0;
   const move = (e: PointerEvent) => {
-    if (!dragging) return;
+    if (!dragging) {
+      if (e.pointerType !== "mouse" || e.timeStamp - looked < 60) return;
+      looked = e.timeStamp;
+      now.hint = point(e);
+      canvas.style.cursor = now.hint ? "pointer" : "";
+      return;
+    }
     const dx = e.clientX - from.x, dy = e.clientY - from.y;
-    if (Math.abs(dx) + Math.abs(dy) > 5) moved = true;
+    if (Math.abs(dx) + Math.abs(dy) > 8) moved = true;
+    if (!moved) return;
     goal.yaw = from.yaw - dx * 0.008;
     goal.pitch = Math.min(1.1, Math.max(0.15, from.pitch + dy * 0.005));
     wake();
@@ -415,12 +657,8 @@ export function createDevland(canvas: HTMLCanvasElement, { palette, still, onPic
   const up = (e: PointerEvent) => {
     if (!dragging) return;
     dragging = false;
-    if (moved || e.type === "pointercancel") return;
-    const box = canvas.getBoundingClientRect();
-    ray.setFromCamera(new Vector2(((e.clientX - box.left) / box.width) * 2 - 1, 1 - ((e.clientY - box.top) / box.height) * 2), camera);
-    let hit: Object3D | null | undefined = ray.intersectObjects(Object.values(islands), true)[0]?.object;
-    while (hit && !hit.userData.id) hit = hit.parent;
-    if (hit) onPick(hit.userData.id as IslandId);
+    const what = moved || e.type === "pointercancel" ? null : point(e);
+    if (what) onPick(what);
   };
   canvas.addEventListener("pointerdown", down);
   canvas.addEventListener("pointermove", move);
@@ -447,107 +685,145 @@ export function createDevland(canvas: HTMLCanvasElement, { palette, still, onPic
       wake();
     },
     play,
-    reset,
-    jump({ card, api: up, awake }) {
-      reset();
-      fresh.visible = card !== "none";
-      if (card === "done") fresh.position.set(COLUMNS[2], row(1), FRONT);
-      story.api = up;
-      if (up) api.rotation.z = api.position.y = 0;
-      story.awake = awake;
-      if (awake) drowse(1);
-      typed.forEach((g) => {
-        g.visible = awake;
-        g.scale.x = 1;
-      });
+    set,
+    // without motion there is still time to read, and a new start still cancels it
+    wait: (seconds) => (still ? new Promise((done) => { const mine = start; setTimeout(() => mine === start && done(), seconds * 1000); }) : tween(seconds, () => {})),
+    async go(to) {
+      const id = to === "home" ? null : to === "tasks" ? to : HOME[to];
+      aim(id);
+      await travel(id ? (id as Pad) : "home");
     },
-    wait: (seconds) => tween(still ? 0 : seconds, () => {}),
-    async fly(a, b, tone) {
-      const start = above(a, 5), end = b === "dev" ? apiAt.clone().add(new Vector3(0, 5, 0)) : b === "tasks" ? above(b, 8).add(new Vector3(-5, 0, -1)) : above(b, 5);
-      if (still) return aim(b);
-      aim(null);
-      // both ends in view: the message is what moves, not the camera
-      goal.at.copy(start).lerp(end, 0.5).multiplyScalar(0.8);
-      goal.dist = FAR * 0.78;
-      await tween(0.7, () => {});
-      burst(tone, start, 14);
-      for (let i = 0; i < 90; i++) {
-        const late = (i / 90) * 1.1, side = (Math.random() - 0.5) * 2.2, high = 8 + (Math.random() - 0.5) * 3, deep = (Math.random() - 0.5) * 2.2;
-        emit(tone, {
-          from: time + late, life: 1.15, size: 0.3 + Math.random() * 0.5,
-          path: (k, to) => {
-            const wide = Math.sin(k * Math.PI);
-            to.lerpVectors(start, end, smooth(k));
-            to.x += side * wide + Math.sin(k * 9 + i) * 0.35;
-            to.y += high * wide;
-            to.z += deep * wide;
-          },
-        });
-      }
-      await tween(1.9, () => {});
-      burst(tone, end);
-      aim(b);
-      await tween(0.6, () => {});
-    },
-    async scan() {
+    async scan(p) {
+      const at = target(p), wide = p === "sessions" ? 7.5 : p === "containers" ? 6 : 4.6;
+      await face(at);
       if (still) return;
-      for (let i = 0; i < 70; i++) {
-        const turn = i * 0.36, late = i * 0.018;
-        emit("read", { from: time + late, life: 1.2, size: 0.4, path: (k, to) => to.set(apiAt.x + Math.cos(turn + k * 3) * 4.4, apiAt.y + 0.4 + k * 6.5, apiAt.z + Math.sin(turn + k * 3) * 4.4) });
+      for (let i = 0; i < 80; i++) {
+        const turn = i * 0.36, late = i * 0.012;
+        emit("read", { from: time + late, life: 1.1, size: 0.42, path: (k, to) => to.set(at.x + Math.cos(turn + k * 3) * wide, at.y - 2.4 + k * 8, at.z + Math.sin(turn + k * 3) * wide) });
       }
-      await tween(2, () => {});
+      await tween(1.5, () => {});
+      await face(null);
     },
-    talk(on) {
-      story.talking = on;
+    freeze(is) {
+      now.frozen = is;
+      now.hold = null;
+      now.held = 0;
+      if (still) {
+        shine(1);
+        draw();
+      }
       wake();
     },
-    ask(on) {
-      story.asking = on;
-      if (still) draw();
+    preview(ask, k) {
+      now.hold = ask;
+      now.held = k;
+      if (still) shine(1);
+      draw();
       wake();
+    },
+    async act(ask) {
+      now.hold = null;
+      now.held = 0;
+      if (ask === "shutdown") {
+        now.dark = 1;
+        now.wsl = false;
+        const w = memory({ ...START, wsl: false, containers: false, idle: !now.closed });
+        await tween(0.5, () => {});
+        for (const c of containers) {
+          if (c.up) burst("smoke", c.g.position.clone().add(islands.dev.position).add(new Vector3(0, 3, 0)), 10);
+          c.up = false;
+        }
+        now.dark = 0;
+        await slide(1.1, { memory: w });
+      } else if (ask === "stop") {
+        for (const i of [0, 1, 2]) {
+          await stopOne(i);
+          await slide(0.22, { memory: now.memory - 0.2 / 3 });
+        }
+      } else if (ask === "close") {
+        const w = now.memory - 0.2;
+        now.closed = true;
+        await Promise.all([
+          slide(1, { memory: w }),
+          ...windows.slice(0, 3).map(({ g, from: a, to: b }, i) =>
+            tween(0.6 + i * 0.18, (k) => {
+              g.position.lerpVectors(a, b, smooth(k)).y += Math.sin(k * Math.PI) * 1.5;
+              g.scale.setScalar(1 - 0.48 * smooth(k));
+            }),
+          ),
+        ]);
+      } else {
+        const last = windows[3].g, a = last.position.clone();
+        await tween(0.35, (k) => {
+          last.position.copy(a).y += k * 2;
+          last.scale.setScalar(1 - k * 0.95);
+        });
+        last.visible = false;
+        burst("write", a.clone().add(islands.agents.position), 24);
+        aim("tasks");
+        await travel("tasks");
+        const from = frog.position.clone().sub(islands.tasks.position).add(new Vector3(0, 4, 0));
+        fresh.visible = true;
+        await tween(0.7, (k) => {
+          const e = smooth(k);
+          fresh.position.lerpVectors(from, new Vector3(COLUMNS[0], row(2), FRONT), e).y += Math.sin(k * Math.PI) * 3;
+          fresh.scale.setScalar(0.3 + 0.7 * back(k));
+        });
+        burst("write", spot("tasks", COLUMNS[0], row(2) + 1, FRONT), 24);
+      }
+    },
+    async eat() {
+      const next = crates.find(({ g }) => g.visible);
+      if (!next) return false;
+      const { g } = next;
+      const left = crates.filter((c) => c.g.visible).length - 1, full = disk(START), low = disk({ ...START, cache: false });
+      now.hold = null;
+      await lick(g.position.clone().add(islands.dev.position).add(new Vector3(0, 1, 0)), (at, k) => {
+        g.position.copy(at).sub(islands.dev.position).add(new Vector3(0, -1 + k * 0.6, 0));
+        g.scale.setScalar(1 - 0.6 * k);
+      });
+      g.visible = false;
+      await slide(0.2, { disk: low + ((full - low) * left) / crates.length });
+      if (!left) await face(null);
+      return left > 0;
     },
     react: (how) =>
-      tween(how === "yes" ? 0.8 : 0.7, (k) => {
+      tween(how === "yes" ? 0.6 : 0.7, (k) => {
         const s = Math.sin(k * Math.PI);
-        frog.position.y = FROG_Y + (how === "yes" ? s * 4 : how === "no" ? 0 : s * 0.9);
-        frog.rotation.y = how === "no" ? Math.sin(k * Math.PI * 4) * 0.25 : 0;
-        frog.rotation.x = how === "heard" ? s * 0.18 : 0;
+        frog.rotation.y = 0.3 + (how === "no" ? Math.sin(k * Math.PI * 4) * 0.28 : 0);
+        frog.scale.set(1.25 + 0.1 * s, 1.25 + (how === "yes" ? 0.16 : -0.14) * s, 1.25 + 0.1 * s);
       }),
-    async landCard() {
-      fresh.visible = true;
-      burst("write", above("tasks", row(2) + 1).add(new Vector3(COLUMNS[0], 0, 0)), 30);
-      await tween(0.7, (k) => {
-        const e = back(k);
-        fresh.position.set(COLUMNS[0], row(2) + (1 - e) * 5, FRONT + (1 - e) * 7);
-        fresh.scale.setScalar(0.6 + 0.4 * e);
-      });
+    talk(is) {
+      now.talking = is;
+      wake();
     },
-    async startApi() {
-      await tween(0.35, (k) => (api.position.y = Math.max(LEAN, Math.sin((k * Math.PI) / 2) * 3)));
-      story.api = true;
-      burst("read", apiAt.clone().add(new Vector3(0, 4, 0)), 36);
-      await tween(0.45, (k) => {
-        api.position.y = 3 * (1 - k * k);
-        api.rotation.z = 0.09 * (1 - k);
-      });
+    async pet() {
+      if (still) return;
+      const at = frog.position.clone();
+      await Promise.all([
+        tween(0.5, (k) => (frog.scale.y = 1.25 - 0.3 * Math.sin(k * Math.PI))),
+        ...hearts.map((h, i) =>
+          tween(1.1 + i * 0.18, (k) => {
+            const late = Math.max(0, k * (1.1 + i * 0.18) - i * 0.18) / 1.1;
+            h.visible = late > 0 && k < 1;
+            h.position.set(at.x - 2.8 + i * 1.4, at.y + 6 + late * 4.5, at.z + 1.5 + Math.sin(late * 6 + i) * 0.4);
+            h.rotation.y = 0.4;
+            h.scale.setScalar(0.26 * Math.min(1, late * 6) * (1 - Math.max(0, late - 0.75) * 3));
+          }),
+        ),
+      ]);
     },
-    async wake() {
-      story.awake = true;
-      await tween(0.6, (k) => {
-        drowse(back(k));
-        robot.position.y = Math.sin(k * Math.PI) * 2;
-      });
-      robot.position.y = FLOOR;
-      for (const g of typed) {
-        g.visible = true;
-        await tween(0.28, (k) => (g.scale.x = 0.05 + 0.95 * k));
-      }
+    async snap() {
+      if (!bug.visible) return;
+      const at = bug.position.clone();
+      now.bug = Infinity;
+      await lick(at, () => {});
+      now.bug = time + 9;
+      await face(null);
     },
-    finishCard: () =>
-      tween(1, (k) => {
-        const e = smooth(k);
-        fresh.position.set(COLUMNS[0] + (COLUMNS[2] - COLUMNS[0]) * e, row(2) + (row(1) - row(2)) * e, FRONT + Math.sin(e * Math.PI) * 4);
-      }),
+    hint(what) {
+      now.hint = what;
+    },
     dispose() {
       play(false);
       tweens = [];
@@ -558,7 +834,7 @@ export function createDevland(canvas: HTMLCanvasElement, { palette, still, onPic
       canvas.removeEventListener("pointercancel", up);
       for (const many of [dust, ...around.meshes]) many.dispose();
       scene.traverse((o) => {
-        if (o instanceof Mesh) {
+        if (o instanceof Mesh && !(o instanceof InstancedMesh)) {
           o.geometry.dispose();
           (o.material as MeshStandardMaterial).dispose();
         }

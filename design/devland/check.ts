@@ -3,6 +3,7 @@
 import { type Group, InstancedMesh, Matrix4, type Object3D, Scene, Vector3 } from "three";
 import { Sheet } from "../../lib/devland/blocks";
 import { createDevland } from "../../lib/devland/scene";
+import { START } from "../../lib/devland/story";
 
 type Box = { c: Vector3; axes: Vector3[]; half: number[]; far: number };
 type Shape = { name: string; g: Group; list: number[][] };
@@ -63,7 +64,7 @@ const planks = (many: InstancedMesh) =>
     return { c: new Vector3().setFromMatrixPosition(m), axes: [x.normalize(), y.normalize(), z.normalize()], half, far: Math.hypot(...half) };
   }).filter((o) => o.half[2] > 0);
 const shown = (o: Object3D | null): boolean => !o || (o.visible && shown(o.parent));
-const top = (o: Object3D): Object3D => (o.parent?.userData.id || !o.parent?.parent ? o : top(o.parent));
+const top = (o: Object3D): Object3D => (!o.parent?.parent || o.parent.userData.id ? o : top(o.parent));
 
 const canvas = document.querySelector("canvas")!, css = getComputedStyle(document.documentElement);
 const scene = createDevland(canvas, { palette: (t) => css.getPropertyValue("--frog-" + t).trim(), still: false, onPick: () => {} });
@@ -88,7 +89,7 @@ async function report() {
     // what stands on an island must have something solid right under its lowest box
     const all = now.flatMap((s) => s.boxes.map((b) => ({ b, top: s.top, name: s.name })));
     for (const s of now) {
-      if (/^(island|bridges|rock|fish|smoke|zed|card|typed|sign)/.test(s.name)) continue; // these float, or hang
+      if (/^(island|bridges|rock|fish|smoke|zed|card|typed|session|mosquito|drawn|heart|duck)/.test(s.name)) continue; // these float, or hang
       const own = now.filter((o) => o.top === s.top).flatMap((o) => o.boxes), low = Math.min(...own.map((b) => b.c.y - b.half[1]));
       const foot = own.filter((b) => b.c.y - b.half[1] < low + 0.1);
       // the four corners of every foot: how many have something under them
@@ -97,13 +98,21 @@ async function report() {
       if (held < 0.9) floating.set(s.name, Math.min(floating.get(s.name) ?? 100, Math.round(held * 100)));
     }
   };
-  for (const [when, to] of [["start", { card: "none", api: false, awake: false }], ["end", { card: "done", api: true, awake: true }], ["noted", { card: "new", api: true, awake: false }]] as const) {
-    scene.jump(to);
-    scene.ask(when === "noted");
-    for (let n = 0; n < 4; n++) {
-      await wait(700);
+  const steps: [string, () => unknown][] = [
+    ["start", () => scene.set(START)],
+    ["dev", () => scene.go("ram")],
+    ["agents", () => scene.go("sessions")],
+    ["tasks", () => scene.go("tasks")],
+    ["end", async () => (scene.set({ wsl: false, containers: false, cache: false, idle: false, noted: true }), await scene.go("home"))],
+  ];
+  for (const [when, go] of steps) {
+    await go();
+    scene.freeze(when === "dev"); // with its hand up
+    for (let n = 0; n < 3; n++) {
+      await wait(600);
       look(when);
     }
+    scene.freeze(false);
   }
   return { through: [...worst].map(([what, v]) => ({ what, ...v })).sort((a, b) => b.px - a.px), floating: Object.fromEntries(floating) };
 }

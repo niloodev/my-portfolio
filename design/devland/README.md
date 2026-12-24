@@ -1,13 +1,18 @@
 # devland.3d: the prototype in blocks
 
-The story of the four islands, before it becomes a window of the site. The scene is `lib/devland`; the texts here are drafts in Portuguese (the final ones come from career-kb).
+The visitor picks a problem of a choking computer, the frog goes there, and nothing changes without a yes. This is how it is tried before it becomes a window of the site.
+
+- `lib/devland/story.ts`: what can happen (pure, tested in `tests/unit/devland.test.ts`).
+- `lib/devland/play.ts`: the order of things, and what the page shows. No DOM.
+- `lib/devland/scene.ts`, `nature.ts`, `things.ts`, `blocks.ts`: the drawing.
+- `main.ts` and `index.html`: the page. The texts here are drafts in Portuguese (the final ones come from career-kb).
 
 ```sh
 npx rolldown design/devland/main.ts --file design/devland/bundle.js --minify
 python3 -m http.server 3305 -d design/devland
 ```
 
-`?debug` in the address exposes the scene as `window.s`.
+`?debug` in the address exposes the scene as `window.s` and the story as `window.play`.
 
 ## What goes through what
 
