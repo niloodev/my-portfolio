@@ -151,6 +151,30 @@ test("the permission is whole in sight on a short screen", async ({ page }) => {
   }
 });
 
+test("nothing is crooked: the task of the scene, its labels and the buttons of the card", async ({ page }) => {
+  await page.setViewportSize({ width: 1100, height: 500 });
+  const islands = await start(page, "/pt/projects/frog-devland#devland-3d", "Rodar");
+  const middles = await page.locator(".task:visible, .tray .frog-icon-button").evaluateAll((all) => all.map((e) => e.getBoundingClientRect()).map((r) => r.top + r.height / 2));
+  expect(Math.max(...middles) - Math.min(...middles)).toBeLessThan(0.6);
+  await islands.getByRole("button", { name: /RAM no talo/ }).click();
+  await expect(page.locator(".ask__acts button")).toHaveCount(2, SLOW);
+  for (const width of [1100, 320]) {
+    await page.setViewportSize({ width, height: 640 });
+    const buttons = await page.locator(".ask__acts button").evaluateAll((all) => all.map((e) => ({ w: e.getBoundingClientRect().width, cut: e.scrollWidth > e.clientWidth })));
+    expect(buttons.some((b) => b.cut)).toBe(false);
+    if (width > 400) expect(Math.abs(buttons[0].w - buttons[1].w)).toBeLessThan(1);
+  }
+});
+
+test("after a no the story fits the desk: the window scrolls inside, never under the task bar", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 720 });
+  const win = await open(page, "/pt/projects/frog-devland#devland-3d");
+  await win.getByRole("button", { name: "Não rodar" }).click();
+  await expect(win.locator(".win__body")).toHaveAttribute("data-scroll", "more");
+  const bar = (await page.locator(".taskbar").boundingBox())!, box = (await win.boundingBox())!;
+  expect(box.y + box.height).toBeLessThanOrEqual(bar.y);
+});
+
 test("on a phone the window of the scene comes to the front", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await open(page);

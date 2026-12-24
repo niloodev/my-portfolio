@@ -2,7 +2,7 @@
 // devland.3d before it runs: a picture of the scene and the card that asks for permission, as the app does. The scene
 // itself (desktop/Islands.tsx) takes the whole desk after a yes. After a no, on failure and without JS, the same story is text.
 import Image from "next/image";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { Button } from "@niloodev/frog-ui";
 import { useIslandsContext } from "@/components/desktop/useIslands";
 import { Win } from "@/components/desktop/Win";
@@ -43,12 +43,13 @@ export function SceneWin({ v, id, order, lang }: { v: Extract<Visual, { kind: "s
   const t = useMemo(() => inLanguage<SceneText>(v, lang), [v, lang]);
   const hydrated = useHydrated();
   const { state, returned, run } = useIslandsContext();
-  const { api, on } = useWm();
+  const { api, on, refit } = useWm();
   const [refused, setRefused] = useState(false);
   const main = useRef<HTMLButtonElement>(null);
   const used = useRef(false);
   const failed = state === "failed", text = !hydrated || refused || failed;
   const hash = visualHash(v);
+  useLayoutEffect(refit, [text, refit]); // the story is much longer than the card: the window has to fit the desk again
 
   // Whoever comes for it (the icon and the terminal of the home, the link on the picture) finds it in front, as soon as
   // its screen is on: the windows of a screen that is off go back to their places.
@@ -80,7 +81,7 @@ export function SceneWin({ v, id, order, lang }: { v: Extract<Visual, { kind: "s
 
   const loading = state === "loading";
   const start = (label: string) => (
-    <Button ref={main} variant="primary" aria-disabled={loading || undefined} onClick={() => ((used.current = true), run())}>
+    <Button ref={main} variant="primary" loading={loading} onClick={() => ((used.current = true), run())}>
       {loading ? t.labels.loading : label}
     </Button>
   );

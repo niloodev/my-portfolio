@@ -23,7 +23,7 @@ type Input = {
   /** The size of something, or nothing when it is hidden. */
   size: (id: PinId) => Box | undefined;
 };
-const GAP = 6;
+const GAP = 12;
 const between = (v: number, low: number, high: number) => Math.max(low, Math.min(high, v));
 
 export function place({ where, room: { w, h }, far, by, marks, size }: Input) {
@@ -31,7 +31,7 @@ export function place({ where, room: { w, h }, far, by, marks, size }: Input) {
   const label = (id: PinId, spot: Spot, gap: number, at?: Placed["at"]) => {
     const box = size(id);
     if (!box) return;
-    const inside = (x: number, y: number) => ({ x: between(x, 4, w - box.w - 4), y: between(y, 8, h - box.h - 8) });
+    const inside = (x: number, y: number) => ({ x: between(x, 8, w - box.w - 8), y: between(y, 8, h - box.h - 8) });
     const free = (p: { x: number; y: number }) => taken.every((o) => p.x >= o.x + o.w + GAP || p.x + box.w + GAP <= o.x || p.y >= o.y + o.h + GAP || p.y + box.h + GAP <= o.y);
     // where it belongs, or the closest place that is free around the ones already there
     const want = inside(where[spot].x - box.w / 2, where[spot].y - box.h - gap);

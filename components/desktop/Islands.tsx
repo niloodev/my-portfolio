@@ -28,6 +28,15 @@ type Game = { scene: Devland; play: Play };
 /** An Esc this soon after an answer was still meant for the card. */
 const CALM = 600;
 
+/** Balanced lines are shorter than the box they were given: the box closes in on them. */
+function hug(e: HTMLElement) {
+  e.style.width = "";
+  if (!e.offsetWidth) return;
+  const css = getComputedStyle(e), text = document.createRange();
+  text.selectNodeContents(e);
+  e.style.width = `${Math.ceil(text.getBoundingClientRect().width + parseFloat(css.paddingLeft) + parseFloat(css.paddingRight)) + 1}px`;
+}
+
 function Card({ card, t, game, fit }: { card: NonNullable<View["card"]>; t: SceneText; game: () => Game | null; fit: () => void }) {
   const { ask, danger, found } = card, c = t.cards[ask];
   const yes = useRef<HTMLButtonElement>(null), bar = useRef<HTMLElement>(null);
@@ -97,6 +106,7 @@ export default function Islands({ v, lang, on, onReady, onFail, onClose, onLeave
     layer.current?.querySelectorAll<HTMLElement>("[data-pin]").forEach((e) => {
       const id = e.dataset.pin as PinId;
       pins.current.set(id, e);
+      if (id === "bubble") hug(e);
       if (e.offsetWidth) sizes.current.set(id, { w: e.offsetWidth, h: e.offsetHeight });
     });
     put();
@@ -221,7 +231,7 @@ export default function Islands({ v, lang, on, onReady, onFail, onClose, onLeave
         </span>
       ))}
       {NAMED.map((id) => (
-        <span key={id} data-pin={`name:${id}`} className="islands__name" hidden={!view.far || (view.end && id === "swamp")}>
+        <span key={id} data-pin={`name:${id}`} className="islands__name" hidden={!view.far || Boolean(view.card) || (view.end && id === "swamp")}>
           {t.names[id]}
         </span>
       ))}
