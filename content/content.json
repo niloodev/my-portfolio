@@ -5585,7 +5585,7 @@
     "at": "what-i-did",
     "kind": "sim",
     "file": "onofre.exe",
-    "source": "Every proposal follows a state machine (proposed, approved, executing, done or failed)... Each approval click has a unique id and counts only once... A separate, deterministic worker executes an action only after an authorized person clicks approve in Slack. The request is made up (fatos-novos.md, I4).",
+    "source": "Every proposal follows a state machine (proposed, approved, executing, done or failed)... Each approval click has a unique id and counts only once... A separate, deterministic worker executes an action only after an authorized person clicks approve in Slack. The request is made up.",
     "note": {
      "en": "Simulation, made-up request: no model, no network.",
      "pt": "Simulação, pedido inventado: sem modelo, sem rede."

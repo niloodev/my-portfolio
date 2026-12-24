@@ -8,17 +8,18 @@ import {
 import { Atlas } from "./blocks";
 import { nature } from "./nature";
 import { type Ask, disk, HOME, memory, type Problem, type Request, START, type World } from "./story";
-import { type Palette, things } from "./things";
+import { NARROW } from "./place";
+import { type IslandId, type Palette, things } from "./things";
 
-export const ISLANDS = ["dev", "tasks", "agents", "swamp"] as const;
-export type IslandId = (typeof ISLANDS)[number];
-export type { Palette };
+const ISLANDS = ["dev", "tasks", "agents", "swamp"] as const satisfies IslandId[];
 /** What the visitor may point at in the scene. */
 export type Pick = Problem | "frog" | "bug" | "duck" | "robot" | "board";
 /** Points that the page may label, in CSS pixels of the canvas. */
-export type Spot = Pick | IslandId | "side" | "feet" | "card" | "window0" | "window1" | "window2" | "window3";
+export type Spot = Pick | "tasks" | "swamp" | "side" | "feet" | "card" | "window0" | "window1" | "window2" | "window3";
 export type Spots = Record<Spot, { x: number; y: number }>;
 
+/** What a change takes off the memory. */
+const weight = (gone: Partial<World>) => memory(START) - memory({ ...START, ...gone });
 const PIXEL = 0.3; // the size of one pixel of texture in the scene
 const IDLE_FPS = 24;
 const FAR = 95, YAW = 0.42;
@@ -38,15 +39,16 @@ const way = (from: Pad, to: Pad): Pad[] => {
   return [];
 };
 
+type Near = Exclude<IslandId, "swamp">;
 /** Where the camera looks when it gets closer: the island and the frog in the same picture. */
-const VIEWS: Record<IslandId, { at: [number, number, number]; dist: number; pitch: number; yaw: number }> = {
+const VIEWS: Record<Near, { at: [number, number, number]; dist: number; pitch: number; yaw: number }> = {
   dev: { at: [-9, 4.6, -6.6], dist: 54, pitch: 0.67, yaw: 0.64 }, agents: { at: [-8.6, 4, 16.6], dist: 56, pitch: 0.4, yaw: 0.36 },
-  tasks: { at: [12.6, 6.8, -6], dist: 56, pitch: 0.38, yaw: 0.2 }, swamp: { at: [14.5, 4, 14], dist: 46, pitch: 0.46, yaw: YAW },
+  tasks: { at: [12.6, 6.8, -6], dist: 56, pitch: 0.38, yaw: 0.2 },
 };
 
 export type Devland = {
-  /** Gets closer to an island, or back to all of them. */
-  focus: (id: IslandId | null) => void;
+  /** Back to all the islands: `go` is what gets closer to one. */
+  far: () => void;
   /** Turns the scene, in radians. */
   turn: (by: number) => void;
   /** Whether the scene may draw at all (its screen is on and the tab is visible). */
@@ -292,15 +294,15 @@ export function createDevland(canvas: HTMLCanvasElement, { palette, still, onPic
   // --- camera and light ---
   const view = { yaw: YAW, pitch: 0.46, dist: FAR, at: new Vector3(0, 1, 0), x: 0, y: 0 };
   const goal = { yaw: YAW, pitch: 0.46, dist: FAR, at: new Vector3(0, 1, 0), x: 0, y: 0 };
-  let near: IslandId | null = null;
+  let near: Near | null = null;
   /** Leaves room for the card: to the right of the frog, or under it on a narrow canvas. */
   const room = () => {
-    const w = canvas.clientWidth, narrow = w < 640, tight = !narrow && w < 1000;
+    const w = canvas.clientWidth, narrow = w < NARROW, tight = !narrow && w < 1000;
     goal.x = near && near !== "tasks" && !narrow ? (tight ? 0.2 : 0.13) : 0;
     goal.dist = near ? VIEWS[near].dist * (!tight ? 1 : near === "agents" ? 1.26 : 1.14) : FAR;
     goal.y = narrow ? (near ? 0.2 : 0.09) : 0;
   };
-  const aim = (id: IslandId | null) => {
+  const aim = (id: Near | null) => {
     const to = id && VIEWS[id];
     near = id;
     now.aimed = time;
@@ -344,7 +346,7 @@ export function createDevland(canvas: HTMLCanvasElement, { palette, still, onPic
   const SPOTS: [Spot, IslandId, number, number, number][] = [
     ["ram", "dev", -4.2, 10.2, -0.4], ["containers", "dev", 5, 8.8, -5.4], ["disk", "dev", -5.4, 5.2, 6.9], ["sessions", "agents", -1.4, 15.2, 2.4],
     ["card", "tasks", COLUMNS[0], 3.4, -1.4], ["duck", "swamp", -2.3, 0.6, 9.9], ["robot", "agents", -4.6, 7.6, 1], ["board", "tasks", 0, 7, -2.4],
-    ["dev", "dev", 0, 0, 12.4], ["tasks", "tasks", 0, 14.6, -2.4], ["agents", "agents", 0, 0, 12.4], ["swamp", "swamp", 7.6, 0, 7.4],
+    ["tasks", "tasks", 0, 14.6, -2.4], ["swamp", "swamp", 7.6, 0, 7.4],
   ];
   const spots = () => {
     const { w, h } = size;
@@ -356,7 +358,7 @@ export function createDevland(canvas: HTMLCanvasElement, { palette, still, onPic
     const all: Partial<Spots> = { side: on(frog.position.clone().add(right).add(new Vector3(0, 5, 0))), frog: on(frog.position.clone().add(new Vector3(0, 6.4, 0))), feet: on(frog.position.clone().add(new Vector3(0, -1.6, 0))), bug: on(bug.position.clone()) };
     for (const [name, id, x, y, z] of SPOTS) all[name] = on(new Vector3(x, y, z).add(islands[id].position));
     windows.forEach(({ g }, i) => (all[`window${i as 0 | 1 | 2 | 3}`] = on(g.position.clone().add(islands.agents.position).add(new Vector3(0, 4 * g.scale.y, 0)))));
-    return all as Spots;
+    return all as Spots; // every Spot is in SPOTS, in the first line of `all` or a window
   };
 
   // --- drawing ---
@@ -406,8 +408,6 @@ export function createDevland(canvas: HTMLCanvasElement, { palette, still, onPic
     });
 
     // the robot works; the idle sessions sleep around it
-    bot.open.visible = true;
-    bot.closed.visible = false;
     windows.forEach((w, i) => {
       if (!now.closed || !w.kept) w.g.position.y = w.from.y + shake * Math.sin(t * 1.5 + i * 1.4) * 0.3 * more("sessions");
       if (w.kept) w.kept.visible = now.closed;
@@ -559,7 +559,7 @@ export function createDevland(canvas: HTMLCanvasElement, { palette, still, onPic
     });
   };
   /** The camera leaves a little after the last jump, so the frog is always in the picture. */
-  const travel = async (to: Pad, view: IslandId | null, turn = true) => {
+  const travel = async (to: Pad, view: Near | null, turn = true) => {
     if (on === to) aim(view);
     for (const p of still ? (on === to ? [] : [to]) : way(on, to)) {
       await hop(p, p === to ? () => aim(view) : undefined);
@@ -708,7 +708,7 @@ export function createDevland(canvas: HTMLCanvasElement, { palette, still, onPic
   };
 
   return {
-    focus: aim,
+    far: () => aim(null),
     turn(by) {
       goal.yaw += by;
       wake();
@@ -772,11 +772,11 @@ export function createDevland(canvas: HTMLCanvasElement, { palette, still, onPic
       } else if (ask === "stop") {
         for (const i of [0, 1, 2]) {
           await stopOne(i);
-          await slide(0.22, { memory: now.memory - 0.2 / 3 });
+          await slide(0.22, { memory: now.memory - weight({ containers: false }) / 3 });
         }
         await relief();
       } else if (ask === "close") {
-        const w = now.memory - 0.2;
+        const w = now.memory - weight({ idle: false });
         now.closed = true;
         await Promise.all([
           slide(1, { memory: w }),

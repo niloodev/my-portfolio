@@ -5,8 +5,9 @@
 // every frame, so their places are written straight to the elements, never kept in state.
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { prefersReduced } from "@/hooks/env";
+import { holdable } from "@/lib/devland/hold";
 import { type Box, NAMED, type PinId, place, SECRETS } from "@/lib/devland/place";
-import { createPlay, EMPTY, holdable, type Play, type View } from "@/lib/devland/play";
+import { createPlay, EMPTY, type Play, type View } from "@/lib/devland/play";
 import { createDevland, type Devland, type Spots } from "@/lib/devland/scene";
 import { HOME, type Problem, PROBLEMS } from "@/lib/devland/story";
 import { inLanguage, type SceneData, type SceneText } from "@/lib/devland/text";
@@ -26,7 +27,7 @@ export type IslandsProps = {
 };
 type Game = { scene: Devland; play: Play };
 /** An Esc this soon after an answer was still meant for the card. */
-const CALM = 600;
+const ESC_CALM = 600;
 
 /** Balanced lines are shorter than the box they were given: the box closes in on them. */
 function hug(e: HTMLElement) {
@@ -183,7 +184,7 @@ export default function Islands({ v, lang, on, onReady, onFail, onClose, onLeave
       if (card) {
         if (e.key === "Escape") answer(false);
         else if (e.key === "1" && !card.danger) answer(true);
-      } else if (e.key === "Escape" && performance.now() - answered.current > CALM) now.current.onClose();
+      } else if (e.key === "Escape" && performance.now() - answered.current > ESC_CALM) now.current.onClose();
     };
     document.addEventListener("keydown", key);
     return () => document.removeEventListener("keydown", key);
@@ -243,7 +244,7 @@ export default function Islands({ v, lang, on, onReady, onFail, onClose, onLeave
           {text}
         </span>
       ))}
-      <button data-pin="feed" type="button" className="islands__chip islands__feed" hidden={!view.feed} onClick={() => game.current?.play.feed()}>
+      <button data-pin="feed" type="button" className="islands__chip" hidden={!view.feed} onClick={() => game.current?.play.feed()}>
         {t.labels.feed}
       </button>
       {card ? (

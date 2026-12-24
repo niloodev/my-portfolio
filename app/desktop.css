@@ -303,7 +303,7 @@
 @media (prefers-reduced-motion: no-preference) {
   .islands.is-on { transition: opacity 320ms var(--frog-ease-out) 120ms; }
   .ask { animation: ask-in 160ms var(--frog-ease-out); }
-  .ask:not(.is-danger) .ask__yes { animation: ask-ready 600ms step-end; }
+  .ask:not(.is-danger) .ask__yes { animation: ask-ready 600ms step-end; } /* the same time as CALM in lib/devland/play.ts */
 }
 @keyframes ask-in { from { scale: .94; } } /* never from nothing: on a slow computer the card must be there at once */
 @keyframes ask-ready { from { opacity: .5; } }

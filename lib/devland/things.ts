@@ -5,7 +5,7 @@ import { type Atlas, type Face, grain, hash, type Paint, pick, plain, Sheet } fr
 
 /** A color of the design system by its token name (--frog-<name>): the lights and the screens. */
 export type Palette = (token: string) => string;
-export type Theme = "dev" | "tasks" | "agents" | "swamp";
+export type IslandId = "dev" | "tasks" | "agents" | "swamp";
 
 const at = <T extends Group>(o: T, x: number, y: number, z: number) => {
   o.position.set(x, y, z);
@@ -15,7 +15,7 @@ const SKIN = ["#6cc774", "#75d07d", "#7fd986", "#6cc774", "#88e08e"], SHADE = ["
 const INK = "#14201a", CHEEK = "#e58ab8";
 const DIRT = ["#8d6e55", "#987860", "#80634c", "#a5866c"], STONE = ["#80868e", "#8b9199", "#757b83", "#979da5"], SAND = ["#b59a68", "#c2a874", "#a88d5c"], WOOD = ["#9a7448", "#a67f51", "#8d693f"], DARK = ["#33393f", "#3a4148", "#2d3338"];
 const WATER = ["#3b78cf", "#4484da", "#3b78cf", "#5596e6"], VINE = ["#4f9a45", "#5fae52", "#458a3d"];
-const TOPS: Record<Theme, string[]> = {
+const TOPS: Record<IslandId, string[]> = {
   dev: ["#7db36a", "#88bf74", "#74a962", "#94ca80"],
   tasks: ["#d0a94e", "#dbb65c", "#c49c43", "#e5c36e"],
   agents: ["#5f9fa8", "#6aabb4", "#55929b", "#7ab9c0"],
@@ -23,7 +23,7 @@ const TOPS: Record<Theme, string[]> = {
 };
 
 /** Where other things stand on each island, in pixels: x, z and how far the small plants stay. */
-const TAKEN: Record<Theme, [number, number, number][]> = {
+const TAKEN: Record<IslandId, [number, number, number][]> = {
   dev: [[17, 10, 14], [17, -18, 14], [-22, 19, 14], [-14, -1, 18], [37, 9, 8], [0, 37, 8], [34, -4, 8], [-25, -24, 10], [-1, -29, 7]],
   tasks: [[25, 13, 9], [32, 3, 7], [18, 21, 8], [-14, 27, 11], [-35, 9, 8], [17, 35, 8], [-26, 18, 5], [24, -8, 5], [-24, -8, 5]],
   agents: [[22, 15, 13], [6, 19, 12], [-27, -17, 9], [-15, -22, 10], [-15, 3, 13], [37, 2, 8], [0, -35, 8], [11, -15, 20]],
@@ -31,14 +31,14 @@ const TAKEN: Record<Theme, [number, number, number][]> = {
 };
 
 /** Blocks of ground that must be there: under what stands near the edge, and where the bridges land. */
-const FIRM: Record<Theme, [number, number][]> = {
+const FIRM: Record<IslandId, [number, number][]> = {
   dev: [[3, -4], [3, -3], [2, -4], [-4, -3], [-4, -4], [-3, -4], [-4, 2], [-3, 2], [4, 0], [4, 1], [-1, 3], [0, 3]],
   tasks: [[1, 3], [2, 3], [2, 2], [-5, 0], [-5, 1], [-2, 3], [-3, 3], [4, 0]],
   agents: [[3, 2], [3, 1], [-4, -3], [-3, -3], [4, -1], [4, 0], [-1, -4], [0, -4]],
   swamp: [[-4, -3], [-5, -3], [-5, -1], [-5, 0], [1, -4], [2, -4], [4, 0]],
 };
 /** Blocks taken out so that a bridge has somewhere to start. */
-const NOTCH: Record<Theme, [number, number][]> = { dev: [[-1, 4], [0, 4]], tasks: [[1, 4], [2, 4]], agents: [[-1, -5], [0, -5]], swamp: [[1, -5], [2, -5]] };
+const NOTCH: Record<IslandId, [number, number][]> = { dev: [[-1, 4], [0, 4]], tasks: [[1, 4], [2, 4]], agents: [[-1, -5], [0, -5]], swamp: [[1, -5], [2, -5]] };
 
 export function things(atlas: Atlas, color: Palette) {
   const sheet = () => new Sheet(atlas);
@@ -169,7 +169,7 @@ export function things(atlas: Atlas, color: Palette) {
   }
 
   /** A floating island of blocks of 8 pixels, about 80 wide, with its ground at y = 0. */
-  function island(theme: Theme) {
+  function island(theme: IslandId) {
     const B = 8, N = 5, seed = theme.length * 3 + theme.charCodeAt(0), pond = theme === "swamp";
     // the stream: blocks taken out of the ground, and the banks that hold it up to the edge
     const side = theme === "dev", among = (list: [number, number][], x: number, z: number) => list.some(([a, b]) => a === x && b === z);
@@ -243,7 +243,7 @@ export function things(atlas: Atlas, color: Palette) {
     return s.mesh();
   }
   /** A piece of ground that floats by itself. */
-  function rock(theme: Theme, i: number) {
+  function rock(theme: IslandId, i: number) {
     const w = 8 + (i % 3) * 4;
     return sheet().box(0, 0, 0, w, 3, w - 2, grain(TOPS[theme], i)).box(0, -5, 0, w, 5, w - 2, grain(DIRT, i)).box(1, -10, 0, w - 4, 5, w - 5, grain(STONE, i)).box(0, -13, 0, w - 7, 3, w - 7, grain(STONE, i + 1)).box(-w / 4, 3, 1, 1, 3, 1, plain(TOPS[theme][3])).mesh();
   }
@@ -382,16 +382,16 @@ export function things(atlas: Atlas, color: Palette) {
   /** The agent of code: a robot with a screen for a face. */
   function robot() {
     const root = new Group(), head = new Group(), SHELL = ["#c9d0d8", "#d4dae1", "#bcc4cd"], SUIT = ["#4a83dd", "#5490ea", "#3f76cd"];
-    const face = (awake: boolean): Paint => (f, u, v, w, h) => {
+    const face: Paint = (f, u, v, w, h) => {
       if (f !== "pz") return v === 0 ? "#98a1ab" : pick(SHELL, hash(u, v, 1));
       if (u === 0 || u === w - 1 || v === 0 || v === h - 1) return pick(SHELL, hash(u, v, 2));
       const eye = (u >= 3 && u <= 4) || (u >= w - 5 && u <= w - 4);
-      if (eye && (awake ? v >= 5 && v <= 7 : v === 5)) return GREEN;
-      return awake && v === 3 && u >= 6 && u <= w - 7 ? GREEN : SCREEN;
+      if (eye && v >= 5 && v <= 7) return GREEN;
+      return v === 3 && u >= 6 && u <= w - 7 ? GREEN : SCREEN;
     };
-    const open = sheet().box(0, 0, 0, 16, 12, 12, face(true)).mesh(), closed = sheet().box(0, 0, 0, 16, 12, 12, face(false)).mesh();
+    const screen = sheet().box(0, 0, 0, 16, 12, 12, face).mesh();
     const ears = sheet().box(-8.8, 4, 0, 2, 5, 5, plain("#98a1ab")).box(8.8, 4, 0, 2, 5, 5, plain("#98a1ab")).box(0, 12, 0, 1, 4, 1, plain("#98a1ab")).box(0, 16, 0, 3, 3, 3, plain(AMBER), true).mesh();
-    head.add(open, closed, ears);
+    head.add(screen, ears);
     const body = sheet()
       .box(0, 4, 0, 12, 9, 8, (f, u, v, w) => (f === "pz" && v >= 3 && v <= 6 && u >= 3 && u < w - 3 ? (v === 5 && u % 2 ? GREEN : DARK[0]) : pick(SUIT, hash(u, v, 3))))
       .box(-3, 0, 0, 4, 4, 5, grain(DARK, 1)).box(3, 0, 0, 4, 4, 5, grain(DARK, 2)).mesh();
@@ -401,7 +401,7 @@ export function things(atlas: Atlas, color: Palette) {
       return arm;
     });
     root.add(body, at(head, 0, 13, 0));
-    return { root, head, open, closed, arms };
+    return { root, head, arms };
   }
   function terminal() {
     return sheet()

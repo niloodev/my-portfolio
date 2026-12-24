@@ -30,7 +30,7 @@ const answer = async (page: Page, title: string, yes: boolean) => {
   const button = card.locator(".ask__yes"), danger = await card.evaluate((e) => e.classList.contains("is-danger"));
   await button.click();
   if (!danger) return;
-  await expect(button).toContainText("Press again");
+  await expect(button).toContainText(/Press again|Aperte de novo/);
   await page.waitForTimeout(600);
   await button.click();
 };
@@ -68,6 +68,18 @@ test("the whole story: every problem solved, and the last yes opens the technica
   await expect(page.locator(".screen.is-on")).toContainText("A CPU renderer by default");
   await expect(page.locator(".screen.is-on")).not.toHaveAttribute("inert", "");
   await expect.poll(() => page.evaluate(() => location.hash)).toBe("#technical-decisions");
+});
+
+test("in Portuguese the last yes opens the same section, by its own address", async ({ page }) => {
+  const islands = await start(page, "/pt/projects/frog-devland#devland-3d", "Rodar");
+  for (const problem of [/RAM no talo/, /Disco cheio/, /5 terminais abertos/]) {
+    await islands.getByRole("button", { name: problem }).click(SLOW);
+    await answer(page, "Rodar este comando?", true);
+  }
+  await answer(page, "Usar esta ferramenta?", false);
+  await answer(page, "Arrumar este site?", true);
+  await expect(islands).toHaveCount(0, SLOW);
+  await expect.poll(() => page.evaluate(() => location.hash)).toBe("#decisoes-tecnicas");
 });
 
 test("the keyboard alone, in Portuguese: the card takes the focus, and closing gives it back", async ({ page }) => {
@@ -196,6 +208,14 @@ test("without WebGL the windows stay and the story is text", async ({ page }) =>
   await expect(win).toContainText("didn't open in this browser");
   await expect(win).toContainText("npm cache");
   await expect(page.locator(".islands")).toHaveCount(0);
+});
+
+test("when the browser takes WebGL away the windows come back, with the story in text", async ({ page }) => {
+  const islands = await start(page);
+  await islands.locator("canvas").evaluate((c: HTMLCanvasElement) => c.getContext("webgl2")!.getExtension("WEBGL_lose_context")!.loseContext());
+  await expect(islands).toHaveCount(0, SLOW);
+  await expect(page.locator(".screen.is-on .win--scene")).toContainText("didn't open in this browser");
+  await expect(page.locator(".screen.is-on")).not.toHaveAttribute("inert", "");
 });
 
 test.describe("without JavaScript", () => {

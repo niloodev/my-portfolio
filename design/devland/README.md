@@ -4,6 +4,7 @@ The visitor picks a problem of a choking computer, the frog goes there, and noth
 
 - `lib/devland/story.ts`: what can happen. Pure.
 - `lib/devland/play.ts`: the order of things, and what the page shows. No DOM.
+- `lib/devland/hold.ts`: the button that has to be held.
 - `lib/devland/place.ts`: where labels, balloon and card go. Pure.
 - `lib/devland/scene.ts`, `nature.ts`, `things.ts`, `blocks.ts`: the drawing.
 - `components/visuals/Scene.tsx`: the window that asks for permission. `components/desktop/Islands.tsx`: the scene over the desk.
@@ -13,6 +14,7 @@ The visitor picks a problem of a choking computer, the frog goes there, and noth
 
 ```sh
 npx rolldown design/devland/check.ts --file design/devland/check.js
+python3 -m http.server 3305 -d design/devland   # in another terminal
 node design/devland/check.mjs
 ```
 

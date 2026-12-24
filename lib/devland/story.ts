@@ -12,7 +12,7 @@ export const HOME = { ram: "dev", containers: "dev", disk: "dev", sessions: "age
 export type World = { wsl: boolean; containers: boolean; cache: boolean; idle: boolean; noted: boolean };
 export type Phase = "free" | "looking" | "asking" | "doing" | "end" | "left";
 export type State = { world: World; phase: Phase; at: Problem | null; ask: Request | null };
-export type Action = { go: Problem } | "looked" | "yes" | "no" | "done" | "enough" | "offer" | "again";
+export type Action = { go: Problem } | "looked" | "yes" | "no" | "done" | "enough" | "offer";
 
 export const ASKS: Record<Problem, Ask[]> = { ram: ["shutdown"], containers: ["stop"], disk: ["clean"], sessions: ["close", "note"] };
 /** Asks that the app takes as dangerous: the visitor has to hold the button. */
@@ -60,7 +60,5 @@ export function reduce(s: State, action: Action): State {
       return s.phase === "asking" ? onward(s) : s;
     case "done":
       return s.phase === "doing" ? onward(s) : s;
-    case "again":
-      return initial;
   }
 }

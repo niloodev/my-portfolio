@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { type Box, NARROW, type PinId, place } from "@/lib/devland/place";
 import type { Spot, Spots } from "@/lib/devland/scene";
 
-const SPOTS: Spot[] = ["ram", "containers", "disk", "sessions", "frog", "bug", "duck", "robot", "board", "dev", "tasks", "agents", "swamp", "side", "feet", "card", "window0", "window1", "window2", "window3"];
+const SPOTS: Spot[] = ["ram", "containers", "disk", "sessions", "frog", "bug", "duck", "robot", "board", "tasks", "swamp", "side", "feet", "card", "window0", "window1", "window2", "window3"];
 /** Always the same "random" points. */
 const points = (seed: number, room: Box) => {
   const next = () => (seed = (seed * 16807) % 2147483647) / 2147483647;

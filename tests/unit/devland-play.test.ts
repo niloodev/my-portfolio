@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { createPlay, HOLD, holdable, type View, type Words } from "@/lib/devland/play";
+import { HOLD, holdable } from "@/lib/devland/hold";
+import { createPlay, type View, type Words } from "@/lib/devland/play";
 import type { Devland } from "@/lib/devland/scene";
 
 const words: Words = {
@@ -14,7 +15,7 @@ function stage() {
   vi.spyOn(performance, "now").mockImplementation(() => clock);
   const later = <T>(v: T) => new Promise<T>((done) => going.push(() => done(v)));
   const scene = {
-    set: vi.fn(() => { going = []; boxes = 6; }), focus: vi.fn(), freeze: vi.fn(), talk: vi.fn(), hint: vi.fn(),
+    set: vi.fn(() => { going = []; boxes = 6; }), far: vi.fn(), freeze: vi.fn(), talk: vi.fn(), hint: vi.fn(),
     wait: () => later(undefined), go: vi.fn(() => later(undefined)), scan: () => later(undefined), act: vi.fn(() => later(undefined)),
     eat: vi.fn(() => later(--boxes > 0)), react: () => later(undefined), cheer: () => later(undefined), look: () => later(undefined), pet: () => later(undefined), snap: () => later(undefined),
   };
@@ -61,7 +62,7 @@ describe("devland.3d play", () => {
     void play.pick(secret);
     await tick(6);
     expect(view()).toMatchObject({ bubble: null, far: true, problems: ["ram", "disk", "sessions"] });
-    expect(scene.focus).toHaveBeenLastCalledWith(null);
+    expect(scene.far).toHaveBeenCalledTimes(2);
   });
 
   it("still answers after starting again in the middle of anything", async () => {
@@ -78,6 +79,20 @@ describe("devland.3d play", () => {
         await tick(6);
         expect(view().card?.ask).toBe("stop");
       }
+  });
+
+  it("says that the containers went down with WSL only when they were still up", async () => {
+    for (const [first, bubble] of [[false, "both"], [true, "off"]] as const) {
+      const { play, tick, view } = stage(), solve = async (p: "containers" | "ram") => {
+        void play.go(p);
+        await tick(6);
+        void play.answer(true);
+        await tick(p === "ram" ? 1 : 12);
+      };
+      if (first) await solve("containers");
+      await solve("ram");
+      expect(view().bubble).toBe(bubble);
+    }
   });
 
   it("goes to a problem picked during a secret as soon as it ends", async () => {

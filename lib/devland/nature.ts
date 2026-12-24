@@ -2,25 +2,25 @@
 // and the small cubes that never stop (drops, fireflies, leaves, steam). All of it is a function of the time.
 import { BoxGeometry, Color, type Group, InstancedMesh, MeshBasicMaterial, MeshStandardMaterial, Object3D, Vector3 } from "three";
 import { hash } from "./blocks";
-import type { Theme, things } from "./things";
+import type { IslandId, things } from "./things";
 
-type Put = (id: Theme, o: Group, x: number, y: number, z: number, turn?: number) => Group;
-type Mote = { on: Theme; color: string; at: (t: number, to: Vector3) => number };
+type Put = (id: IslandId, o: Group, x: number, y: number, z: number, turn?: number) => Group;
+type Mote = { on: IslandId; color: string; at: (t: number, to: Vector3) => number };
 
-const BRIDGES: [Theme, number, number, Theme, number, number][] = [
+const BRIDGES: [IslandId, number, number, IslandId, number, number][] = [
   ["dev", 11.7, 2.6, "tasks", -11.7, 2.6],
   ["agents", 11.7, 0.6, "swamp", -11.7, 0.6],
   ["dev", 0, 9.4, "agents", 0, -9.4],
   ["tasks", 4.8, 9.4, "swamp", 4.8, -9.4],
 ];
-const ROCKS: [Theme, number, number, number][] = [
+const ROCKS: [IslandId, number, number, number][] = [
   ["dev", -13.5, -3, 6], ["tasks", 12.6, -8, 5], ["tasks", 13, 2, -9],
   ["agents", -14, 1, -4], ["agents", 4, -8, 14], ["swamp", 12.6, -8, 4], ["swamp", 14.6, 1.5, -1],
 ];
 const PLANKS = 7;
 const FOAM = ["#e8f4ff", "#a9cffa", "#c9e3ff"];
 
-export function nature(make: ReturnType<typeof things>, put: Put, islands: Record<Theme, Group>, PIXEL: number) {
+export function nature(make: ReturnType<typeof things>, put: Put, islands: Record<IslandId, Group>, PIXEL: number) {
   const ghost = new Object3D();
 
   const rocks = ROCKS.map(([id, x, y, z], i) => ({ g: put(id, make.rock(id, i), x, y, z, i), y }));
@@ -74,7 +74,7 @@ export function nature(make: ReturnType<typeof things>, put: Put, islands: Recor
   };
 
   const motes: Mote[] = [];
-  const some = (count: number, on: Theme, colors: string[], at: (i: number, r: (n: number) => number) => Mote["at"]) => {
+  const some = (count: number, on: IslandId, colors: string[], at: (i: number, r: (n: number) => number) => Mote["at"]) => {
     for (let i = 0; i < count; i++) motes.push({ on, color: colors[i % colors.length], at: at(i, (n) => hash(i + 1, n, on.length)) });
   };
   // drops that leave the two waterfalls

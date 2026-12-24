@@ -3,7 +3,7 @@ import type { T } from "@/lib/content/types";
 import type { Lang } from "@/lib/site";
 import type { SECRETS } from "./place";
 import type { Words } from "./play";
-import type { IslandId } from "./scene";
+import type { IslandId } from "./things";
 import type { Problem, Request } from "./story";
 
 export type Localized<W> = W extends string ? T : { [K in keyof W]: Localized<W[K]> };

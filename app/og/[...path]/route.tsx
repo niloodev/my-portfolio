@@ -5,7 +5,7 @@ import { content } from "@/lib/content";
 import { scaleSvg } from "@/lib/brand";
 import { OG_SIZE, ogImagePath } from "@/lib/seo";
 
-// One Open Graph image per page and language (36), from the page's og_image_text. Built at build time.
+// One Open Graph image per page and language, from the page's og_image_text. Built at build time.
 export const dynamicParams = false;
 
 const byPath = () => new Map(Object.values(content.pages).map((p) => [ogImagePath(p), p]));
