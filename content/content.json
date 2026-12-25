@@ -464,7 +464,7 @@
    "intro": [
     {
      "t": "p",
-     "text": "Open source projects by Ezequiel Nilo (niloodev), all on [GitHub](https://github.com/niloodev) and most under the MIT license: a React design system on npm (`@niloodev/frog-ui`), the MCP server of this site (niloo-mcp), two local ones in Rust (frog-devland and vee), a real-time tabletop RPG app, how I work with AI coding agents (written down as a handbook) and Lycaria, the game where I moved from PHP into SPAs and Node.js. I build them on my own time, mostly tools I use every day."
+     "text": "Open source projects by Ezequiel Nilo (niloodev), all on [GitHub](https://github.com/niloodev) and most under the MIT license: a React design system on npm (`@niloodev/frog-ui`), the MCP server of this site (niloo-mcp), two local ones in Rust (frog-devland and vee), a real-time tabletop RPG app, a block-based page builder, how I work with AI coding agents (written down as a handbook) and Lycaria, the game where I moved from PHP into SPAs and Node.js. I build them on my own time, mostly tools I use every day."
     }
    ],
    "sections": [
@@ -534,7 +534,7 @@
     }
    ],
    "lastmod": "2026-12-24",
-   "md": "# Open source projects\n\nOpen source projects by Ezequiel Nilo (niloodev), all on [GitHub](https://github.com/niloodev) and most under the MIT license: a React design system on npm (`@niloodev/frog-ui`), the MCP server of this site (niloo-mcp), two local ones in Rust (frog-devland and vee), a real-time tabletop RPG app, how I work with AI coding agents (written down as a handbook) and Lycaria, the game where I moved from PHP into SPAs and Node.js. I build them on my own time, mostly tools I use every day.\n\n## Featured\n\n### [frog-ui](/projects/frog-ui)\nA retro terminal design system for React, published on npm as `@niloodev/frog-ui`. 100 components, zero runtime dependencies, and 447 Storybook stories that each run an axe accessibility check.\n\n### [niloo-mcp](/projects/niloo-mcp)\nThe public MCP server of this portfolio: connect an AI agent to `https://www.niloo.dev/mcp` and ask it about my work. 6 read-only tools, no login, and the contact one only writes a draft.\n\n### [frog-devland](/projects/frog-devland)\nA native Windows 11 dev dashboard in Rust, with WSL, Docker, Android emulators, a kanban board and AI agent sessions, plus a local MCP server with 37 tools. With only the Dev panel open, it uses 25.5 MB of private memory (40.6 MB with the kanban and MCP server on; measured in December 2026, before version 1.0).\n\n### [magista-rpg](/projects/magista-rpg)\nA self-hosted, real-time tabletop RPG app: server-side dice rolls, a WebGL battle map with custom GPU effects, and WCAG 2.1 AA with full keyboard support.\n\n### [Lycaria](/projects/lycaria)\nThe turn-based online game where I moved from PHP into single-page apps, Node.js and npm: my technical-school final project, with a Colyseus server, an Electron launcher and a Unity client.\n\n## Also open source\n\n- **[vee](/projects/vee)**: a local-first media and games journal for Windows, with a key-protected MCP server. Its look became frog-ui, and today it runs on it.\n- **[blocari-cms](/projects/blocari-cms)**: a block-based page builder on Next.js and Puck that runs as a full CMS or on top of an existing API.\n- **[tadpole-kit](/projects/tadpole-kit)**: how I work with AI coding agents, written down: I decide and validate, agents build and review.\n\nLooking for work done for companies and clients? See the [case studies](/work)."
+   "md": "# Open source projects\n\nOpen source projects by Ezequiel Nilo (niloodev), all on [GitHub](https://github.com/niloodev) and most under the MIT license: a React design system on npm (`@niloodev/frog-ui`), the MCP server of this site (niloo-mcp), two local ones in Rust (frog-devland and vee), a real-time tabletop RPG app, a block-based page builder, how I work with AI coding agents (written down as a handbook) and Lycaria, the game where I moved from PHP into SPAs and Node.js. I build them on my own time, mostly tools I use every day.\n\n## Featured\n\n### [frog-ui](/projects/frog-ui)\nA retro terminal design system for React, published on npm as `@niloodev/frog-ui`. 100 components, zero runtime dependencies, and 447 Storybook stories that each run an axe accessibility check.\n\n### [niloo-mcp](/projects/niloo-mcp)\nThe public MCP server of this portfolio: connect an AI agent to `https://www.niloo.dev/mcp` and ask it about my work. 6 read-only tools, no login, and the contact one only writes a draft.\n\n### [frog-devland](/projects/frog-devland)\nA native Windows 11 dev dashboard in Rust, with WSL, Docker, Android emulators, a kanban board and AI agent sessions, plus a local MCP server with 37 tools. With only the Dev panel open, it uses 25.5 MB of private memory (40.6 MB with the kanban and MCP server on; measured in December 2026, before version 1.0).\n\n### [magista-rpg](/projects/magista-rpg)\nA self-hosted, real-time tabletop RPG app: server-side dice rolls, a WebGL battle map with custom GPU effects, and WCAG 2.1 AA with full keyboard support.\n\n### [Lycaria](/projects/lycaria)\nThe turn-based online game where I moved from PHP into single-page apps, Node.js and npm: my technical-school final project, with a Colyseus server, an Electron launcher and a Unity client.\n\n## Also open source\n\n- **[vee](/projects/vee)**: a local-first media and games journal for Windows, with a key-protected MCP server. Its look became frog-ui, and today it runs on it.\n- **[blocari-cms](/projects/blocari-cms)**: a block-based page builder on Next.js and Puck that runs as a full CMS or on top of an existing API.\n- **[tadpole-kit](/projects/tadpole-kit)**: how I work with AI coding agents, written down: I decide and validate, agents build and review.\n\nLooking for work done for companies and clients? See the [case studies](/work)."
   },
   "/projects/blocari-cms": {
    "slug": "/projects/blocari-cms",
@@ -677,7 +677,7 @@
      ]
     }
    ],
-   "lastmod": "2026-12-16",
+   "lastmod": "2026-12-24",
    "md": "# blocari-cms: an open source, block-based page builder\n\nblocari-cms is an open source CMS I built to create and edit pages visually: drag blocks onto a canvas, edit in place, publish. The same Next.js and Puck front end runs as a complete CMS with its own MongoDB, or as a visual editor on top of an existing API. Personal project, released as 1.0.0 under the MIT license.\n\n[GitHub](https://github.com/niloodev/blocari-cms)\n\nBy Ezequiel Nilo (niloodev).\n\n## Why it exists\n\nI wanted one editor that works as a full CMS for a small site or on top of an API that already exists, with block sets that change per project, from a single codebase.\n\n## Technical decisions\n\n### Two modes from one variable\nA single `TYPE` variable, matched by Docker Compose profiles, switches between `standalone` (the full app with a local MongoDB) and `api` (only the front end, reading and writing through an external API, with no database of its own).\n\n### Adapters for outside data\nEach adapter maps an external data source to reusable elements in the CMS's dynamic routes, so pages can mix their own blocks with content from another system.\n\n### Block sets\nBlocks are grouped in sets. The generic set ships with nine blocks (hero, section header, feature card, showcase, button, badge, typography, flex and wrapper), and a project can bring its own set instead.\n\n### The editor follows the design tokens\nThe Puck visual editor is patched so its colors come from the same HeroUI tokens as the site, which keeps the editor and the published page visually consistent.\n\n### Atomic Design with suffixed files\nComponents follow Atomic Design, with suffixed files (`.hook`, `.types` and others) next to each component. This is where that pattern started; my handbook [tadpole-kit](/projects/tadpole-kit) cites blocari-cms as its origin.\n\n## Also built in\n\n- Image upload straight from the editor, with a built-in gallery.\n- Database backup and restore scripts.\n- Husky runs the test suite before every commit.\n\n## By the numbers\n\n- **9 blocks** in the generic set.\n- **395 tests**.\n- **2 run modes** from the same code.\n\n## Stack\n\nNext 15 (App Router, Server Actions) · React 19 · TypeScript · Puck · Styled Components · HeroUI · Tailwind · MongoDB (Mongoose) · React Hook Form · Zod · Vitest · Docker\n\n## Related\n\n- [Nextpress](/work/nextpress-headless-wordpress): the headless WordPress and Next.js stack I created from scratch.\n- [Cheesecake Labs: MCP server on Payload CMS](/work/cheesecake-labs-payload-mcp): block-based pages in production, edited by a marketing team.\n- [tadpole-kit](/projects/tadpole-kit): how I work with AI coding agents, written down; it cites blocari-cms as the origin of its file pattern."
   },
   "/projects/frog-devland": {
@@ -856,7 +856,7 @@
    "intro": [
     {
      "t": "p",
-     "text": "`@niloodev/frog-ui` is a retro terminal design system for React that I designed, built and publish on npm. It's for React developers on Vite, Next or Tauri, with or without Tailwind. It has 100 components, zero runtime dependencies and an accessibility check on every story. Version 0.4.0, MIT license. My desktop app [vee](/projects/vee) is its first user."
+     "text": "`@niloodev/frog-ui` is a retro terminal design system for React that I designed, built and publish on npm. It's for React developers on Vite, Next or Tauri, with or without Tailwind. It has 100 components, zero runtime dependencies and an accessibility check on every story. Version 0.4.1, MIT license. My desktop app [vee](/projects/vee) is its first user."
     },
     {
      "t": "p",
@@ -974,8 +974,8 @@
      ]
     }
    ],
-   "lastmod": "2026-12-16",
-   "md": "# frog-ui: a retro terminal design system for React\n\n`@niloodev/frog-ui` is a retro terminal design system for React that I designed, built and publish on npm. It's for React developers on Vite, Next or Tauri, with or without Tailwind. It has 100 components, zero runtime dependencies and an accessibility check on every story. Version 0.4.0, MIT license. My desktop app [vee](/projects/vee) is its first user.\n\n[Docs and showcase](https://frog-ui.niloo.dev) · [Storybook](https://frog-ui.niloo.dev/storybook/) · [GitHub](https://github.com/niloodev/frog-ui) · [npm](https://www.npmjs.com/package/@niloodev/frog-ui)\n\nBy Ezequiel Nilo (niloodev).\n\n## Why it exists\n\nThe phosphor-green terminal look started inside vee. I wanted it reusable in any React project without forcing Tailwind on anyone and without a runtime that grows over time. So I pulled it out into a package, then moved vee onto that package. Everything vee missed became a numbered task, and those tasks became versions 0.2.0 to 0.4.0.\n\n## Technical decisions\n\n### The browser first, dependencies never\nDialogs use the native `<dialog>` with `showModal()`, the other overlays use `popover`, and the accordion uses `<details>`. The browser handles focus trapping, focus return and the top layer, with no portal, and closed accordion text still shows up in the page's own search.\n\n### Plain CSS, Tailwind optional\nStyles are plain CSS with tokens inside cascade layers, so they work in any React project. A Tailwind v4 theme ships as an extra file, and the accent color switches with a single `data-accent` attribute.\n\n### Size budgets that fail the build\nCI measures four budgets: zero dependencies, the `Button` under 1.5 KB gzip (measured 0.7 KB), all the JavaScript under 60 KB (measured 57.3 KB) and `styles.css` under 32 KB (measured 29.3 KB). Going over breaks the build.\n\n### Dates as plain text\nCalendar and DatePicker take dates as `YYYY-MM-DD` strings. With a `Date` object, the day changes depending on the time zone of whoever opens the page.\n\n### Made for AI agents too\nA handbook and a Claude Code skill ship inside the npm package, because the agent of whoever installs it looks in `node_modules`. The showcase also publishes an `llms.txt`.\n\n### Releases only from a tag\nAfter 0.1.0, a version only goes out from a git tag, through npm Trusted Publishing (OIDC), after CI checks that the tag matches `package.json` and that the changelog has the dated entry.\n\n## By the numbers\n\n- **100 components**: 41 atoms, 55 molecules and 4 organisms, plus 11 hooks.\n- **447 stories**, each one tested end to end: an axe check across the accent colors, no overflow at 320, 768 and 1280 px, and nothing animating under reduced motion.\n- **412 unit tests**, and contrast tested for every token pair (text and accent at 4.5:1 or more).\n- **A virtual DataTable with 100,000 rows** that opens, scrolls, sorts and keeps keyboard focus.\n- **Charts with a table view**, always, and a series palette checked for color blindness.\n- **WCAG 2.2 AA** as the target, including keyboard, reduced motion and Windows high contrast.\n\n## Stack\n\nReact 19 · TypeScript 6 (strict) · CSS cascade layers · Tailwind v4 theme (optional) · tsdown · Lightning CSS · Vite 8 · Storybook 11 · Vitest · Playwright · axe\n\n## Related\n\n- [vee](/projects/vee): where the look started, and frog-ui's first user.\n- [tadpole-kit](/projects/tadpole-kit): the agent setup and reviewers frog-ui was built with.\n- [frog-devland](/projects/frog-devland): the other frog, a Windows 11 dev dashboard in Rust."
+   "lastmod": "2026-12-24",
+   "md": "# frog-ui: a retro terminal design system for React\n\n`@niloodev/frog-ui` is a retro terminal design system for React that I designed, built and publish on npm. It's for React developers on Vite, Next or Tauri, with or without Tailwind. It has 100 components, zero runtime dependencies and an accessibility check on every story. Version 0.4.1, MIT license. My desktop app [vee](/projects/vee) is its first user.\n\n[Docs and showcase](https://frog-ui.niloo.dev) · [Storybook](https://frog-ui.niloo.dev/storybook/) · [GitHub](https://github.com/niloodev/frog-ui) · [npm](https://www.npmjs.com/package/@niloodev/frog-ui)\n\nBy Ezequiel Nilo (niloodev).\n\n## Why it exists\n\nThe phosphor-green terminal look started inside vee. I wanted it reusable in any React project without forcing Tailwind on anyone and without a runtime that grows over time. So I pulled it out into a package, then moved vee onto that package. Everything vee missed became a numbered task, and those tasks became versions 0.2.0 to 0.4.0.\n\n## Technical decisions\n\n### The browser first, dependencies never\nDialogs use the native `<dialog>` with `showModal()`, the other overlays use `popover`, and the accordion uses `<details>`. The browser handles focus trapping, focus return and the top layer, with no portal, and closed accordion text still shows up in the page's own search.\n\n### Plain CSS, Tailwind optional\nStyles are plain CSS with tokens inside cascade layers, so they work in any React project. A Tailwind v4 theme ships as an extra file, and the accent color switches with a single `data-accent` attribute.\n\n### Size budgets that fail the build\nCI measures four budgets: zero dependencies, the `Button` under 1.5 KB gzip (measured 0.7 KB), all the JavaScript under 60 KB (measured 57.3 KB) and `styles.css` under 32 KB (measured 29.3 KB). Going over breaks the build.\n\n### Dates as plain text\nCalendar and DatePicker take dates as `YYYY-MM-DD` strings. With a `Date` object, the day changes depending on the time zone of whoever opens the page.\n\n### Made for AI agents too\nA handbook and a Claude Code skill ship inside the npm package, because the agent of whoever installs it looks in `node_modules`. The showcase also publishes an `llms.txt`.\n\n### Releases only from a tag\nAfter 0.1.0, a version only goes out from a git tag, through npm Trusted Publishing (OIDC), after CI checks that the tag matches `package.json` and that the changelog has the dated entry.\n\n## By the numbers\n\n- **100 components**: 41 atoms, 55 molecules and 4 organisms, plus 11 hooks.\n- **447 stories**, each one tested end to end: an axe check across the accent colors, no overflow at 320, 768 and 1280 px, and nothing animating under reduced motion.\n- **412 unit tests**, and contrast tested for every token pair (text and accent at 4.5:1 or more).\n- **A virtual DataTable with 100,000 rows** that opens, scrolls, sorts and keeps keyboard focus.\n- **Charts with a table view**, always, and a series palette checked for color blindness.\n- **WCAG 2.2 AA** as the target, including keyboard, reduced motion and Windows high contrast.\n\n## Stack\n\nReact 19 · TypeScript 6 (strict) · CSS cascade layers · Tailwind v4 theme (optional) · tsdown · Lightning CSS · Vite 8 · Storybook 11 · Vitest · Playwright · axe\n\n## Related\n\n- [vee](/projects/vee): where the look started, and frog-ui's first user.\n- [tadpole-kit](/projects/tadpole-kit): the agent setup and reviewers frog-ui was built with.\n- [frog-devland](/projects/frog-devland): the other frog, a Windows 11 dev dashboard in Rust."
   },
   "/projects/lycaria": {
    "slug": "/projects/lycaria",
@@ -1605,7 +1605,7 @@
    "intro": [
     {
      "t": "p",
-     "text": "vee is a local-first Windows desktop app, built with Tauri, where I catalog and journal what I watch and play: series, films, podcasts and games, with a launcher for native and emulated titles. No login, no cloud server, no telemetry. It has a key-protected local MCP server for AI agents, and its look gave rise to [frog-ui](/projects/frog-ui), which it now runs on. Version 1.3.0, MIT."
+     "text": "vee is a local-first Windows desktop app, built with Tauri, where I catalog and journal what I watch and play: series, films, podcasts and games, with a launcher for native and emulated titles. No login, no cloud server, no telemetry. It has a key-protected local MCP server for AI agents, and its look gave rise to [frog-ui](/projects/frog-ui), which it now runs on. Version 1.4.0, MIT license."
     },
     {
      "t": "p",
@@ -1661,7 +1661,7 @@
       },
       {
        "t": "p",
-       "text": "The app reaches the internet only through Tauri's HTTP plugin with a fixed list of addresses, and the Content Security Policy allows no external domain. The list is enforced on the native side, even if something runs inside the window. Cover search is optional and only runs when I ask for it."
+       "text": "The app reaches the internet in two ways: Tauri's HTTP plugin, with a fixed list of addresses, and the updater, which asks GitHub for a new version and downloads nothing before I agree. The Content Security Policy allows no external domain. The list is enforced on the native side, even if something runs inside the window. Cover search is optional and only runs when I ask for it."
       },
       {
        "t": "h3",
@@ -1691,8 +1691,8 @@
        "t": "ul",
        "items": [
         "**7 MCP tools**, none of them able to delete.",
-        "**334 TypeScript tests** and **26 Rust tests**.",
-        "**5 tagged versions**, with a Windows installer on the latest release."
+        "**555 TypeScript tests** and **34 Rust tests**.",
+        "**6 tagged versions**, with a Windows installer on the latest release."
        ]
       }
      ]
@@ -1722,8 +1722,8 @@
      ]
     }
    ],
-   "lastmod": "2026-12-15",
-   "md": "# vee: a local-first media and games journal for Windows\n\nvee is a local-first Windows desktop app, built with Tauri, where I catalog and journal what I watch and play: series, films, podcasts and games, with a launcher for native and emulated titles. No login, no cloud server, no telemetry. It has a key-protected local MCP server for AI agents, and its look gave rise to [frog-ui](/projects/frog-ui), which it now runs on. Version 1.3.0, MIT.\n\n[GitHub](https://github.com/niloodev/vee) · [Latest release (Windows installer)](https://github.com/niloodev/vee/releases/latest)\n\nBy Ezequiel Nilo (niloodev).\n\n## Why it exists\n\nI wanted one offline place for everything I watch and play, with a retro CRT look and my data on my own disk. It's inspired by Playnite, and it grew into a place where I try ideas before using them elsewhere: its visual style became a design system.\n\n## Technical decisions\n\n### Tauri and a static Next.js export\nTauri 2 gives a light desktop app with the web stack I already use every day. Data lives in a local SQLite database, with no cloud server, by design.\n\n### An MCP server with the smallest possible surface\nThe MCP server is written in Rust and forwards each request to the same TypeScript controllers the interface uses, so validation and SQL live in one place. Its 7 tools can search, read, add and update, but none can delete anything or change how a game launches. It requires a key, checks the `Host` header, refuses any request with an `Origin` (so no website open in the browser can reach the library) and only runs on loopback while the app is open. When an old key turned out to be predictable, a migration turned the server off and deleted it.\n\n### Launching games without a shell\nGames open only through a dedicated Rust command, and only for an `.exe` on a local disk or a `steam://` id. Shortcuts are used only to discover the program.\n\n### A closed network list\nThe app reaches the internet only through Tauri's HTTP plugin with a fixed list of addresses, and the Content Security Policy allows no external domain. The list is enforced on the native side, even if something runs inside the window. Cover search is optional and only runs when I ask for it.\n\n### One write queue\nMCP requests and clicks in the interface used to overwrite each other's changes. Now every change reads, edits and saves in a single step, through one queue.\n\n## The frog-ui loop\n\nvee's interface became [frog-ui](/projects/frog-ui). Then vee moved onto the published `@niloodev/frog-ui` package, and every gap it found became a numbered task that frog-ui shipped in versions 0.2.0 to 0.4.0. One project tests the other.\n\n## By the numbers\n\n- **7 MCP tools**, none of them able to delete.\n- **334 TypeScript tests** and **26 Rust tests**.\n- **5 tagged versions**, with a Windows installer on the latest release.\n\n## Stack\n\nTauri 2 (Rust) · Next 16 (static export) · React 19 · TypeScript · @niloodev/frog-ui · Tailwind v4 · SQLite · Zod · Zustand · rmcp and axum (MCP) · Vitest\n\n## Related\n\n- [frog-ui](/projects/frog-ui): the design system that came out of vee.\n- [frog-devland](/projects/frog-devland): my other local MCP server in Rust.\n- [Cheesecake Labs: MCP server on Payload CMS](/work/cheesecake-labs-payload-mcp): the same safety ideas in a production MCP server."
+   "lastmod": "2026-12-24",
+   "md": "# vee: a local-first media and games journal for Windows\n\nvee is a local-first Windows desktop app, built with Tauri, where I catalog and journal what I watch and play: series, films, podcasts and games, with a launcher for native and emulated titles. No login, no cloud server, no telemetry. It has a key-protected local MCP server for AI agents, and its look gave rise to [frog-ui](/projects/frog-ui), which it now runs on. Version 1.4.0, MIT license.\n\n[GitHub](https://github.com/niloodev/vee) · [Latest release (Windows installer)](https://github.com/niloodev/vee/releases/latest)\n\nBy Ezequiel Nilo (niloodev).\n\n## Why it exists\n\nI wanted one offline place for everything I watch and play, with a retro CRT look and my data on my own disk. It's inspired by Playnite, and it grew into a place where I try ideas before using them elsewhere: its visual style became a design system.\n\n## Technical decisions\n\n### Tauri and a static Next.js export\nTauri 2 gives a light desktop app with the web stack I already use every day. Data lives in a local SQLite database, with no cloud server, by design.\n\n### An MCP server with the smallest possible surface\nThe MCP server is written in Rust and forwards each request to the same TypeScript controllers the interface uses, so validation and SQL live in one place. Its 7 tools can search, read, add and update, but none can delete anything or change how a game launches. It requires a key, checks the `Host` header, refuses any request with an `Origin` (so no website open in the browser can reach the library) and only runs on loopback while the app is open. When an old key turned out to be predictable, a migration turned the server off and deleted it.\n\n### Launching games without a shell\nGames open only through a dedicated Rust command, and only for an `.exe` on a local disk or a `steam://` id. Shortcuts are used only to discover the program.\n\n### A closed network list\nThe app reaches the internet in two ways: Tauri's HTTP plugin, with a fixed list of addresses, and the updater, which asks GitHub for a new version and downloads nothing before I agree. The Content Security Policy allows no external domain. The list is enforced on the native side, even if something runs inside the window. Cover search is optional and only runs when I ask for it.\n\n### One write queue\nMCP requests and clicks in the interface used to overwrite each other's changes. Now every change reads, edits and saves in a single step, through one queue.\n\n## The frog-ui loop\n\nvee's interface became [frog-ui](/projects/frog-ui). Then vee moved onto the published `@niloodev/frog-ui` package, and every gap it found became a numbered task that frog-ui shipped in versions 0.2.0 to 0.4.0. One project tests the other.\n\n## By the numbers\n\n- **7 MCP tools**, none of them able to delete.\n- **555 TypeScript tests** and **34 Rust tests**.\n- **6 tagged versions**, with a Windows installer on the latest release.\n\n## Stack\n\nTauri 2 (Rust) · Next 16 (static export) · React 19 · TypeScript · @niloodev/frog-ui · Tailwind v4 · SQLite · Zod · Zustand · rmcp and axum (MCP) · Vitest\n\n## Related\n\n- [frog-ui](/projects/frog-ui): the design system that came out of vee.\n- [frog-devland](/projects/frog-devland): my other local MCP server in Rust.\n- [Cheesecake Labs: MCP server on Payload CMS](/work/cheesecake-labs-payload-mcp): the same safety ideas in a production MCP server."
   },
   "/pt": {
    "slug": "/pt",
@@ -2189,7 +2189,7 @@
    "intro": [
     {
      "t": "p",
-     "text": "Projetos open source de Ezequiel Nilo (niloodev), todos no [GitHub](https://github.com/niloodev) e quase todos com licença MIT: um design system React no npm (`@niloodev/frog-ui`), o servidor MCP deste site (niloo-mcp), outros dois servidores MCP, locais e em Rust (frog-devland e vee), um app de RPG de mesa em tempo real, como eu trabalho com agentes de IA (escrito como um guia) e o Lycaria, o jogo em que saí do PHP para SPAs e Node.js. Faço tudo no meu tempo livre, quase sempre ferramentas que uso todo dia."
+     "text": "Projetos open source de Ezequiel Nilo (niloodev), todos no [GitHub](https://github.com/niloodev) e quase todos com licença MIT: um design system React no npm (`@niloodev/frog-ui`), o servidor MCP deste site (niloo-mcp), outros dois servidores MCP, locais e em Rust (frog-devland e vee), um app de RPG de mesa em tempo real, um construtor de páginas por blocos, como eu trabalho com agentes de IA (escrito como um guia) e o Lycaria, o jogo em que saí do PHP para SPAs e Node.js. Faço tudo no meu tempo livre, quase sempre ferramentas que uso todo dia."
     }
    ],
    "sections": [
@@ -2259,7 +2259,7 @@
     }
    ],
    "lastmod": "2026-12-24",
-   "md": "# Projetos open source\n\nProjetos open source de Ezequiel Nilo (niloodev), todos no [GitHub](https://github.com/niloodev) e quase todos com licença MIT: um design system React no npm (`@niloodev/frog-ui`), o servidor MCP deste site (niloo-mcp), outros dois servidores MCP, locais e em Rust (frog-devland e vee), um app de RPG de mesa em tempo real, como eu trabalho com agentes de IA (escrito como um guia) e o Lycaria, o jogo em que saí do PHP para SPAs e Node.js. Faço tudo no meu tempo livre, quase sempre ferramentas que uso todo dia.\n\n## Destaques\n\n### [frog-ui](/pt/projects/frog-ui)\nUm design system retrô de terminal para React, publicado no npm como `@niloodev/frog-ui`. 100 componentes, zero dependências de runtime e 447 stories no Storybook, cada uma passando por uma checagem de acessibilidade com axe.\n\n### [niloo-mcp](/pt/projects/niloo-mcp)\nO servidor MCP público deste portfólio: conecte um agente de IA a `https://www.niloo.dev/mcp` e pergunte sobre o meu trabalho. 6 ferramentas só de leitura, sem login, e o contato é sempre um rascunho.\n\n### [frog-devland](/pt/projects/frog-devland)\nUm painel de desenvolvimento nativo para Windows 11, em Rust, com WSL, Docker, emuladores Android, um kanban e sessões de agentes de IA, além de um servidor MCP local com 37 ferramentas. Só com o painel Dev aberto, usa 25,5 MB de memória privada (40,6 MB com o kanban e o servidor MCP ligados; medidos em dezembro de 2026, antes da versão 1.0).\n\n### [magista-rpg](/pt/projects/magista-rpg)\nUm app de RPG de mesa em tempo real e self-hosted: rolagens de dados no servidor, mapa de batalha em WebGL com efeitos de GPU próprios e WCAG 2.1 AA com suporte completo a teclado.\n\n### [Lycaria](/pt/projects/lycaria)\nO jogo online por turnos em que saí do PHP para single-page apps, Node.js e npm: meu projeto de conclusão do curso técnico, com servidor Colyseus, launcher em Electron e cliente em Unity.\n\n## Também open source\n\n- **[vee](/pt/projects/vee)**: um diário local-first de mídia e games para Windows, com servidor MCP protegido por chave. O visual dele virou o frog-ui, e hoje ele roda em cima do frog-ui.\n- **[blocari-cms](/pt/projects/blocari-cms)**: um construtor de páginas por blocos em Next.js e Puck, que funciona como CMS completo ou em cima de uma API que já existe.\n- **[tadpole-kit](/pt/projects/tadpole-kit)**: como eu trabalho com agentes de IA de programação, escrito: eu decido e valido, os agentes constroem e revisam.\n\nProcurando o trabalho feito para empresas e clientes? Veja os [cases](/pt/work)."
+   "md": "# Projetos open source\n\nProjetos open source de Ezequiel Nilo (niloodev), todos no [GitHub](https://github.com/niloodev) e quase todos com licença MIT: um design system React no npm (`@niloodev/frog-ui`), o servidor MCP deste site (niloo-mcp), outros dois servidores MCP, locais e em Rust (frog-devland e vee), um app de RPG de mesa em tempo real, um construtor de páginas por blocos, como eu trabalho com agentes de IA (escrito como um guia) e o Lycaria, o jogo em que saí do PHP para SPAs e Node.js. Faço tudo no meu tempo livre, quase sempre ferramentas que uso todo dia.\n\n## Destaques\n\n### [frog-ui](/pt/projects/frog-ui)\nUm design system retrô de terminal para React, publicado no npm como `@niloodev/frog-ui`. 100 componentes, zero dependências de runtime e 447 stories no Storybook, cada uma passando por uma checagem de acessibilidade com axe.\n\n### [niloo-mcp](/pt/projects/niloo-mcp)\nO servidor MCP público deste portfólio: conecte um agente de IA a `https://www.niloo.dev/mcp` e pergunte sobre o meu trabalho. 6 ferramentas só de leitura, sem login, e o contato é sempre um rascunho.\n\n### [frog-devland](/pt/projects/frog-devland)\nUm painel de desenvolvimento nativo para Windows 11, em Rust, com WSL, Docker, emuladores Android, um kanban e sessões de agentes de IA, além de um servidor MCP local com 37 ferramentas. Só com o painel Dev aberto, usa 25,5 MB de memória privada (40,6 MB com o kanban e o servidor MCP ligados; medidos em dezembro de 2026, antes da versão 1.0).\n\n### [magista-rpg](/pt/projects/magista-rpg)\nUm app de RPG de mesa em tempo real e self-hosted: rolagens de dados no servidor, mapa de batalha em WebGL com efeitos de GPU próprios e WCAG 2.1 AA com suporte completo a teclado.\n\n### [Lycaria](/pt/projects/lycaria)\nO jogo online por turnos em que saí do PHP para single-page apps, Node.js e npm: meu projeto de conclusão do curso técnico, com servidor Colyseus, launcher em Electron e cliente em Unity.\n\n## Também open source\n\n- **[vee](/pt/projects/vee)**: um diário local-first de mídia e games para Windows, com servidor MCP protegido por chave. O visual dele virou o frog-ui, e hoje ele roda em cima do frog-ui.\n- **[blocari-cms](/pt/projects/blocari-cms)**: um construtor de páginas por blocos em Next.js e Puck, que funciona como CMS completo ou em cima de uma API que já existe.\n- **[tadpole-kit](/pt/projects/tadpole-kit)**: como eu trabalho com agentes de IA de programação, escrito: eu decido e valido, os agentes constroem e revisam.\n\nProcurando o trabalho feito para empresas e clientes? Veja os [cases](/pt/work)."
   },
   "/pt/projects/blocari-cms": {
    "slug": "/pt/projects/blocari-cms",
@@ -2402,7 +2402,7 @@
      ]
     }
    ],
-   "lastmod": "2026-12-16",
+   "lastmod": "2026-12-24",
    "md": "# blocari-cms: um construtor de páginas por blocos, open source\n\nO blocari-cms é um CMS open source que fiz para criar e editar páginas visualmente: arraste blocos para o canvas, edite no lugar, publique. O mesmo front-end em Next.js e Puck roda como CMS completo, com o próprio MongoDB, ou como editor visual em cima de uma API que já existe. Projeto pessoal, lançado como 1.0.0 com licença MIT.\n\n[GitHub](https://github.com/niloodev/blocari-cms)\n\nPor Ezequiel Nilo (niloodev).\n\n## Por que existe\n\nEu queria um editor só que funcionasse como CMS completo para um site pequeno ou em cima de uma API que já existe, com sets de blocos que mudam por projeto, a partir de uma única base de código.\n\n## Decisões técnicas\n\n### Dois modos a partir de uma variável\nUma única variável `TYPE`, casada com os profiles do Docker Compose, troca entre `standalone` (o app completo com MongoDB local) e `api` (só o front-end, lendo e gravando por uma API externa, sem banco próprio).\n\n### Adapters para dados de fora\nCada adapter mapeia uma fonte de dados externa para elementos reutilizáveis nas rotas dinâmicas do CMS, então uma página pode misturar blocos próprios com conteúdo de outro sistema.\n\n### Sets de blocos\nOs blocos são agrupados em sets. O set genérico vem com nove blocos (hero, cabeçalho de seção, card de feature, vitrine, botão, badge, tipografia, flex e wrapper), e cada projeto pode trazer o próprio set.\n\n### O editor segue os design tokens\nO editor visual Puck tem um patch para que as cores venham dos mesmos tokens do HeroUI usados no site, o que mantém o editor e a página publicada visualmente consistentes.\n\n### Atomic Design e arquivos com sufixo\nOs componentes seguem Atomic Design, com arquivos com sufixo (`.hook`, `.types` e outros) ao lado de cada componente. Foi aqui que esse padrão começou; meu guia [tadpole-kit](/pt/projects/tadpole-kit) cita o blocari-cms como origem.\n\n## Também inclui\n\n- Upload de imagem direto do editor, com galeria embutida.\n- Scripts de backup e restauração do banco.\n- O Husky roda a suíte de testes antes de cada commit.\n\n## Em números\n\n- **9 blocos** no set genérico.\n- **395 testes**.\n- **2 modos de execução** a partir do mesmo código.\n\n## Stack\n\nNext 15 (App Router, Server Actions) · React 19 · TypeScript · Puck · Styled Components · HeroUI · Tailwind · MongoDB (Mongoose) · React Hook Form · Zod · Vitest · Docker\n\n## Relacionados\n\n- [Nextpress](/pt/work/nextpress-headless-wordpress): a stack de WordPress headless com Next.js que criei do zero.\n- [Cheesecake Labs: servidor MCP no Payload CMS](/pt/work/cheesecake-labs-payload-mcp): páginas por blocos em produção, editadas por um time de marketing.\n- [tadpole-kit](/pt/projects/tadpole-kit): como eu trabalho com agentes de IA, escrito; ele cita o blocari-cms como origem do padrão de arquivos."
   },
   "/pt/projects/frog-devland": {
@@ -2581,7 +2581,7 @@
    "intro": [
     {
      "t": "p",
-     "text": "`@niloodev/frog-ui` é um design system retrô de terminal para React que eu projetei, construí e publico no npm. É para devs React em Vite, Next ou Tauri, com ou sem Tailwind. Tem 100 componentes, zero dependências de runtime e checagem de acessibilidade em cada story. Versão 0.4.0, licença MIT. Meu app desktop [vee](/pt/projects/vee) é o primeiro usuário."
+     "text": "`@niloodev/frog-ui` é um design system retrô de terminal para React que eu projetei, construí e publico no npm. É para devs React em Vite, Next ou Tauri, com ou sem Tailwind. Tem 100 componentes, zero dependências de runtime e checagem de acessibilidade em cada story. Versão 0.4.1, licença MIT. Meu app desktop [vee](/pt/projects/vee) é o primeiro usuário."
     },
     {
      "t": "p",
@@ -2699,8 +2699,8 @@
      ]
     }
    ],
-   "lastmod": "2026-12-16",
-   "md": "# frog-ui: um design system retrô de terminal para React\n\n`@niloodev/frog-ui` é um design system retrô de terminal para React que eu projetei, construí e publico no npm. É para devs React em Vite, Next ou Tauri, com ou sem Tailwind. Tem 100 componentes, zero dependências de runtime e checagem de acessibilidade em cada story. Versão 0.4.0, licença MIT. Meu app desktop [vee](/pt/projects/vee) é o primeiro usuário.\n\n[Docs e vitrine](https://frog-ui.niloo.dev) · [Storybook](https://frog-ui.niloo.dev/storybook/) · [GitHub](https://github.com/niloodev/frog-ui) · [npm](https://www.npmjs.com/package/@niloodev/frog-ui)\n\nPor Ezequiel Nilo (niloodev).\n\n## Por que existe\n\nO visual de terminal verde fósforo nasceu dentro do vee. Eu queria reaproveitar em qualquer projeto React sem obrigar ninguém a usar Tailwind e sem um runtime que cresce com o tempo. Então tirei tudo para um pacote e depois passei o vee a usar esse pacote. Tudo o que faltou para o vee virou tarefa numerada, e essas tarefas viraram as versões 0.2.0 a 0.4.0.\n\n## Decisões técnicas\n\n### Primeiro o navegador, dependência nunca\nOs diálogos usam o `<dialog>` nativo com `showModal()`, os outros overlays usam `popover` e o accordion usa `<details>`. O navegador cuida do focus trap, do retorno do foco e da top layer, sem portal, e o texto de um accordion fechado continua aparecendo na busca da própria página.\n\n### CSS puro, Tailwind opcional\nOs estilos são CSS puro com tokens dentro de cascade layers, então funcionam em qualquer projeto React. Um tema para Tailwind v4 vem como arquivo extra, e a cor de destaque troca com um único atributo `data-accent`.\n\n### Limites de tamanho que quebram o build\nO CI mede quatro limites: zero dependências, o `Button` abaixo de 1,5 KB gzip (medido: 0,7 KB), todo o JavaScript abaixo de 60 KB (medido: 57,3 KB) e o `styles.css` abaixo de 32 KB (medido: 29,3 KB). Passou do limite, o build quebra.\n\n### Datas como texto puro\nCalendar e DatePicker recebem datas como strings `YYYY-MM-DD`. Com um objeto `Date`, o dia muda conforme o fuso horário de quem abre a página.\n\n### Feito para agentes de IA também\nUm guia (handbook) e uma skill do Claude Code vão dentro do pacote no npm, porque o agente de quem instala procura em `node_modules`. A vitrine também publica um `llms.txt`.\n\n### Release só a partir de tag\nDepois da 0.1.0, uma versão só sai a partir de uma tag no git, pelo Trusted Publishing do npm (OIDC), depois de o CI conferir que a tag bate com o `package.json` e que o changelog tem a entrada com data.\n\n## Em números\n\n- **100 componentes**: 41 átomos, 55 moléculas e 4 organismos, além de 11 hooks.\n- **447 stories**, cada uma testada de ponta a ponta: checagem axe em todas as cores de destaque, nada estourando em 320, 768 e 1280 px e nada animando com movimento reduzido.\n- **412 testes unitários**, e contraste testado em cada par de tokens (texto e destaque com 4,5:1 ou mais).\n- **Uma DataTable virtual com 100.000 linhas** que abre, rola, ordena e mantém o foco do teclado.\n- **Gráficos sempre com visão em tabela**, e uma paleta de séries conferida para daltonismo.\n- **WCAG 2.2 AA** como meta, incluindo teclado, movimento reduzido e alto contraste do Windows.\n\n## Stack\n\nReact 19 · TypeScript 6 (strict) · CSS cascade layers · tema Tailwind v4 (opcional) · tsdown · Lightning CSS · Vite 8 · Storybook 11 · Vitest · Playwright · axe\n\n## Relacionados\n\n- [vee](/pt/projects/vee): onde o visual nasceu, e o primeiro usuário do frog-ui.\n- [tadpole-kit](/pt/projects/tadpole-kit): o setup de agentes e revisores com que o frog-ui foi construído.\n- [frog-devland](/pt/projects/frog-devland): o outro sapo, um painel de desenvolvimento para Windows 11 em Rust."
+   "lastmod": "2026-12-24",
+   "md": "# frog-ui: um design system retrô de terminal para React\n\n`@niloodev/frog-ui` é um design system retrô de terminal para React que eu projetei, construí e publico no npm. É para devs React em Vite, Next ou Tauri, com ou sem Tailwind. Tem 100 componentes, zero dependências de runtime e checagem de acessibilidade em cada story. Versão 0.4.1, licença MIT. Meu app desktop [vee](/pt/projects/vee) é o primeiro usuário.\n\n[Docs e vitrine](https://frog-ui.niloo.dev) · [Storybook](https://frog-ui.niloo.dev/storybook/) · [GitHub](https://github.com/niloodev/frog-ui) · [npm](https://www.npmjs.com/package/@niloodev/frog-ui)\n\nPor Ezequiel Nilo (niloodev).\n\n## Por que existe\n\nO visual de terminal verde fósforo nasceu dentro do vee. Eu queria reaproveitar em qualquer projeto React sem obrigar ninguém a usar Tailwind e sem um runtime que cresce com o tempo. Então tirei tudo para um pacote e depois passei o vee a usar esse pacote. Tudo o que faltou para o vee virou tarefa numerada, e essas tarefas viraram as versões 0.2.0 a 0.4.0.\n\n## Decisões técnicas\n\n### Primeiro o navegador, dependência nunca\nOs diálogos usam o `<dialog>` nativo com `showModal()`, os outros overlays usam `popover` e o accordion usa `<details>`. O navegador cuida do focus trap, do retorno do foco e da top layer, sem portal, e o texto de um accordion fechado continua aparecendo na busca da própria página.\n\n### CSS puro, Tailwind opcional\nOs estilos são CSS puro com tokens dentro de cascade layers, então funcionam em qualquer projeto React. Um tema para Tailwind v4 vem como arquivo extra, e a cor de destaque troca com um único atributo `data-accent`.\n\n### Limites de tamanho que quebram o build\nO CI mede quatro limites: zero dependências, o `Button` abaixo de 1,5 KB gzip (medido: 0,7 KB), todo o JavaScript abaixo de 60 KB (medido: 57,3 KB) e o `styles.css` abaixo de 32 KB (medido: 29,3 KB). Passou do limite, o build quebra.\n\n### Datas como texto puro\nCalendar e DatePicker recebem datas como strings `YYYY-MM-DD`. Com um objeto `Date`, o dia muda conforme o fuso horário de quem abre a página.\n\n### Feito para agentes de IA também\nUm guia (handbook) e uma skill do Claude Code vão dentro do pacote no npm, porque o agente de quem instala procura em `node_modules`. A vitrine também publica um `llms.txt`.\n\n### Release só a partir de tag\nDepois da 0.1.0, uma versão só sai a partir de uma tag no git, pelo Trusted Publishing do npm (OIDC), depois de o CI conferir que a tag bate com o `package.json` e que o changelog tem a entrada com data.\n\n## Em números\n\n- **100 componentes**: 41 átomos, 55 moléculas e 4 organismos, além de 11 hooks.\n- **447 stories**, cada uma testada de ponta a ponta: checagem axe em todas as cores de destaque, nada estourando em 320, 768 e 1280 px e nada animando com movimento reduzido.\n- **412 testes unitários**, e contraste testado em cada par de tokens (texto e destaque com 4,5:1 ou mais).\n- **Uma DataTable virtual com 100.000 linhas** que abre, rola, ordena e mantém o foco do teclado.\n- **Gráficos sempre com visão em tabela**, e uma paleta de séries conferida para daltonismo.\n- **WCAG 2.2 AA** como meta, incluindo teclado, movimento reduzido e alto contraste do Windows.\n\n## Stack\n\nReact 19 · TypeScript 6 (strict) · CSS cascade layers · tema Tailwind v4 (opcional) · tsdown · Lightning CSS · Vite 8 · Storybook 11 · Vitest · Playwright · axe\n\n## Relacionados\n\n- [vee](/pt/projects/vee): onde o visual nasceu, e o primeiro usuário do frog-ui.\n- [tadpole-kit](/pt/projects/tadpole-kit): o setup de agentes e revisores com que o frog-ui foi construído.\n- [frog-devland](/pt/projects/frog-devland): o outro sapo, um painel de desenvolvimento para Windows 11 em Rust."
   },
   "/pt/projects/lycaria": {
    "slug": "/pt/projects/lycaria",
@@ -3330,7 +3330,7 @@
    "intro": [
     {
      "t": "p",
-     "text": "O vee é um app desktop local-first para Windows, feito com Tauri, onde catalogo e registro o que assisto e jogo: séries, filmes, podcasts e games, com um launcher para títulos nativos e emulados. Sem login, sem servidor na nuvem, sem telemetria. Tem um servidor MCP local protegido por chave para agentes de IA, e o visual dele deu origem ao [frog-ui](/pt/projects/frog-ui), que hoje ele usa. Versão 1.3.0, MIT."
+     "text": "O vee é um app desktop local-first para Windows, feito com Tauri, onde catalogo e registro o que assisto e jogo: séries, filmes, podcasts e games, com um launcher para títulos nativos e emulados. Sem login, sem servidor na nuvem, sem telemetria. Tem um servidor MCP local protegido por chave para agentes de IA, e o visual dele deu origem ao [frog-ui](/pt/projects/frog-ui), que hoje ele usa. Versão 1.4.0, licença MIT."
     },
     {
      "t": "p",
@@ -3386,7 +3386,7 @@
       },
       {
        "t": "p",
-       "text": "O app só acessa a internet pelo plugin HTTP do Tauri, com uma lista fixa de endereços, e a Content Security Policy não libera nenhum domínio externo. A lista é aplicada no lado nativo, mesmo que algo rode dentro da janela. A busca de capas é opcional e só roda quando eu peço."
+       "text": "O app acessa a internet pelo plugin HTTP do Tauri, com uma lista fixa de endereços, e pelo atualizador, que pergunta ao GitHub se há versão nova e não baixa nada antes de eu aceitar. A Content Security Policy não libera nenhum domínio externo. A lista é aplicada no lado nativo, então vale mesmo que um código malicioso rode dentro da janela. A busca de capas é opcional e só roda quando eu peço."
       },
       {
        "t": "h3",
@@ -3416,8 +3416,8 @@
        "t": "ul",
        "items": [
         "**7 ferramentas MCP**, nenhuma capaz de apagar.",
-        "**334 testes em TypeScript** e **26 testes em Rust**.",
-        "**5 versões com tag**, com instalador para Windows na última release."
+        "**555 testes em TypeScript** e **34 testes em Rust**.",
+        "**6 versões com tag**, com instalador para Windows na última release."
        ]
       }
      ]
@@ -3447,8 +3447,8 @@
      ]
     }
    ],
-   "lastmod": "2026-12-15",
-   "md": "# vee: um diário local-first de mídia e games para Windows\n\nO vee é um app desktop local-first para Windows, feito com Tauri, onde catalogo e registro o que assisto e jogo: séries, filmes, podcasts e games, com um launcher para títulos nativos e emulados. Sem login, sem servidor na nuvem, sem telemetria. Tem um servidor MCP local protegido por chave para agentes de IA, e o visual dele deu origem ao [frog-ui](/pt/projects/frog-ui), que hoje ele usa. Versão 1.3.0, MIT.\n\n[GitHub](https://github.com/niloodev/vee) · [Última release (instalador para Windows)](https://github.com/niloodev/vee/releases/latest)\n\nPor Ezequiel Nilo (niloodev).\n\n## Por que existe\n\nEu queria um lugar offline para tudo o que assisto e jogo, com visual de CRT retrô e os meus dados no meu próprio disco. É inspirado no Playnite e virou o lugar onde testo ideias antes de usar em outros projetos: o estilo visual dele virou um design system.\n\n## Decisões técnicas\n\n### Tauri e um export estático do Next.js\nO Tauri 2 entrega um app desktop leve com a stack web que já uso todo dia. Os dados ficam num banco SQLite local, sem servidor na nuvem, de propósito.\n\n### Um servidor MCP com a menor superfície possível\nO servidor MCP é escrito em Rust e repassa cada requisição para os mesmos controllers TypeScript que a interface usa, então validação e SQL ficam num lugar só. As 7 ferramentas conseguem buscar, ler, adicionar e atualizar, mas nenhuma apaga nada nem muda como um jogo é aberto. Ele exige chave, confere o header `Host`, recusa qualquer requisição com `Origin` (assim nenhum site aberto no navegador alcança a biblioteca) e só roda em loopback enquanto o app está aberto. Quando uma chave antiga se mostrou previsível, uma migration desligou o servidor e apagou a chave.\n\n### Abrir jogos sem shell\nOs jogos abrem só por um comando Rust dedicado, e só para um `.exe` num disco local ou um id `steam://`. Atalhos servem só para descobrir o programa.\n\n### Rede só com lista de permissões\nO app só acessa a internet pelo plugin HTTP do Tauri, com uma lista fixa de endereços, e a Content Security Policy não libera nenhum domínio externo. A lista é aplicada no lado nativo, mesmo que algo rode dentro da janela. A busca de capas é opcional e só roda quando eu peço.\n\n### Uma fila de escrita só\nRequisições do MCP e cliques na interface sobrescreviam as mudanças uns dos outros. Agora toda mudança lê, edita e salva num passo só, por uma fila única.\n\n## O ciclo com o frog-ui\n\nA interface do vee virou o [frog-ui](/pt/projects/frog-ui). Depois o vee passou a usar o pacote publicado `@niloodev/frog-ui`, e cada lacuna que ele achou virou tarefa numerada que o frog-ui entregou nas versões 0.2.0 a 0.4.0. Um projeto testa o outro.\n\n## Em números\n\n- **7 ferramentas MCP**, nenhuma capaz de apagar.\n- **334 testes em TypeScript** e **26 testes em Rust**.\n- **5 versões com tag**, com instalador para Windows na última release.\n\n## Stack\n\nTauri 2 (Rust) · Next 16 (export estático) · React 19 · TypeScript · @niloodev/frog-ui · Tailwind v4 · SQLite · Zod · Zustand · rmcp e axum (MCP) · Vitest\n\n## Relacionados\n\n- [frog-ui](/pt/projects/frog-ui): o design system que saiu do vee.\n- [frog-devland](/pt/projects/frog-devland): meu outro servidor MCP local em Rust.\n- [Cheesecake Labs: servidor MCP no Payload CMS](/pt/work/cheesecake-labs-payload-mcp): as mesmas ideias de segurança num servidor MCP em produção."
+   "lastmod": "2026-12-24",
+   "md": "# vee: um diário local-first de mídia e games para Windows\n\nO vee é um app desktop local-first para Windows, feito com Tauri, onde catalogo e registro o que assisto e jogo: séries, filmes, podcasts e games, com um launcher para títulos nativos e emulados. Sem login, sem servidor na nuvem, sem telemetria. Tem um servidor MCP local protegido por chave para agentes de IA, e o visual dele deu origem ao [frog-ui](/pt/projects/frog-ui), que hoje ele usa. Versão 1.4.0, licença MIT.\n\n[GitHub](https://github.com/niloodev/vee) · [Última release (instalador para Windows)](https://github.com/niloodev/vee/releases/latest)\n\nPor Ezequiel Nilo (niloodev).\n\n## Por que existe\n\nEu queria um lugar offline para tudo o que assisto e jogo, com visual de CRT retrô e os meus dados no meu próprio disco. É inspirado no Playnite e virou o lugar onde testo ideias antes de usar em outros projetos: o estilo visual dele virou um design system.\n\n## Decisões técnicas\n\n### Tauri e um export estático do Next.js\nO Tauri 2 entrega um app desktop leve com a stack web que já uso todo dia. Os dados ficam num banco SQLite local, sem servidor na nuvem, de propósito.\n\n### Um servidor MCP com a menor superfície possível\nO servidor MCP é escrito em Rust e repassa cada requisição para os mesmos controllers TypeScript que a interface usa, então validação e SQL ficam num lugar só. As 7 ferramentas conseguem buscar, ler, adicionar e atualizar, mas nenhuma apaga nada nem muda como um jogo é aberto. Ele exige chave, confere o header `Host`, recusa qualquer requisição com `Origin` (assim nenhum site aberto no navegador alcança a biblioteca) e só roda em loopback enquanto o app está aberto. Quando uma chave antiga se mostrou previsível, uma migration desligou o servidor e apagou a chave.\n\n### Abrir jogos sem shell\nOs jogos abrem só por um comando Rust dedicado, e só para um `.exe` num disco local ou um id `steam://`. Atalhos servem só para descobrir o programa.\n\n### Rede só com lista de permissões\nO app acessa a internet pelo plugin HTTP do Tauri, com uma lista fixa de endereços, e pelo atualizador, que pergunta ao GitHub se há versão nova e não baixa nada antes de eu aceitar. A Content Security Policy não libera nenhum domínio externo. A lista é aplicada no lado nativo, então vale mesmo que um código malicioso rode dentro da janela. A busca de capas é opcional e só roda quando eu peço.\n\n### Uma fila de escrita só\nRequisições do MCP e cliques na interface sobrescreviam as mudanças uns dos outros. Agora toda mudança lê, edita e salva num passo só, por uma fila única.\n\n## O ciclo com o frog-ui\n\nA interface do vee virou o [frog-ui](/pt/projects/frog-ui). Depois o vee passou a usar o pacote publicado `@niloodev/frog-ui`, e cada lacuna que ele achou virou tarefa numerada que o frog-ui entregou nas versões 0.2.0 a 0.4.0. Um projeto testa o outro.\n\n## Em números\n\n- **7 ferramentas MCP**, nenhuma capaz de apagar.\n- **555 testes em TypeScript** e **34 testes em Rust**.\n- **6 versões com tag**, com instalador para Windows na última release.\n\n## Stack\n\nTauri 2 (Rust) · Next 16 (export estático) · React 19 · TypeScript · @niloodev/frog-ui · Tailwind v4 · SQLite · Zod · Zustand · rmcp e axum (MCP) · Vitest\n\n## Relacionados\n\n- [frog-ui](/pt/projects/frog-ui): o design system que saiu do vee.\n- [frog-devland](/pt/projects/frog-devland): meu outro servidor MCP local em Rust.\n- [Cheesecake Labs: servidor MCP no Payload CMS](/pt/work/cheesecake-labs-payload-mcp): as mesmas ideias de segurança num servidor MCP em produção."
   },
   "/pt/work": {
    "slug": "/pt/work",
@@ -7289,7 +7289,7 @@
     "at": "by-the-numbers",
     "kind": "report",
     "file": "numbers.csv",
-    "source": "7 MCP tools, none of them able to delete. 334 TypeScript tests and 26 Rust tests.",
+    "source": "7 MCP tools, none of them able to delete. 555 TypeScript tests and 34 Rust tests.",
     "rows": [
      {
       "label": {
@@ -7308,8 +7308,8 @@
        "pt": "Testes, TypeScript + Rust"
       },
       "value": {
-       "en": "334 + 26",
-       "pt": "334 + 26"
+       "en": "555 + 34",
+       "pt": "555 + 34"
       }
      }
     ]
@@ -7695,6 +7695,802 @@
    }
   ]
  },
+ "prints": {
+  "/projects/frog-ui": {
+   "version": "v0.4.1",
+   "captured": "2026-12-24",
+   "prints": [
+    {
+     "id": "showcase",
+     "src": {
+      "en": "/projects/frog-ui/showcase.2026-12-24.webp",
+      "pt": "/projects/frog-ui/showcase.2026-12-24.webp"
+     },
+     "width": 1920,
+     "height": 1200,
+     "alt": {
+      "en": "frog-ui showcase in phosphor green: a music player, a boss fight with life bars, a memory card, a sign-up form and a crew list.",
+      "pt": "Vitrine do frog-ui em verde fósforo: um player de música, uma luta contra o chefe com barras de vida, um cartão de memória, um formulário e uma lista de equipe."
+     },
+     "caption": {
+      "en": "The home page showcase, made of live components.",
+      "pt": "A vitrine da página inicial: tudo ali funciona."
+     },
+     "note": {
+      "en": "From [frog-ui.niloo.dev](https://frog-ui.niloo.dev)",
+      "pt": "Print do [frog-ui.niloo.dev](https://frog-ui.niloo.dev)"
+     }
+    },
+    {
+     "id": "monitor",
+     "src": {
+      "en": "/projects/frog-ui/monitor.2026-12-24.webp",
+      "pt": "/projects/frog-ui/monitor.2026-12-24.webp"
+     },
+     "width": 1920,
+     "height": 1200,
+     "alt": {
+      "en": "Monitoring app with processor, memory and request tiles, a colored log, and disk bars with one almost full.",
+      "pt": "App de monitoramento com blocos de processador, memória e requisições, um log colorido e barras de disco, uma delas quase cheia."
+     },
+     "caption": {
+      "en": "A demo monitoring app, built only with frog-ui components.",
+      "pt": "Um app de monitoramento de demonstração, feito só com componentes do frog-ui."
+     },
+     "note": {
+      "en": "From [frog-ui.niloo.dev](https://frog-ui.niloo.dev)",
+      "pt": "Print do [frog-ui.niloo.dev](https://frog-ui.niloo.dev)"
+     }
+    },
+    {
+     "id": "catalog",
+     "src": {
+      "en": "/projects/frog-ui/catalog.2026-12-24.webp",
+      "pt": "/projects/frog-ui/catalog.2026-12-24.webp"
+     },
+     "width": 1920,
+     "height": 1200,
+     "alt": {
+      "en": "frog-ui catalog: the component list on the left and live previews of Button, ButtonGroup, IconButton and Link.",
+      "pt": "Catálogo do frog-ui: a lista de componentes à esquerda e exemplos interativos de Button, ButtonGroup, IconButton e Link."
+     },
+     "caption": {
+      "en": "The catalog, with all 100 components.",
+      "pt": "O catálogo, com os 100 componentes."
+     },
+     "note": {
+      "en": "From [frog-ui.niloo.dev](https://frog-ui.niloo.dev)",
+      "pt": "Print do [frog-ui.niloo.dev](https://frog-ui.niloo.dev)"
+     }
+    },
+    {
+     "id": "datatable",
+     "src": {
+      "en": "/projects/frog-ui/datatable.2026-12-24.webp",
+      "pt": "/projects/frog-ui/datatable.2026-12-24.webp"
+     },
+     "width": 1920,
+     "height": 1200,
+     "alt": {
+      "en": "DataTable page with a sortable table of frogs, one row selected, and the code below it.",
+      "pt": "Página do DataTable com uma tabela de sapos ordenável, uma linha selecionada e o código embaixo."
+     },
+     "caption": {
+      "en": "The DataTable page: a live example and its code.",
+      "pt": "A página do DataTable: um exemplo interativo e o código dele."
+     },
+     "note": {
+      "en": "From [frog-ui.niloo.dev](https://frog-ui.niloo.dev)",
+      "pt": "Print do [frog-ui.niloo.dev](https://frog-ui.niloo.dev)"
+     }
+    },
+    {
+     "id": "records",
+     "src": {
+      "en": "/projects/frog-ui/records.2026-12-24.webp",
+      "pt": "/projects/frog-ui/records.2026-12-24.webp"
+     },
+     "width": 1920,
+     "height": 1200,
+     "alt": {
+      "en": "Records app with a folder tree, a line chart of hours by month, a donut chart by folder and a table with sparklines.",
+      "pt": "App de registros com árvore de pastas, gráfico de linhas com as horas por mês, gráfico de rosca por pasta e uma tabela com minigráficos."
+     },
+     "caption": {
+      "en": "A demo app that tracks hours of series, films, podcasts and books.",
+      "pt": "Um app de demonstração que registra horas de séries, filmes, podcasts e livros."
+     },
+     "note": {
+      "en": "From [frog-ui.niloo.dev](https://frog-ui.niloo.dev)",
+      "pt": "Print do [frog-ui.niloo.dev](https://frog-ui.niloo.dev)"
+     }
+    },
+    {
+     "id": "linechart",
+     "src": {
+      "en": "/projects/frog-ui/linechart.2026-12-24.webp",
+      "pt": "/projects/frog-ui/linechart.2026-12-24.webp"
+     },
+     "width": 1920,
+     "height": 1200,
+     "alt": {
+      "en": "LineChart page with two lines over eight months, a button to show it as a table, and the code.",
+      "pt": "Página do LineChart com duas linhas ao longo de oito meses, um botão para ver como tabela e o código."
+     },
+     "caption": {
+      "en": "The LineChart page. Every chart can also be read as a table.",
+      "pt": "A página do LineChart. Todo gráfico também pode ser lido como tabela."
+     },
+     "note": {
+      "en": "From [frog-ui.niloo.dev](https://frog-ui.niloo.dev)",
+      "pt": "Print do [frog-ui.niloo.dev](https://frog-ui.niloo.dev)"
+     }
+    },
+    {
+     "id": "window",
+     "src": {
+      "en": "/projects/frog-ui/window.2026-12-24.webp",
+      "pt": "/projects/frog-ui/window.2026-12-24.webp"
+     },
+     "width": 1920,
+     "height": 1200,
+     "alt": {
+      "en": "Window component page with a small terminal window and the code to make it.",
+      "pt": "Página do componente Window com uma pequena janela de terminal e o código para montar uma igual."
+     },
+     "caption": {
+      "en": "The Window component, the same one used on this site.",
+      "pt": "O componente Window, o mesmo que este site usa."
+     },
+     "note": {
+      "en": "From [frog-ui.niloo.dev](https://frog-ui.niloo.dev)",
+      "pt": "Print do [frog-ui.niloo.dev](https://frog-ui.niloo.dev)"
+     }
+    },
+    {
+     "id": "terminal",
+     "src": {
+      "en": "/projects/frog-ui/terminal.2026-12-24.webp",
+      "pt": "/projects/frog-ui/terminal.2026-12-24.webp"
+     },
+     "width": 1920,
+     "height": 1200,
+     "alt": {
+      "en": "Terminal component page with an empty prompt waiting for a command, and the code below.",
+      "pt": "Página do componente Terminal com o prompt vazio esperando um comando e o código embaixo."
+     },
+     "caption": {
+      "en": "The Terminal component, with a prompt you can type in.",
+      "pt": "O componente Terminal, em que dá para digitar de verdade."
+     },
+     "note": {
+      "en": "From [frog-ui.niloo.dev](https://frog-ui.niloo.dev)",
+      "pt": "Print do [frog-ui.niloo.dev](https://frog-ui.niloo.dev)"
+     }
+    }
+   ]
+  },
+  "/projects/frog-devland": {
+   "version": "v1.3.0",
+   "captured": "2026-12-24",
+   "cover": {
+    "id": "permission",
+    "from": "bottom"
+   },
+   "prints": [
+    {
+     "id": "islands",
+     "src": {
+      "en": "/projects/frog-devland/islands.en.2026-12-24.webp",
+      "pt": "/projects/frog-devland/islands.pt.2026-12-24.webp"
+     },
+     "width": 1752,
+     "height": 1432,
+     "alt": {
+      "en": "Four dark panels in two rows: a kanban board, system usage and open ports, usage limits with agent sessions, and the frog Wooglet asking before a forced push.",
+      "pt": "Quatro painéis escuros em duas fileiras: um quadro kanban, uso do sistema com portas abertas, limites de uso com sessões de agentes, e o sapo Wooglet perguntando antes de um push forçado."
+     },
+     "caption": {
+      "en": "The four islands: Task Land, Dev, Agent Land and Swamp Land.",
+      "pt": "As quatro ilhas: Task Land, Dev, Agent Land e Swamp Land."
+     },
+     "note": {
+      "en": "Sample data, partly in Portuguese; four screenshots joined into one image",
+      "pt": "Dados de exemplo, montagem de quatro capturas"
+     }
+    },
+    {
+     "id": "task",
+     "src": {
+      "en": "/projects/frog-devland/task.en.2026-12-24.webp",
+      "pt": "/projects/frog-devland/task.pt.2026-12-24.webp"
+     },
+     "width": 1044,
+     "height": 672,
+     "alt": {
+      "en": "Task Land with a task open: high priority, a label, a due date, a checklist with one of three done and a description.",
+      "pt": "Task Land com uma tarefa aberta: prioridade alta, etiqueta, data de entrega, checklist com um de três itens feito e a descrição."
+     },
+     "caption": {
+      "en": "A task open in Task Land.",
+      "pt": "Uma tarefa aberta na Task Land."
+     },
+     "note": {
+      "en": "Sample data, partly in Portuguese",
+      "pt": "Dados de exemplo"
+     }
+    },
+    {
+     "id": "containers",
+     "src": {
+      "en": "/projects/frog-devland/containers.en.2026-12-24.webp",
+      "pt": "/projects/frog-devland/containers.pt.2026-12-24.webp"
+     },
+     "width": 620,
+     "height": 672,
+     "alt": {
+      "en": "Container list with four running, and one Postgres container open with its status, image, port, and the Logs and Restart buttons.",
+      "pt": "Lista de containers com quatro rodando e um container do Postgres aberto, com estado, imagem, porta e os botões de logs e reiniciar."
+     },
+     "caption": {
+      "en": "The Docker containers in the Dev island, grouped by project.",
+      "pt": "Os containers do Docker na ilha Dev, agrupados por projeto."
+     },
+     "note": {
+      "en": "Sample data, partly in Portuguese",
+      "pt": "Dados de exemplo"
+     }
+    },
+    {
+     "id": "agents",
+     "src": {
+      "en": "/projects/frog-devland/agents.en.2026-12-24.webp",
+      "pt": "/projects/frog-devland/agents.pt.2026-12-24.webp"
+     },
+     "width": 832,
+     "height": 672,
+     "alt": {
+      "en": "Agent Land with two usage bars, for the session and for the week, and a list of pinned and recent agent sessions.",
+      "pt": "Agent Land com duas barras de uso, da sessão e da semana, e uma lista de sessões de agentes fixadas e recentes."
+     },
+     "caption": {
+      "en": "Agent Land: usage limits and the sessions of each agent.",
+      "pt": "Agent Land: limites de uso e as sessões de cada agente."
+     },
+     "note": {
+      "en": "Sample data, partly in Portuguese",
+      "pt": "Dados de exemplo"
+     }
+    },
+    {
+     "id": "permission",
+     "src": {
+      "en": "/projects/frog-devland/permission.en.2026-12-24.webp",
+      "pt": "/projects/frog-devland/permission.pt.2026-12-24.webp"
+     },
+     "width": 832,
+     "height": 672,
+     "alt": {
+      "en": "A red card asks about a forced git push and warns that it rewrites the remote history; the highlighted button is the one that does not run it.",
+      "pt": "Um cartão vermelho pergunta sobre um push forçado e avisa que ele reescreve o histórico remoto; o botão em destaque é o de não rodar."
+     },
+     "caption": {
+      "en": "In the default mode, Wooglet, the frog, asks before a dangerous command. Running it takes a long press.",
+      "pt": "No modo padrão, o sapo Wooglet pergunta antes de um comando perigoso. Para rodar, é preciso segurar o botão."
+     },
+     "note": {
+      "en": "Sample data, partly in Portuguese",
+      "pt": "Dados de exemplo"
+     }
+    },
+    {
+     "id": "system",
+     "src": {
+      "en": "/projects/frog-devland/system.en.2026-12-24.webp",
+      "pt": "/projects/frog-devland/system.pt.2026-12-24.webp"
+     },
+     "width": 620,
+     "height": 672,
+     "alt": {
+      "en": "Processor, graphics card and memory usage, and four listening ports with buttons to open or stop each one.",
+      "pt": "Uso de processador, placa de vídeo e memória, e quatro portas abertas com botões para abrir ou parar cada uma."
+     },
+     "caption": {
+      "en": "System usage and open ports in the Dev island.",
+      "pt": "O uso do sistema e as portas abertas na ilha Dev."
+     },
+     "note": {
+      "en": "Sample data, partly in Portuguese",
+      "pt": "Dados de exemplo"
+     }
+    },
+    {
+     "id": "cleanup",
+     "src": {
+      "en": "/projects/frog-devland/cleanup.en.2026-12-24.webp",
+      "pt": "/projects/frog-devland/cleanup.pt.2026-12-24.webp"
+     },
+     "width": 620,
+     "height": 672,
+     "alt": {
+      "en": "Free space on the disk and the sizes of Windows, package manager and Docker caches, with hold-to-clear buttons.",
+      "pt": "Espaço livre no disco e o tamanho dos caches do Windows, dos gerenciadores de pacotes e do Docker, com botões que é preciso segurar para limpar."
+     },
+     "caption": {
+      "en": "Disk cleanup: how much space each cache takes, before you delete it.",
+      "pt": "Limpeza de disco: quanto cada cache ocupa, antes de apagar."
+     },
+     "note": {
+      "en": "Sample data, partly in Portuguese",
+      "pt": "Dados de exemplo"
+     }
+    },
+    {
+     "id": "board",
+     "src": {
+      "en": "/projects/frog-devland/board.en.2026-12-24.webp",
+      "pt": "/projects/frog-devland/board.pt.2026-12-24.webp"
+     },
+     "width": 1044,
+     "height": 672,
+     "alt": {
+      "en": "Kanban board with the To do, Doing and Done columns and five tasks with labels, priorities and dates.",
+      "pt": "Quadro kanban com as colunas A fazer, Fazendo e Feito e cinco tarefas com etiquetas, prioridades e datas."
+     },
+     "caption": {
+      "en": "A Task Land board. An AI agent can edit it through the MCP server.",
+      "pt": "Um quadro da Task Land. Um agente de IA pode editar pelo servidor MCP."
+     },
+     "note": {
+      "en": "Sample data, partly in Portuguese",
+      "pt": "Dados de exemplo"
+     }
+    },
+    {
+     "id": "drag",
+     "src": {
+      "en": "/projects/frog-devland/drag.en.2026-12-24.webp",
+      "pt": "/projects/frog-devland/drag.pt.2026-12-24.webp"
+     },
+     "width": 1044,
+     "height": 672,
+     "alt": {
+      "en": "A task card being dragged from To do to Doing, with a blue line where it will land.",
+      "pt": "Um cartão sendo arrastado de A fazer para Fazendo, com uma linha azul no lugar onde vai cair."
+     },
+     "caption": {
+      "en": "Dragging a task to another column.",
+      "pt": "Arrastando uma tarefa para outra coluna."
+     },
+     "note": {
+      "en": "Sample data, partly in Portuguese",
+      "pt": "Dados de exemplo"
+     }
+    },
+    {
+     "id": "wooglet",
+     "src": {
+      "en": "/projects/frog-devland/wooglet.en.2026-12-24.webp",
+      "pt": "/projects/frog-devland/wooglet.pt.2026-12-24.webp"
+     },
+     "width": 832,
+     "height": 672,
+     "alt": {
+      "en": "Pixel art frog on a pink lily pad with hearts, a welcome message and three suggested questions.",
+      "pt": "Sapo em pixel art numa vitória-régia rosa, com corações, uma mensagem de boas-vindas e três perguntas sugeridas."
+     },
+     "caption": {
+      "en": "Wooglet, the frog of Swamp Land, before the first chat.",
+      "pt": "O Wooglet, o sapo da Swamp Land, antes da primeira conversa."
+     },
+     "note": {
+      "en": "Sample data, partly in Portuguese",
+      "pt": "Dados de exemplo"
+     }
+    },
+    {
+     "id": "command",
+     "src": {
+      "en": "/projects/frog-devland/command.en.2026-12-24.webp",
+      "pt": "/projects/frog-devland/command.pt.2026-12-24.webp"
+     },
+     "width": 832,
+     "height": 672,
+     "alt": {
+      "en": "A blue card asks whether to run a release build, with Run and Don't run buttons.",
+      "pt": "Um cartão azul pergunta se pode rodar um build de release, com os botões de rodar e não rodar."
+     },
+     "caption": {
+      "en": "An ordinary command gets a blue card instead of a red one.",
+      "pt": "Um comando comum ganha um cartão azul, e não vermelho."
+     },
+     "note": {
+      "en": "Sample data, partly in Portuguese",
+      "pt": "Dados de exemplo"
+     }
+    }
+   ]
+  },
+  "/projects/vee": {
+   "version": "v1.4.0",
+   "captured": "2026-12-24",
+   "prints": [
+    {
+     "id": "library",
+     "src": {
+      "en": "/projects/vee/library.en.2026-12-24.webp",
+      "pt": "/projects/vee/library.pt.2026-12-24.webp"
+     },
+     "width": 1920,
+     "height": 1200,
+     "alt": {
+      "en": "vee library with covers of Severance, Arcane, The Bear and Dark, each with a status, a progress bar and a rating.",
+      "pt": "Biblioteca do vee com as capas de Severance, Arcane, The Bear e Dark, cada uma com status, barra de progresso e nota."
+     },
+     "caption": {
+      "en": "The series library, with the progress of each one.",
+      "pt": "A biblioteca de séries, com o progresso de cada uma."
+     },
+     "note": {
+      "en": "Sample library. Covers: [TVmaze](https://www.tvmaze.com), CC BY-SA",
+      "pt": "Biblioteca de exemplo. Capas: [TVmaze](https://www.tvmaze.com), CC BY-SA"
+     }
+    },
+    {
+     "id": "item",
+     "src": {
+      "en": "/projects/vee/item.en.2026-12-24.webp",
+      "pt": "/projects/vee/item.pt.2026-12-24.webp"
+     },
+     "width": 1920,
+     "height": 1200,
+     "alt": {
+      "en": "Severance page with 14 of 19 episodes watched, a button to finish episode 15, status, rating, genres and notes.",
+      "pt": "Página de Severance com 14 de 19 episódios vistos, um botão para marcar o episódio 15 como visto, status, nota, gêneros e anotações."
+     },
+     "caption": {
+      "en": "A series page, with the next episode ready to mark as watched.",
+      "pt": "A página de uma série, com o próximo episódio pronto para marcar como visto."
+     },
+     "note": {
+      "en": "Sample library. Covers: [TVmaze](https://www.tvmaze.com), CC BY-SA",
+      "pt": "Biblioteca de exemplo. Capas: [TVmaze](https://www.tvmaze.com), CC BY-SA"
+     }
+    },
+    {
+     "id": "games",
+     "src": {
+      "en": "/projects/vee/games.en.2026-12-24.webp",
+      "pt": "/projects/vee/games.pt.2026-12-24.webp"
+     },
+     "width": 1920,
+     "height": 1200,
+     "alt": {
+      "en": "vee game library in blue, with covers of Hades II, Celeste, Outer Wilds and Disco Elysium.",
+      "pt": "Biblioteca de jogos do vee em azul, com as capas de Hades II, Celeste, Outer Wilds e Disco Elysium."
+     },
+     "caption": {
+      "en": "The game library: this side of the app is blue, not green.",
+      "pt": "Na parte de jogos, a interface fica azul."
+     },
+     "note": {
+      "en": "Sample library. Covers: Steam",
+      "pt": "Biblioteca de exemplo. Capas: Steam"
+     }
+    },
+    {
+     "id": "cover-search",
+     "src": {
+      "en": "/projects/vee/cover-search.en.2026-12-24.webp",
+      "pt": "/projects/vee/cover-search.pt.2026-12-24.webp"
+     },
+     "width": 1920,
+     "height": 1200,
+     "alt": {
+      "en": "Cover search window for the title Dark, with six covers found on TVmaze.",
+      "pt": "Janela de busca de capa para o título Dark, com seis capas achadas no TVmaze."
+     },
+     "caption": {
+      "en": "Cover search sends only the title, and only when I ask for it.",
+      "pt": "A busca de capa envia só o título, e só quando eu peço."
+     },
+     "note": {
+      "en": "Sample library. Covers: [TVmaze](https://www.tvmaze.com), CC BY-SA",
+      "pt": "Biblioteca de exemplo. Capas: [TVmaze](https://www.tvmaze.com), CC BY-SA"
+     }
+    },
+    {
+     "id": "dashboard",
+     "src": {
+      "en": "/projects/vee/dashboard.en.2026-12-24.webp",
+      "pt": "/projects/vee/dashboard.pt.2026-12-24.webp"
+     },
+     "width": 1920,
+     "height": 1200,
+     "alt": {
+      "en": "Media dashboard with four numbers (now watching, hours this month, completed and average rating) and the series to continue.",
+      "pt": "Painel de mídia com quatro números (assistindo agora, horas no mês, concluídos e nota média) e as séries para continuar."
+     },
+     "caption": {
+      "en": "The media dashboard: a summary of the library and the series to continue.",
+      "pt": "O painel de mídia: um resumo da biblioteca e as séries para continuar."
+     },
+     "note": {
+      "en": "Sample library. Covers: [TVmaze](https://www.tvmaze.com), CC BY-SA",
+      "pt": "Biblioteca de exemplo. Capas: [TVmaze](https://www.tvmaze.com), CC BY-SA"
+     }
+    },
+    {
+     "id": "games-dashboard",
+     "src": {
+      "en": "/projects/vee/games-dashboard.en.2026-12-24.webp",
+      "pt": "/projects/vee/games-dashboard.pt.2026-12-24.webp"
+     },
+     "width": 1920,
+     "height": 1200,
+     "alt": {
+      "en": "Games dashboard with four numbers (installed, genres, archived and average rating) and the games to jump back into.",
+      "pt": "Painel de jogos com quatro números (instalados, gêneros, arquivados e nota média) e os jogos para voltar a jogar."
+     },
+     "caption": {
+      "en": "The games dashboard, with the games to go back to.",
+      "pt": "O painel de jogos, com os jogos para voltar a jogar."
+     },
+     "note": {
+      "en": "Sample library. Covers: Steam",
+      "pt": "Biblioteca de exemplo. Capas: Steam"
+     }
+    }
+   ]
+  },
+  "/projects/blocari-cms": {
+   "version": "commit c7d9c56",
+   "captured": "2026-12-24",
+   "prints": [
+    {
+     "id": "editor",
+     "src": {
+      "en": "/projects/blocari-cms/editor.2026-12-24.webp",
+      "pt": "/projects/blocari-cms/editor.2026-12-24.webp"
+     },
+     "width": 1920,
+     "height": 1200,
+     "alt": {
+      "en": "blocari-cms editor in the dark theme with the hero block selected and its text fields on the right.",
+      "pt": "Editor do blocari-cms no tema escuro com o bloco hero selecionado e os campos de texto dele à direita."
+     },
+     "caption": {
+      "en": "The editor: blocks on the left, the page in the middle, the fields on the right.",
+      "pt": "O editor: blocos à esquerda, a página no meio e os campos à direita."
+     },
+     "note": {
+      "en": "Sample page, interface in Portuguese",
+      "pt": "Página de exemplo"
+     }
+    },
+    {
+     "id": "fields",
+     "src": {
+      "en": "/projects/blocari-cms/fields.2026-12-24.webp",
+      "pt": "/projects/blocari-cms/fields.2026-12-24.webp"
+     },
+     "width": 1920,
+     "height": 1200,
+     "alt": {
+      "en": "A card selected inside the page, with icon, title, description, accent color and order fields.",
+      "pt": "Um card selecionado dentro da página, com campos de ícone, título, descrição, cor de destaque e ordem."
+     },
+     "caption": {
+      "en": "Each block has its own fields. Here, a card.",
+      "pt": "Cada bloco tem os próprios campos. Aqui, um card."
+     },
+     "note": {
+      "en": "Sample page, interface in Portuguese",
+      "pt": "Página de exemplo"
+     }
+    },
+    {
+     "id": "phone",
+     "src": {
+      "en": "/projects/blocari-cms/phone.2026-12-24.webp",
+      "pt": "/projects/blocari-cms/phone.2026-12-24.webp"
+     },
+     "width": 1920,
+     "height": 1200,
+     "alt": {
+      "en": "The editor showing the page in a phone-sized frame, with the title and buttons stacked.",
+      "pt": "O editor mostrando a página numa moldura do tamanho de um celular, com título e botões empilhados."
+     },
+     "caption": {
+      "en": "The same page at phone size, without leaving the editor.",
+      "pt": "A mesma página em tamanho de celular, sem sair do editor."
+     },
+     "note": {
+      "en": "Sample page, interface in Portuguese",
+      "pt": "Página de exemplo"
+     }
+    },
+    {
+     "id": "published",
+     "src": {
+      "en": "/projects/blocari-cms/published.2026-12-24.webp",
+      "pt": "/projects/blocari-cms/published.2026-12-24.webp"
+     },
+     "width": 1920,
+     "height": 1200,
+     "alt": {
+      "en": "Published page with a large title in black and red, two buttons and small decorative squares around them.",
+      "pt": "Página publicada com um título grande em preto e vermelho, dois botões e quadradinhos decorativos em volta."
+     },
+     "caption": {
+      "en": "The same page, published.",
+      "pt": "A mesma página, publicada."
+     },
+     "note": {
+      "en": "Sample page, in Portuguese",
+      "pt": "Página de exemplo"
+     }
+    }
+   ]
+  },
+  "/projects/magista-rpg": {
+   "version": "v0.1.3",
+   "captured": "2026-12-24",
+   "prints": [
+    {
+     "id": "battle",
+     "src": {
+      "en": "/projects/magista-rpg/battle.2026-12-24.webp",
+      "pt": "/projects/magista-rpg/battle.2026-12-24.webp"
+     },
+     "width": 1920,
+     "height": 1200,
+     "clip": [
+      "/projects/magista-rpg/battle.2026-12-24.webm",
+      "/projects/magista-rpg/battle.2026-12-24.mp4"
+     ],
+     "alt": {
+      "en": "Battle map of a royal hall seen from above, with five character tokens and a purple ray joining two of them; dice rolls listed on the left.",
+      "pt": "Mapa de batalha do Salão Real visto de cima, com cinco personagens e um raio roxo ligando dois deles; as rolagens de dados aparecem à esquerda."
+     },
+     "caption": {
+      "en": "An attack crosses the table. The dice on the left were rolled on the server.",
+      "pt": "Um ataque cruza a mesa. À esquerda, os dados rolados no servidor."
+     },
+     "note": {
+      "en": "Scene staged for the screenshot, interface in Portuguese",
+      "pt": "Cena montada para o print"
+     }
+    },
+    {
+     "id": "sheet",
+     "src": {
+      "en": "/projects/magista-rpg/sheet.2026-12-24.webp",
+      "pt": "/projects/magista-rpg/sheet.2026-12-24.webp"
+     },
+     "width": 1920,
+     "height": 1200,
+     "alt": {
+      "en": "Character sheet of Dante Lasost with health and sanity bars, attributes, and the rolls of the table.",
+      "pt": "Ficha de Dante Lasost com barras de vida e sanidade, atributos e as rolagens da mesa."
+     },
+     "caption": {
+      "en": "A character sheet: tap a modifier to roll.",
+      "pt": "A ficha de um personagem: toque no modificador para rolar."
+     },
+     "note": {
+      "en": "Real character, rolls made for the screenshot, interface in Portuguese",
+      "pt": "Personagem de verdade, rolagens feitas para o print"
+     }
+    },
+    {
+     "id": "world",
+     "src": {
+      "en": "/projects/magista-rpg/world.2026-12-24.webp",
+      "pt": "/projects/magista-rpg/world.2026-12-24.webp"
+     },
+     "width": 1920,
+     "height": 1200,
+     "alt": {
+      "en": "Painted world map with named regions, a marker for the party and a cloudy border.",
+      "pt": "Mapa do mundo ilustrado com os nomes das regiões, um marcador do grupo e nuvens em volta."
+     },
+     "caption": {
+      "en": "The world map, in a sea of clouds. The game master can also hide regions under them.",
+      "pt": "O mapa do mundo, num mar de nuvens. O mestre também pode esconder regiões com elas."
+     },
+     "note": {
+      "en": "Real campaign, interface in Portuguese",
+      "pt": "Campanha de verdade"
+     }
+    },
+    {
+     "id": "turns",
+     "src": {
+      "en": "/projects/magista-rpg/turns.2026-12-24.webp",
+      "pt": "/projects/magista-rpg/turns.2026-12-24.webp"
+     },
+     "width": 1920,
+     "height": 1200,
+     "alt": {
+      "en": "Battle map with the turn window open: four characters in order of initiative, the current one in gold.",
+      "pt": "Mapa de batalha com a janela de turnos aberta: quatro personagens por ordem de iniciativa, o da vez em dourado."
+     },
+     "caption": {
+      "en": "The turn order, open during the battle.",
+      "pt": "A ordem de turnos, aberta durante a batalha."
+     },
+     "note": {
+      "en": "Scene staged for the screenshot, interface in Portuguese",
+      "pt": "Cena montada para o print"
+     }
+    },
+    {
+     "id": "effect",
+     "src": {
+      "en": "/projects/magista-rpg/effect.2026-12-24.webp",
+      "pt": "/projects/magista-rpg/effect.2026-12-24.webp"
+     },
+     "width": 1920,
+     "height": 1200,
+     "alt": {
+      "en": "Battle map with a character wrapped in glowing blue polygons.",
+      "pt": "Mapa de batalha com um personagem envolto por polígonos azuis brilhantes."
+     },
+     "caption": {
+      "en": "Another attack effect, drawn on the GPU.",
+      "pt": "Outro efeito de ataque, desenhado pela placa de vídeo."
+     },
+     "note": {
+      "en": "Scene staged for the screenshot, interface in Portuguese",
+      "pt": "Cena montada para o print"
+     }
+    },
+    {
+     "id": "abilities",
+     "src": {
+      "en": "/projects/magista-rpg/abilities.2026-12-24.webp",
+      "pt": "/projects/magista-rpg/abilities.2026-12-24.webp"
+     },
+     "width": 1920,
+     "height": 1200,
+     "alt": {
+      "en": "Abilities tab with two attacks, their dice formulas, and a roll button on each.",
+      "pt": "Aba de habilidades com dois ataques, as fórmulas dos dados e um botão de rolar em cada um."
+     },
+     "caption": {
+      "en": "The abilities on the sheet, each with its own roll.",
+      "pt": "As habilidades da ficha, cada uma com a sua rolagem."
+     },
+     "note": {
+      "en": "Real character, rolls made for the screenshot, interface in Portuguese",
+      "pt": "Personagem de verdade, rolagens feitas para o print"
+     }
+    },
+    {
+     "id": "table",
+     "src": {
+      "en": "/projects/magista-rpg/table.2026-12-24.webp",
+      "pt": "/projects/magista-rpg/table.2026-12-24.webp"
+     },
+     "width": 1920,
+     "height": 1200,
+     "alt": {
+      "en": "Battle map with the five characters in place and a notice that it is your turn.",
+      "pt": "Mapa de batalha com os cinco personagens no lugar e o aviso de que é a sua vez."
+     },
+     "caption": {
+      "en": "The table before the attack.",
+      "pt": "A mesa antes do golpe."
+     },
+     "note": {
+      "en": "Scene staged for the screenshot, interface in Portuguese",
+      "pt": "Cena montada para o print"
+     }
+    }
+   ]
+  }
+ },
  "ui": {
   "en": {
    "home": "Home",
@@ -7748,6 +8544,16 @@
    "city": "São Paulo",
    "typeHelp": "type help for commands",
    "photo": "photo.webp",
+   "shotsDir": "shots/",
+   "shots": "Screenshots",
+   "prevShot": "Previous screenshot",
+   "nextShot": "Next screenshot",
+   "playClip": "Play the video",
+   "pauseClip": "Pause the video",
+   "enlarge": "Enlarge",
+   "shrink": "Shrink",
+   "captured": "Captured on",
+   "logoOf": "{name} logo",
    "openAbout": "more: open about",
    "showTable": "Show table",
    "showChart": "Show chart",
@@ -7820,6 +8626,16 @@
    "city": "São Paulo",
    "typeHelp": "digite help para ver os comandos",
    "photo": "foto.webp",
+   "shotsDir": "prints/",
+   "shots": "Prints",
+   "prevShot": "Print anterior",
+   "nextShot": "Próximo print",
+   "playClip": "Tocar o vídeo",
+   "pauseClip": "Pausar o vídeo",
+   "enlarge": "Ampliar",
+   "shrink": "Reduzir",
+   "captured": "Capturado em",
+   "logoOf": "Logo do {name}",
    "openAbout": "mais: open about",
    "showTable": "Ver tabela",
    "showChart": "Ver gráfico",

@@ -4,13 +4,10 @@ import type { Block, Page, Section, Visual } from "@/lib/content/types";
 import { hasEntries, isEntry, links, parts, slugify, weight } from "@/lib/markdown";
 import { unPt } from "@/lib/site";
 
-/** Project screenshots (fit: "cover" fills the frame, "contain" keeps logos whole on the sunken background). */
-export const IMAGES: Record<string, { src: string; fit: "cover" | "contain"; width: number; height: number }> = {
-  "/projects/frog-ui": { src: "/projects/frog-ui-banner.png", fit: "cover", width: 1600, height: 560 },
-  "/projects/frog-devland": { src: "/projects/frog-devland-banner.png", fit: "cover", width: 1920, height: 960 },
-  "/projects/magista-rpg": { src: "/projects/magista-rpg.png", fit: "contain", width: 960, height: 480 },
-  "/projects/lycaria": { src: "/projects/lycaria-game-logo.png", fit: "contain", width: 3840, height: 2160 },
-};
+/** The projects with real screenshots (their files and words are in the content: lib/prints.ts), in the order of the covers. */
+export const WITH_PRINTS = ["/projects/frog-ui", "/projects/frog-devland", "/projects/magista-rpg", "/projects/vee", "/projects/blocari-cms"];
+/** Lycaria is a legacy project that no longer runs: its page keeps the logo of the game, and no list shows it. */
+export const LOGO = { slug: "/projects/lycaria", name: "Lycaria", src: "/projects/lycaria-game-logo.png", width: 3840, height: 2160 };
 
 export const clamp = (v: number, a: number, b: number) => Math.min(b, Math.max(a, v));
 export const fileName = (slug: string) => unPt(slug).split("/").pop() || "home";
@@ -54,7 +51,7 @@ export function shortTitle(title: string, afterColon = false) {
 export const projItems = (blocks: Block[]) =>
   blocks.find(
     (b): b is Extract<Block, { t: "ul" }> =>
-      b.t === "ul" && b.items.filter((it) => links(it).some((l) => IMAGES[unPt(l.url)])).length >= 3,
+      b.t === "ul" && b.items.filter((it) => links(it).some((l) => WITH_PRINTS.includes(unPt(l.url)))).length >= 3,
   );
 
 export type SecKind = "reviews" | "showcase" | "parts" | "folder" | "doc";

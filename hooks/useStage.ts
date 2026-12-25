@@ -229,6 +229,19 @@ export function useStage(ids: string[], screenOfHash: (hash: string) => number, 
     };
   }, [measure, update, idsKey]);
 
+  // The browser scrolls to the #section of the address by itself, and also moves the stage, which hides the tabs
+  // of a phone under the menu bar. Only the page scrolls: the stage always goes back to its top.
+  useEffect(() => {
+    const stage = track.current?.querySelector(".stage");
+    if (!stage) return undefined;
+    const back = () => {
+      if (stage.scrollTop) stage.scrollTop = 0;
+    };
+    back();
+    stage.addEventListener("scroll", back, { passive: true });
+    return () => stage.removeEventListener("scroll", back);
+  }, []);
+
   // The wheel switches screens itself: one gesture, one screen. The browser never animates the page under it
   // (its smooth scrolling kept running past the next boundary, and the stage ping-ponged between screens).
   // A long window scrolls inside first; the gesture only switches at its edge. A pause of 220 ms ends a gesture.

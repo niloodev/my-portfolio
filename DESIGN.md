@@ -196,7 +196,7 @@ One phosphor green on frog-ui's blue-black surfaces; everything that is not the 
 - **Columns by weight:** sections and their visuals are packed into up to 3 columns (2 when `next.md` takes the last column), sized by text weight; a visual sits right after the section it proves.
 - **One window:** a lone section takes a wide window (max 980px unless it is a wide folder); folders with the whole desk list files in 2 columns (3 on short wide screens).
 - **Parts:** a section with 3 or more titled parts becomes a folder window (460px) with a tree and a pager, and a document window (860px) that overlaps it by 40px and sits 64px lower.
-- **Showcase:** project lists become image viewers in three columns (1.15fr, 1fr, 1fr; two columns below 1024px).
+- **Showcase:** project lists become image viewers in three columns (1.15fr, 1fr, 1fr; two columns below 1024px), each with the cover of the project: one of its real screenshots, the first unless the career-kb names another, cut from the top (or from the bottom, when the best part is there), and it leads to the project. In `/projects` the first cover sits under the text and the others go two per column.
 - **Home hero:** 1.3fr and 1fr columns; the terminal overlaps its neighbor by 80px and rises 12px, the only overlap besides parts.
 
 **Desk composition rules (from `buildScreens`):**
@@ -232,7 +232,7 @@ The formal route. Fixed at the top: the **NILoo** brand (home, well background w
 The "where am I" layer, always in the same place. A breadcrumb path (max 30% width, last 3 parts), one tab per screen of this page (label joins the sections on that desk), the N/M counter and up and down controls in the tray; on the last screen of a case or project, the down control becomes a primary "next case" button. Tabs are keys at rest; the active tab is pressed (well, accent-dim border, accent text, 2px down). Below 1024px the tabs and path become one menu of the screens.
 
 ### Window
-Character: a real window from an old desktop, not a card. The package `Window` with `titlebarProps={{ dots: false, flush: true }}`, so the title renders in Silkscreen and the `_ □ ×` controls sit flush at the right edge. Shade (`_`) hides the body; maximize (`□`) fills the desk; close (`×`) puts the window on the shelf. Shade and maximize exclude each other. Drag by the title bar only at 1024px and up with a fine pointer, clamped to the desk and scale aware. Windows whose content has its own size (photo, project images, viewers) are fixed size: `□` is disabled. Everything resets 240ms after the screen is left.
+Character: a real window from an old desktop, not a card. The package `Window` with `titlebarProps={{ dots: false, flush: true }}`, so the title renders in Silkscreen and the `_ □ ×` controls sit flush at the right edge. Shade (`_`) hides the body; maximize (`□`) fills the desk; close (`×`) puts the window on the shelf. Shade and maximize exclude each other. Drag by the title bar only at 1024px and up with a fine pointer, clamped to the desk and scale aware. Windows whose content has its own size (photo, covers, a logo) are fixed size: `□` is disabled. The gallery is the exception: it opens over the desk. Everything resets 240ms after the screen is left.
 
 ### Shelf
 Closed windows wait as small outline buttons at the bottom left of the desk, named by their file, until reopened or the screen changes. Closing moves focus to the shelf.
@@ -245,6 +245,9 @@ Folder windows list entries as files: accent file icon, title in subhead type, o
 
 ### Terminal
 The home's terminal window (`Terminal: niloo:~`, prompt `niloo:~$`) accepts `help`, `whoami`, `ls`, `open`, `run`, `mcp`, `curl`, `contact`, `pt`/`en` and `clear`; it is a shortcut for explorers, never the only route.
+
+### Gallery (`shots/`, `prints/` in Portuguese)
+The photo viewer of a project page, in the first screen beside the text. From top to bottom: the print on the sunken background (16:10, at most half of the viewport, always whole, upright ones too), one or two lines that say what it shows, the meta line in dim (app version, capture date, where the data comes from, credit), a strip of small pictures (72 by 45px, the current one with the accent ring) and a pager that goes around (`2 of 6`). `□`, or a click on the print, opens it over the whole desk and Esc brings it back. `←` and `→` change the print while the focus is in the window; `↑` and `↓` still belong to the desk. The buttons never move: the longest caption sets the height. The new print is announced once (`2 of 6` and its caption). A print can have a short silent video of the same screen over it: it loops only while it is on screen, has a play/pause button in the corner of the picture, and waits for that button with reduced motion. The covers never move. The windows behind a maximized one take no focus. It keeps its print when the screen changes. On a phone the print opens the image file in a new tab, where it can be zoomed; on a phone on its side the strip hides. Without JS the small pictures grow, show their captions and link to the files. Words and dates come from the career-kb (`_data/prints.json`).
 
 ### next.md
 The last window of a case or project: Related links first when present, then the next case as the primary button, then the copyable email.
@@ -262,6 +265,8 @@ Each visual is a window on the desk of the section it proves, tied to one decisi
 
 ### Named Rules
 **The One Layer One Role Rule.** Pages, screens and shortcuts never share a component: the menu bar is the only page navigation that is always visible, the task bar only ever lists screens of this page, and icons only appear on the home.
+
+**The Real Print Rule.** A project is shown by the app running, never by its logo or a banner. Every print carries its capture date and version, and the caption says so when the data is a sample, the scene was staged or the image is a montage. Lycaria no longer runs: its logo stays on its own page only, and no list shows it.
 
 **The Proof Window Rule.** A visual exists only for a figure or decision already in the copy, cites its source sentence, and is readable as text (ordered list, values as text, bars with a table).
 
@@ -293,7 +298,8 @@ At 700px and below, one window at a time: the front window fills the desk and th
 ### Don't:
 - **Don't** add a page link to the task bar or a screen to the menu bar.
 - **Don't** show desktop icons outside the home.
-- **Don't** let a fixed-size window (image, photo) maximize.
+- **Don't** let a fixed-size window (cover, logo, photo) maximize; only the gallery does.
+- **Don't** use a logo, a banner or a mockup where a print of the app fits, or crop a print in the gallery.
 - **Don't** draw a chart for a single number, a pie or donut, or any figure the copy does not carry.
 - **Don't** color a segmented bar with rival series.
 - **Don't** use the frog mark, a mascot or decorative 3D. The one 3D scene is `devland.3d`, in the frog-devland page: it demonstrates the project, loads only after a yes, and takes the colors of its labels, cards and screens from the tokens. While it runs it has the whole desk (see `design/STAGE.md`); amber marks the problems, and red the dangerous approval, as in the app.

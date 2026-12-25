@@ -5,7 +5,8 @@ import type { Dated } from "@/components/content/Blocks";
 import { content, listing } from "@/lib/content";
 import type { Page } from "@/lib/content/types";
 import { plain } from "@/lib/markdown";
-import { SITE, abs, htmlLang, inLang, ogLocale, unPt, type Lang } from "@/lib/site";
+import { galleryOf } from "@/lib/prints";
+import { SITE, abs, formatDate, htmlLang, inLang, ogLocale, unPt, type Lang } from "@/lib/site";
 
 export type PageKind = "home" | "about" | "index" | "case" | "project";
 export const pageKind = (page: Page): PageKind => {
@@ -234,6 +235,16 @@ export function jsonLd(page: Page) {
     }, breadcrumb(page));
   } else {
     const repos = list(meta.code_repository);
+    // The screenshots of the gallery, each with its caption and the day it was taken.
+    const shots = galleryOf(page);
+    const screenshots = shots?.shots.map((s) => ({
+      "@type": "ImageObject",
+      contentUrl: abs(s.src),
+      caption: s.caption,
+      width: s.width,
+      height: s.height,
+      dateCreated: shots.captured.iso,
+    }));
     const code = {
       "@type": "SoftwareSourceCode",
       "@id": `${url}#code`,
@@ -243,7 +254,7 @@ export function jsonLd(page: Page) {
       programmingLanguage: list(meta.programming_language),
       license: meta.license,
       author: personRef,
-      image,
+      image: screenshots ? [image, ...screenshots] : image,
       ...(repos.length > 1
         ? { hasPart: repos.map((r) => ({ "@type": "SoftwareSourceCode", name: r.split("/").pop(), codeRepository: r })) }
         : { codeRepository: repos[0] }),
@@ -274,6 +285,7 @@ export function jsonLd(page: Page) {
         applicationCategory: category,
         operatingSystem: meta.operating_system,
         downloadUrl: meta.download_url,
+        screenshot: screenshots,
         isBasedOn: { "@id": `${url}#code` },
         author: personRef,
       });
@@ -285,10 +297,6 @@ export function jsonLd(page: Page) {
 
 /** JSON for a <script type="application/ld+json">, with "<" escaped (Next's JSON-LD guide). */
 export const ldScript = (data: unknown) => JSON.stringify(data).replace(/</g, "\\u003c");
-
-/** Visible date beside the byline, in the language's own format; the same day as datePublished. */
-export const formatDate = (iso: string, lang: Lang) =>
-  new Intl.DateTimeFormat(htmlLang(lang), { year: "numeric", month: "long", day: "numeric", timeZone: "UTC" }).format(new Date(`${iso}T00:00:00Z`));
 
 export const isCaseOrProject = (page: Page) => ["case", "project"].includes(pageKind(page));
 

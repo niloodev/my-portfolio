@@ -11,12 +11,13 @@ import { VisualBody } from "@/components/visuals/Visuals";
 import { useHydrated, usePhone } from "@/hooks/env";
 import type { Ui } from "@/lib/content/types";
 import {
-  IMAGES, VW, baseTitle, colsStyle, fileName, packColumns, projItems, shortName, visualHash,
+  LOGO, VW, baseTitle, colsStyle, fileName, packColumns, projItems, shortName, visualHash,
   type DeskSection, type PageVisual, type Screen,
 } from "@/lib/desk/screens";
 import { factItems, hasEntries, hasMail, isEntry, links, metaFields, parts, plain, slugify, weight } from "@/lib/markdown";
 import { SITE, unPt } from "@/lib/site";
 import type { DesktopData } from "./data";
+import { Gallery } from "./Gallery";
 import { Shell } from "./Shell";
 import { Viewer, Win } from "./Win";
 import { useWm } from "./wm";
@@ -162,9 +163,9 @@ function ShowcaseCols({ s, data, lead, head }: { s: DeskSection; data: DesktopDa
   const others = s.blocks.filter((b) => b !== ul);
   const shots = ul.items.map((it, i) => {
     const l = links(it)[0];
-    const img = l && IMAGES[unPt(l.url)];
-    return img ? (
-      <Viewer key={i} id={`${s.id}-v${i}`} src={img.src} width={img.width} height={img.height} fit={img.fit} name={`${fileName(l.url)}.png`} text={inline(it, `${s.id}p${i}`, data.ui.newTab)} order={i + 1} />
+    const cover = l && data.covers[unPt(l.url)];
+    return cover ? (
+      <Viewer key={i} {...cover} id={`${s.id}-v${i}`} name={`${fileName(l.url)}.webp`} text={inline(it, `${s.id}p${i}`, data.ui.newTab)} order={i + 1} />
     ) : (
       <Win key={i} id={`${s.id}-v${i}`} title={l ? `${fileName(l.url)}.md` : "readme.md"} order={i + 1}>
         <p className="p">{inline(it, `${s.id}p${i}`, data.ui.newTab)}</p>
@@ -298,7 +299,6 @@ export function HeroDesk({ sc, data, seed }: { sc: Screen; data: DesktopData; se
   const prev = page.intro[factsAt - 1];
   const factsHead = facts && prev?.t === "p" && /^\*\*[^*]+\*\*$/.test(prev.text) ? prev : null;
   const body = page.intro.filter((b) => b !== meta && b !== facts && b !== factsHead);
-  const img = IMAGES[en];
   const shell = home || index === "work";
   const title = home ? "whoami.txt" : `${shortName(fileName(page.slug))}.md`;
   const h1 = m ? (
@@ -323,27 +323,31 @@ export function HeroDesk({ sc, data, seed }: { sc: Screen; data: DesktopData; se
   );
 
   if (index === "projects") {
-    const shots = Object.keys(IMAGES).map((slug, i) => (
+    const shots = Object.entries(data.covers).map(([slug, cover], i) => (
       <Viewer
         key={slug}
+        {...cover}
         id={`shot-${i}`}
-        src={IMAGES[slug].src}
-        width={IMAGES[slug].width}
-        height={IMAGES[slug].height}
-        fit={IMAGES[slug].fit}
-        name={`${fileName(slug)}.png`}
-        caption={<Link href={(page.lang === "pt" ? "/pt" : "") + slug}>{fileName(slug)}</Link>}
+        name={`${fileName(slug)}.webp`}
+        caption={
+          <>
+            <Link href={cover.href}>{fileName(slug)}</Link>: {cover.about}
+          </>
+        }
         order={i + 1}
       />
     ));
     return (
-      <div className="desk desk--showcase">
-        <div className="col col--lead">{lead}</div>
+      <div className="desk desk--showcase desk--covers">
+        <div className="col col--lead">
+          {lead}
+          {shots[0]}
+        </div>
         <div className="col" style={{ ["--i" as string]: 1 }}>
-          {shots.slice(0, 2)}
+          {shots.slice(1, 3)}
         </div>
         <div className="col" style={{ ["--i" as string]: 2 }}>
-          {shots.slice(2)}
+          {shots.slice(3)}
         </div>
       </div>
     );
@@ -360,10 +364,14 @@ export function HeroDesk({ sc, data, seed }: { sc: Screen; data: DesktopData; se
     );
     sideW += 900;
   }
-  if (img) {
+  if (data.gallery) {
     const scene = data.visuals.find((v) => v.kind === "scene");
-    const caption = scene ? <Link href={`#${visualHash(scene)}`}>{scene.labels.open[page.lang]}</Link> : null;
-    side.push(<Viewer key="img" id="img" src={img.src} width={img.width} height={img.height} fit={img.fit} name={`${fileName(page.slug)}.png`} caption={caption} order={1} />);
+    const action = scene ? <Link href={`#${visualHash(scene)}`}>{scene.labels.open[page.lang]}</Link> : null;
+    side.push(<Gallery key="shots" id="shots" set={data.gallery} order={1} action={action} />);
+    sideW += 1000;
+  }
+  if (en === LOGO.slug) {
+    side.push(<Viewer key="img" id="img" src={LOGO.src} width={LOGO.width} height={LOGO.height} alt={ui.logoOf.replace("{name}", LOGO.name)} fit="contain" name={`${fileName(page.slug)}.png`} order={1} />);
     sideW += 400;
   }
   if (home) {

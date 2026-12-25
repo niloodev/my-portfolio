@@ -4,6 +4,8 @@
 import { useEffect, useState, useSyncExternalStore } from "react";
 
 export const MOBILE = "(max-width: 700px)";
+/** A phone, upright or on its side. */
+export const SMALL = "(max-width: 700px), (max-height: 500px)";
 export const DRAG = "(min-width: 1024px) and (pointer: fine)";
 const REDUCED = "(prefers-reduced-motion: reduce)";
 

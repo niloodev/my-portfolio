@@ -62,6 +62,10 @@ export type SplitData = { label: T; parts: { label: T; value: number }[] };
 
 export type Ui = Record<string, string> & { icons: Record<string, string> };
 
+/** The real screenshots of a project, in order (the first is its cover, unless `cover` names another). `src` is one file or one per language, `clip` the formats of a short video. */
+export type PrintData = { id: string; src: T; width: number; height: number; clip?: string[]; alt: T; caption: T; note?: T };
+export type ProjectPrints = { version: string; captured: string; cover?: { id: string; from?: "bottom" }; prints: PrintData[] };
+
 /** What agents read on /mcp: server instructions, tool descriptions and the strings of the answers. */
 export type McpCopy = {
   instructions: string;
@@ -76,6 +80,8 @@ export type Content = {
   marca: Marca;
   pages: Record<string, Page>;
   visuals: Record<string, Visual[]>;
+  /** By EN slug of the project. */
+  prints: Record<string, ProjectPrints>;
   ui: Record<Lang, Ui>;
   mcp: McpCopy;
   ansi: Record<Lang, AnsiText>;

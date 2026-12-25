@@ -4,6 +4,7 @@ import { content, getPage, listing, mirrorOf } from "@/lib/content";
 import { scaleSvg } from "@/lib/brand";
 import { visualsFor } from "@/lib/desk/screens";
 import { datedOf } from "@/lib/seo";
+import { coversOf, galleryOf } from "@/lib/prints";
 import { plain } from "@/lib/markdown";
 import { inLang, unPt } from "@/lib/site";
 
@@ -28,5 +29,7 @@ export function desktopData(slug: string): DesktopData {
     brand: scaleSvg(content.marca["nome-tela"], 2),
     whoami: plain(getPage(inLang("/", page.lang)).h1),
     date: datedOf(page),
+    gallery: galleryOf(page),
+    covers: en === "/" || en === "/projects" ? coversOf(page.lang) : {},
   };
 }

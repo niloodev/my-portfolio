@@ -21,3 +21,7 @@ export const unPt = (slug: string) => slug.replace(/^\/pt(?=\/|$)/, "") || "/";
 export const inLang = (enSlug: string, lang: Lang) => (lang === "pt" ? (enSlug === "/" ? "/pt" : `/pt${enSlug}`) : enSlug);
 /** Absolute URL on the canonical host, never with a trailing slash (the home is the bare origin). */
 export const abs = (path: string) => (path === "/" ? SITE.url : `${SITE.url}${path}`);
+
+/** A date in the language's own format (the byline, the day of a screenshot). */
+export const formatDate = (iso: string, lang: Lang) =>
+  new Intl.DateTimeFormat(htmlLang(lang), { year: "numeric", month: "long", day: "numeric", timeZone: "UTC" }).format(new Date(`${iso}T00:00:00Z`));

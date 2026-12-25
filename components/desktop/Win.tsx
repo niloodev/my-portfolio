@@ -4,8 +4,8 @@
 // when the screen changes. fixedSize: a window whose content has its own size (a photo, an image) cannot be
 // maximized; □ is disabled. Ported from design/prototype/app.js (Win, Viewer).
 import Image from "next/image";
-import { useLayoutEffect, type PointerEvent as ReactPointerEvent, type ReactNode } from "react";
-import { IconButton, MinusIcon, Reveal, SquareIcon, Window, XIcon } from "@niloodev/frog-ui";
+import { useLayoutEffect, type KeyboardEvent, type PointerEvent as ReactPointerEvent, type ReactNode } from "react";
+import { IconButton, Link, MinusIcon, Reveal, SquareIcon, Window, XIcon } from "@niloodev/frog-ui";
 import { DRAG, matches } from "@/hooks/env";
 import { clamp } from "@/lib/desk/screens";
 import { useWm } from "./wm";
@@ -22,10 +22,12 @@ type WinProps = {
   fixedSize?: boolean;
   footer?: ReactNode;
   className?: string;
+  /** Keys pressed with the focus anywhere in the window, its title bar included. */
+  onKeyDown?: (e: KeyboardEvent) => void;
   children: ReactNode;
 };
 
-export function Win({ id, title, order = 0, lead, flush, fixed, fixedSize, footer, className = "", children }: WinProps) {
+export function Win({ id, title, order = 0, lead, flush, fixed, fixedSize, footer, className = "", onKeyDown, children }: WinProps) {
   const { st, api, on, ui, frontId, reduced } = useWm();
   useLayoutEffect(() => api.register(id, title, order, !!lead), [api, id, title, order, lead]);
   useLayoutEffect(() => () => api.unregister(id), [api, id]);
@@ -95,8 +97,11 @@ export function Win({ id, title, order = 0, lead, flush, fixed, fixedSize, foote
       className={"win " + (front ? "is-front " : "") + (shaded ? "is-shaded " : "") + (maxed ? "is-max " : "") + className}
       data-fixed={fixed ? "1" : undefined}
       data-win={id}
+      // Behind the maximized window nothing can be seen, so nothing takes the focus.
+      inert={(!!st.max && !maxed) || undefined}
       style={pos ? { translate: `${pos.x}px ${pos.y}px` } : undefined}
       onPointerDown={() => api.front(id)}
+      onKeyDown={onKeyDown}
       onFocusCapture={(e) => {
         if ((e.target as HTMLElement).tabIndex >= 0) api.front(id);
       }}
@@ -130,17 +135,21 @@ type ViewerProps = {
   src: string;
   width: number;
   height: number;
+  alt: string;
+  /** "cover" fills the frame from the top of the picture (or from the bottom, with `from`); "contain" keeps a logo whole on the sunken background. */
   fit?: "cover" | "contain";
+  from?: "bottom";
+  /** Where the picture leads. The text or the caption has the same link, so Tab stops only there. */
+  href?: string;
   name: string;
   caption?: ReactNode;
   text?: ReactNode;
   order?: number;
-  className?: string;
-  ratio?: boolean;
 };
-/** An image in a window (project screenshots): no □, its size is its own. */
-export function Viewer({ id, src, width, height, fit = "cover", name, caption, text, order, className = "", ratio = true }: ViewerProps) {
+/** One picture in a window (the cover of a project, a logo): no □, its size is its own. The project's own page has the Gallery. */
+export function Viewer({ id, src, width, height, alt, fit = "cover", from, href, name, caption, text, order }: ViewerProps) {
   const { refit } = useWm();
+  const image = <Image className="viewer__img viewer__img--frame" data-fit={fit} data-from={from} src={src} width={width} height={height} sizes="(max-width: 700px) 100vw, 33vw" alt={alt} onLoad={refit} />;
   return (
     <Win
       id={id}
@@ -149,19 +158,16 @@ export function Viewer({ id, src, width, height, fit = "cover", name, caption, t
       flush
       fixed
       fixedSize
-      className={"win--viewer " + className}
+      className="win--viewer"
       footer={caption ? <span className="viewer__cap">{caption}</span> : null}
     >
-      <Image
-        className={"viewer__img" + (ratio ? " viewer__img--frame" : "")}
-        data-fit={fit}
-        src={src}
-        width={width}
-        height={height}
-        sizes="(max-width: 700px) 100vw, 33vw"
-        alt={name.replace(/\.png$/, "")}
-        onLoad={refit}
-      />
+      {href ? (
+        <Link className="viewer__link" href={href} tabIndex={-1}>
+          {image}
+        </Link>
+      ) : (
+        image
+      )}
       {text ? <p className="p viewer__text">{text}</p> : null}
     </Win>
   );

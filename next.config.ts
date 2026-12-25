@@ -7,6 +7,9 @@ const nextConfig: NextConfig = {
   // Two root layouts (app/(en) and app/(pt)/pt, one <html lang> each) need a global 404.
   experimental: { globalNotFound: true },
   poweredByHeader: false,
+  // A screenshot has its capture date in the name, so its optimized copies can stay a month. Any other image that
+  // changes needs a new name too.
+  images: { minimumCacheTTL: 2678400 },
   // Markdown mirror of every page for agents (handoff-etapa2 §5): /about.md, /pt/work/x.md, /index.md.
   // bootstrap-architecture-atomic was renamed tadpole-kit (2026-12-16): old links and the Markdown mirror keep working.
   async redirects() {

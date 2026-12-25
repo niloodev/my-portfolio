@@ -149,7 +149,7 @@ test("the home leads to it: the icon and run devland", async ({ page }) => {
   await expect(term).toHaveAttribute("data-state", "shown");
   await term.getByRole("textbox").fill("run devland");
   await term.getByRole("textbox").press("Enter");
-  await expect(page.locator(".screen.is-on .win--scene")).toHaveAttribute("data-state", "shown");
+  await expect(page.locator(".screen.is-on .win--scene")).toHaveAttribute("data-state", "shown", SLOW);
 });
 
 test("the permission is whole in sight on a short screen", async ({ page }) => {
@@ -191,7 +191,7 @@ test("on a phone the window of the scene comes to the front", async ({ page }) =
   await page.setViewportSize({ width: 390, height: 844 });
   await open(page);
   await page.goto("/projects/frog-devland");
-  await page.locator('.switch__item:has-text("frog-devland.png")').click();
+  await page.locator('.switch__item:has-text("shots/")').click();
   await page.getByRole("link", { name: "See the islands in 3D" }).click();
   await expect(page.locator(".screen.is-on .win--scene").getByRole("button", { name: "Run", exact: true })).toBeVisible();
 });

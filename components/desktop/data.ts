@@ -9,6 +9,12 @@ export type { ListItem as ListEntry } from "@/lib/content";
 import type { ListItem } from "@/lib/content";
 export type NextEntry = ListItem & { kind: "work" | "projects" };
 
+/** A screenshot in the language of the page. */
+export type Shot = { id: string; src: string; width: number; height: number; clip?: string[]; alt: string; caption: string; note?: string };
+/** The cover of a project, for the lists. `about` is the title of its page without the name. */
+export type Cover = Omit<Shot, "id" | "clip" | "caption" | "note"> & { from?: "bottom"; href: string; about: string };
+export type ShotSet = { version: string; captured: Dated; shots: Shot[] };
+
 export type DesktopData = {
   page: Page;
   ui: Ui;
@@ -24,4 +30,8 @@ export type DesktopData = {
   /** The home's H1, printed by `whoami`. */
   whoami: string;
   date?: Dated;
+  /** The screenshots of this project. */
+  gallery: ShotSet | null;
+  /** The cover of each project by EN slug, only on the pages that list projects. */
+  covers: Record<string, Cover>;
 };

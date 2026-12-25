@@ -82,7 +82,6 @@
 .win.is-dragging { z-index: 4; }
 .win.is-max { position: absolute; inset: 0; z-index: 5; translate: none !important; }
 .screen:has(.shelf) .win.is-max { bottom: calc(var(--frog-control-sm) + var(--frog-space-3)); }
-.win.is-max .viewer__img { height: 100%; object-fit: contain; }
 .win__body[data-scroll="more"] { mask-image: linear-gradient(to bottom, var(--frog-black) 86%, transparent); }
 .win__bar { cursor: grab; touch-action: none; user-select: none; }
 .is-dragging .win__bar { cursor: grabbing; }
@@ -95,13 +94,43 @@
 .win--term .win__body { overflow: visible; }
 
 .viewer__img { display: block; width: 100%; height: auto; background: var(--frog-surface-sunken); }
-.viewer__img--frame { aspect-ratio: 2 / 1; object-fit: cover; }
-/* next/image rewrites src: the frog-ui banner is matched by its alt */
-.viewer__img--frame[alt="frog-ui"] { aspect-ratio: 1600 / 560; }
+.viewer__img--frame { aspect-ratio: 2 / 1; object-fit: cover; object-position: top; }
+.viewer__img--frame[data-from="bottom"] { object-position: bottom; }
+.viewer__link { display: block; }
 .viewer__img[data-fit="contain"] { object-fit: contain; box-sizing: border-box; padding: var(--frog-space-3); }
 .viewer__img--square { aspect-ratio: 1; object-fit: cover; }
-.viewer__cap { font-size: var(--frog-text-sm); }
+.viewer__cap { font-size: var(--frog-text-sm); padding-block: var(--frog-space-1); }
 .viewer__text { margin: 0; padding: var(--frog-space-3) var(--frog-space-4) var(--frog-space-4); font-size: var(--frog-text-sm); }
+
+/* the photo viewer of a project: the print is always whole, upright ones too */
+.gal { --gal-x: var(--frog-space-5); display: flex; flex-direction: column; }
+.desk[data-flat] .gal { --gal-x: var(--frog-space-4); }
+.gal__frame { position: relative; display: flex; flex-direction: column; }
+.gal__stage { position: relative; display: block; aspect-ratio: 16 / 10; max-height: 50vh; background: var(--frog-surface-sunken); cursor: zoom-in; }
+.gal__stage img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
+/* the video covers its print (same 16/10) and lets the click through to the link */
+.gal__clip { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; pointer-events: none; }
+.gal__play { position: absolute; left: var(--frog-space-3); bottom: var(--frog-space-3); }
+.gal__stage:focus-visible, .gal__thumb:focus-visible { outline: var(--frog-focus-ring); outline-offset: -2px; }
+.gal__caps { display: grid; border-top: 1px solid var(--frog-border); padding: var(--frog-space-3) var(--gal-x) 0; }
+.gal__cap { grid-area: 1 / 1; font-size: var(--frog-text-sm); }
+.gal__cap:not(.is-on) { visibility: hidden; }
+.gal__text { margin: 0; color: var(--frog-text-strong); text-wrap: pretty; }
+.gal__meta { margin: var(--frog-space-1) 0 0; display: flex; flex-wrap: wrap; gap: 0 var(--frog-space-4); font-size: var(--frog-text-xs); color: var(--frog-text-dim); }
+.gal__action { margin: var(--frog-space-1) 0 0; padding: 0 var(--gal-x); font-size: var(--frog-text-sm); }
+.gal__strip { position: relative; list-style: none; margin: 0; padding: var(--frog-space-3) var(--gal-x); display: flex; gap: var(--frog-space-2); overflow-x: auto; scrollbar-width: thin; scrollbar-color: var(--frog-border-strong) transparent; }
+.gal__thumb { position: relative; display: block; width: 72px; height: 45px; box-sizing: border-box; border: 1px solid var(--frog-border-strong); border-radius: var(--frog-radius-sm); overflow: hidden; background: var(--frog-surface-sunken); }
+.gal__thumb img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: top; }
+.gal__thumb[aria-current] { border-color: var(--frog-accent); box-shadow: 0 0 0 1px var(--frog-accent); }
+@media (hover: hover) { .gal__thumb:hover { border-color: var(--frog-accent); } }
+.gal__name { position: absolute; inset: 0; opacity: 0; overflow: hidden; }
+.win--gallery.is-max :is(.frog-window__body, .win__body) { display: flex; flex-direction: column; }
+.win--gallery.is-max .win__body { flex: 1; min-height: 0; }
+.win.is-max .gal { flex: 1; min-height: 0; }
+.win.is-max .gal__frame { flex: 1; min-height: 0; }
+.win.is-max .gal__stage { flex: 1; aspect-ratio: auto; max-height: none; min-height: 0; cursor: zoom-out; }
+/* a phone on its side: the picture and the pager; the small ones do not fit */
+@media (max-height: 500px) { .gal__strip { display: none; } .gal__stage { max-height: 30vh; } .gal__caps { padding-block: var(--frog-space-2); } }
 
 /* ---------- type inside windows */
 .h1 { margin: var(--frog-space-1) 0 var(--frog-space-4); outline: none; }
@@ -483,7 +512,8 @@
 }
 
 @media (min-width: 1200px) and (max-height: 820px) { .win--wide .files { grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: var(--frog-space-5); } }
-@media (max-height: 820px) { .viewer__img--frame { aspect-ratio: 5 / 2; } .file { padding-block: var(--frog-space-2); } }
+@media (max-height: 820px) { .viewer__img--frame { aspect-ratio: 5 / 2; } .desk--showcase:not(.desk--covers) .viewer__img--frame { aspect-ratio: 3 / 1; } .file { padding-block: var(--frog-space-2); } }
+@media (max-height: 740px) { .desk--showcase:not(.desk--covers) .viewer__img--frame { aspect-ratio: 7 / 2; } }
 
 @media (max-width: 1023px) { .tasks, .crumbs { display: none; } .tasks__phone { display: flex; flex: 1; min-width: 0; } .tasks__current { max-width: 100%; overflow: hidden; text-overflow: ellipsis; } .icons { display: none; } .track--home { margin-left: 0; } .track--home .screen { left: var(--gap); } }
 
@@ -494,7 +524,16 @@
   .desk--showcase > .col--lead { grid-column: 1; grid-row: 1; }
   .desk--showcase > .col:nth-child(2) { grid-column: 2; grid-row: 1 / span 2; }
   .desk--showcase > .col:nth-child(3) { grid-column: 1; grid-row: 2; --i: 0; }
+  /* the list of projects already has a cover under its text: the others go in the second column */
+  .desk--covers { grid-template-rows: auto 1fr; }
+  .desk--covers .viewer__img--frame { aspect-ratio: 3 / 1; }
+  .desk--covers > .col--lead { grid-row: 1 / span 2; }
+  .desk--covers > .col:nth-child(2) { grid-row: 1; }
+  .desk--covers > .col:nth-child(3) { grid-column: 2; grid-row: 2; }
 }
+
+/* a phone on its side holds one cover, whole; every project is in the next screens and in the menu */
+@media (scripting: enabled) and (min-width: 701px) and (max-height: 500px) { .desk--covers > .col--lead .win--viewer, .desk--covers > .col:nth-child(2) .win + .win, .desk--covers > .col:nth-child(3) { display: none; } }
 
 /* ---------- tablet: tighter desk */
 @media (max-width: 860px) { :root { --gap: 10px; } .menus { gap: 0; } .clock { display: none; } .desk--home { grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); } }
@@ -553,6 +592,11 @@
   .win__bar { cursor: default; }
   .parts-doc { display: block; }
   .parts-doc > article { visibility: visible; margin-bottom: var(--frog-space-5); }
+  /* the prints: each small picture is a link to its file, with its caption under it */
+  .gal__strip { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: var(--frog-space-4); padding-block: var(--frog-space-4); }
+  .gal__thumb { width: auto; height: auto; overflow: visible; border: 0; box-shadow: none; background: none; }
+  .gal__thumb img { height: auto; aspect-ratio: 16 / 10; border: 1px solid var(--frog-border-strong); border-radius: var(--frog-radius-sm); }
+  .gal__name { position: static; opacity: 1; display: block; margin-top: var(--frog-space-1); font-size: var(--frog-text-xs); }
   .wctl, .pager, .tree, .tasks, .tasks__phone, .tray, .switch, .shelf, .win--term input { display: none; }
 }
 /* Phones without JS: undo the one-window-at-a-time rules (they need JS to switch windows). */

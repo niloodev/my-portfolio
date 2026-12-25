@@ -99,10 +99,10 @@ function fit(desk: HTMLElement) {
   const free = () =>
     wins.forEach((w) => {
       const b = bodyOf(w);
-      if (b && !w.dataset.fixed) {
-        b.style.maxHeight = "";
-        delete b.dataset.scroll;
-      }
+      if (!b) return;
+      // A window of its own height is never capped, but it may be coming back from the whole desk.
+      b.style.maxHeight = "";
+      delete b.dataset.scroll;
     });
   // How tall the desk's content is: the lowest window bottom (layout boxes, not the clipped insides).
   const need = () => Math.max(0, ...wins.filter((w) => !w.classList.contains("is-max") && w.offsetParent).map((w) => w.offsetTop + w.offsetHeight));

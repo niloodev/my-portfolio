@@ -165,6 +165,45 @@ const ui = data("ui.json");
 const mcp = data("mcp.json");
 const ansi = data("ansi.json");
 
+// Real screenshots of the projects, the first one is the cover unless `cover` names another: each file, its size, and its words in both languages.
+const prints = {};
+const webpSize = (file) => {
+  const b = readFileSync(file);
+  if (b.toString("latin1", 8, 16) !== "WEBPVP8 ") return null; // plain lossy WebP: no alpha, no metadata chunk
+  return { width: b.readUInt16LE(26) & 0x3fff, height: b.readUInt16LE(28) & 0x3fff };
+};
+for (const [slug, g] of Object.entries(data("prints.json").projects)) {
+  const where = `_data/prints.json: ${slug}`;
+  if (!pages[slug] || !pages[`/pt${slug}`]) problems.push(`${where} has no page in both languages`);
+  if (!g.version || !g.source) problems.push(`${where}: no version or source`);
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(g.captured || "")) problems.push(`${where}: no capture date`);
+  if (g.cover && !(g.prints?.some((p) => p.id === g.cover.id) && [undefined, "bottom"].includes(g.cover.from))) problems.push(`${where}: cover needs the id of a print, and from can only be "bottom"`);
+  if (!g.prints?.length) problems.push(`${where}: no prints`);
+  const both = (t) => t?.en && t?.pt;
+  prints[slug] = {
+    version: g.version,
+    captured: g.captured,
+    ...(g.cover ? { cover: g.cover } : {}),
+    prints: (g.prints || []).map((p) => {
+      const note = p.note || g.note;
+      for (const k of ["alt", "caption"]) if (!both(p[k])) problems.push(`${where} ${p.id}: no ${k} in both languages`);
+      if (note && !both(note)) problems.push(`${where} ${p.id}: no note in both languages`);
+      const src = {};
+      let size = null;
+      for (const lang of ["en", "pt"]) {
+        src[lang] = `${slug}/${p.id}${g.localized ? `.${lang}` : ""}.${g.captured}.webp`;
+        const file = join(root, "public", src[lang]);
+        size = existsSync(file) ? webpSize(file) : null;
+        if (!size) problems.push(`${where} ${p.id}: public${src[lang]} is missing or is not a plain lossy WebP`);
+      }
+      // A short silent video of the same screen, that plays over the print.
+      const clip = p.clip ? ["webm", "mp4"].map((ext) => `${slug}/${p.id}.${g.captured}.${ext}`) : null;
+      for (const f of clip || []) if (!existsSync(join(root, "public", f))) problems.push(`${where} ${p.id}: public${f} is missing`);
+      return { id: p.id, src, ...size, ...(clip ? { clip } : {}), alt: p.alt, caption: p.caption, ...(note ? { note } : {}) };
+    }),
+  };
+}
+
 for (const slug of Object.keys(visuals)) if (!pages[slug]) problems.push(`_data/visuals.json: unknown page ${slug}`);
 for (const [slug, list] of Object.entries(visuals)) {
   const ids = new Set(pages[slug]?.sections.map((s) => s.id));
@@ -207,7 +246,7 @@ if (problems.length) {
 }
 
 const sorted = Object.fromEntries(Object.entries(pages).sort(([a], [b]) => a.localeCompare(b)));
-const json = JSON.stringify({ pages: sorted, visuals, ui, mcp, ansi, llms, marca }, null, 1) + "\n";
+const json = JSON.stringify({ pages: sorted, visuals, prints, ui, mcp, ansi, llms, marca }, null, 1) + "\n";
 // The favicon: the symbol on its dark tile, 16 x 16, crisp at any integer scale.
 const iconFile = join(root, "app/icon.svg");
 const icon = marca["simbolo-tela"] + "\n";
