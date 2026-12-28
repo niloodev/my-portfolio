@@ -8224,14 +8224,14 @@
    ]
   },
   "/projects/vee": {
-   "version": "v1.4.0",
-   "captured": "2026-12-24",
+   "version": "v1.6.0",
+   "captured": "2026-12-28",
    "prints": [
     {
      "id": "library",
      "src": {
-      "en": "/projects/vee/library.en.2026-12-24.webp",
-      "pt": "/projects/vee/library.pt.2026-12-24.webp"
+      "en": "/projects/vee/library.en.2026-12-28.webp",
+      "pt": "/projects/vee/library.pt.2026-12-28.webp"
      },
      "width": 1920,
      "height": 1200,
@@ -8251,8 +8251,8 @@
     {
      "id": "item",
      "src": {
-      "en": "/projects/vee/item.en.2026-12-24.webp",
-      "pt": "/projects/vee/item.pt.2026-12-24.webp"
+      "en": "/projects/vee/item.en.2026-12-28.webp",
+      "pt": "/projects/vee/item.pt.2026-12-28.webp"
      },
      "width": 1920,
      "height": 1200,
@@ -8272,8 +8272,8 @@
     {
      "id": "games",
      "src": {
-      "en": "/projects/vee/games.en.2026-12-24.webp",
-      "pt": "/projects/vee/games.pt.2026-12-24.webp"
+      "en": "/projects/vee/games.en.2026-12-28.webp",
+      "pt": "/projects/vee/games.pt.2026-12-28.webp"
      },
      "width": 1920,
      "height": 1200,
@@ -8293,29 +8293,29 @@
     {
      "id": "cover-search",
      "src": {
-      "en": "/projects/vee/cover-search.en.2026-12-24.webp",
-      "pt": "/projects/vee/cover-search.pt.2026-12-24.webp"
+      "en": "/projects/vee/cover-search.en.2026-12-28.webp",
+      "pt": "/projects/vee/cover-search.pt.2026-12-28.webp"
      },
      "width": 1920,
      "height": 1200,
      "alt": {
-      "en": "Cover search window for the title Dark, with six covers found on TVmaze.",
-      "pt": "Janela de busca de capa para o título Dark, com seis capas achadas no TVmaze."
+      "en": "Cover search window for the title Dark, with twelve covers found on Cinemeta and TVmaze.",
+      "pt": "Janela de busca de capa para o título Dark, com doze capas achadas no Cinemeta e no TVmaze."
      },
      "caption": {
       "en": "Cover search sends only the title, and only when I ask for it.",
       "pt": "A busca de capa envia só o título, e só quando eu peço."
      },
      "note": {
-      "en": "Sample library. Covers: [TVmaze](https://www.tvmaze.com), CC BY-SA",
-      "pt": "Biblioteca de exemplo. Capas: [TVmaze](https://www.tvmaze.com), CC BY-SA"
+      "en": "Sample library. Covers: [TVmaze](https://www.tvmaze.com), CC BY-SA, and Cinemeta",
+      "pt": "Biblioteca de exemplo. Capas: [TVmaze](https://www.tvmaze.com), CC BY-SA, e Cinemeta"
      }
     },
     {
      "id": "dashboard",
      "src": {
-      "en": "/projects/vee/dashboard.en.2026-12-24.webp",
-      "pt": "/projects/vee/dashboard.pt.2026-12-24.webp"
+      "en": "/projects/vee/dashboard.en.2026-12-28.webp",
+      "pt": "/projects/vee/dashboard.pt.2026-12-28.webp"
      },
      "width": 1920,
      "height": 1200,
@@ -8335,8 +8335,8 @@
     {
      "id": "games-dashboard",
      "src": {
-      "en": "/projects/vee/games-dashboard.en.2026-12-24.webp",
-      "pt": "/projects/vee/games-dashboard.pt.2026-12-24.webp"
+      "en": "/projects/vee/games-dashboard.en.2026-12-28.webp",
+      "pt": "/projects/vee/games-dashboard.pt.2026-12-28.webp"
      },
      "width": 1920,
      "height": 1200,

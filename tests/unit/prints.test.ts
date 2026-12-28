@@ -25,7 +25,7 @@ describe("prints", () => {
       for (const p of g.prints) expect(readFileSync(pub(p.src.en)).toString("latin1", 12, 16), p.src.en).toBe("VP8 ");
   });
   it("a page gets the words of its language, and where the data came from stays out of the site", () => {
-    expect(galleryOf(getPage("/pt/projects/vee"))!.captured.text).toBe("24 de dezembro de 2026");
+    expect(galleryOf(getPage("/pt/projects/vee"))!.captured.text).toBe("28 de dezembro de 2026");
     expect(galleryOf(getPage("/projects/lycaria"))).toBeNull();
     expect(Object.keys(coversOf("en"))).toEqual(WITH_PRINTS);
     expect(JSON.stringify(content.prints)).not.toContain('"source"');

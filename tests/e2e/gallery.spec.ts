@@ -139,10 +139,10 @@ for (const [width, height] of [[1440, 900], [1280, 720], [1024, 640], [768, 1024
 test("each page shows the prints of its language, with the day they were taken", async ({ page }) => {
   await ready(page, "/pt/projects/vee");
   expect(await big(page).getAttribute("href")).toMatch(/\.pt\.\d{4}-\d{2}-\d{2}\.webp$/);
-  await expect(gallery(page).locator(".gal__cap.is-on time")).toHaveText("24 de dezembro de 2026");
+  await expect(gallery(page).locator(".gal__cap.is-on time")).toHaveText("28 de dezembro de 2026");
   await ready(page, "/projects/vee");
   expect(await big(page).getAttribute("href")).toMatch(/\.en\.\d{4}-\d{2}-\d{2}\.webp$/);
-  await expect(gallery(page).locator(".gal__cap.is-on time")).toHaveText("December 24, 2026");
+  await expect(gallery(page).locator(".gal__cap.is-on time")).toHaveText("December 28, 2026");
 });
 
 test("only the first big print is downloaded before anyone asks for another", async ({ page }) => {
