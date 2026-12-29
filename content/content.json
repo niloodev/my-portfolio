@@ -1589,7 +1589,7 @@
    "meta": {
     "slug": "/projects/vee",
     "title": "vee: local-first media and games library | Ezequiel Nilo",
-    "description": "vee is a local-first media and games journal for Windows, built with Tauri. It reads Steam, Stremio and RecompLauncher, and its MCP server can't delete.",
+    "description": "vee is a local-first media and games journal for Windows, built with Tauri. It reads Steam, Stremio and RecompLauncher. Its MCP server can't delete anything.",
     "og_title": "vee: a local-first media and games journal for Windows",
     "og_description": "Series, films, podcasts and games in one local library, with a launcher, read-only sync from Steam, Stremio and RecompLauncher, and 7 MCP tools that never delete.",
     "og_image_text": "vee · local-first media and games journal",
@@ -1606,11 +1606,11 @@
    "intro": [
     {
      "t": "p",
-     "text": "vee is a local-first Windows desktop app I built with Tauri to catalog and journal the series, films, podcasts and games I watch and play, with a built-in game launcher. It reads progress and hours from Steam, Stremio and RecompLauncher (a launcher for native PC versions of console games) without writing to them, and has a local MCP server whose 7 tools can't delete anything."
+     "text": "vee is a local-first Windows desktop app I built with Tauri to catalog and journal the series, films, podcasts and games I watch and play, with a built-in game launcher. It reads progress and hours from Steam, Stremio and RecompLauncher without writing to them. Its local MCP server has 7 tools, and none can delete anything."
     },
     {
      "t": "p",
-     "text": "No vee account, no cloud server, no telemetry. The look of vee gave rise to [frog-ui](/projects/frog-ui), the design system it now runs on. MIT license."
+     "text": "vee needs no account of its own and has no cloud server or telemetry. Its look became [frog-ui](/projects/frog-ui), the design system it now runs on. The code is open source, under the MIT license."
     },
     {
      "t": "p",
@@ -1628,7 +1628,7 @@
      "blocks": [
       {
        "t": "p",
-       "text": "I wanted one place for everything I watch and play that works offline, has a retro CRT look and keeps my data on my own disk. It's inspired by Playnite, and it grew into a place where I try ideas before using them elsewhere: its visual style became a design system."
+       "text": "I wanted one place for everything I watch and play that works offline, has a retro CRT look and keeps my data on my own disk. It's inspired by Playnite, and it grew into a place where I try ideas before using them elsewhere."
       }
      ]
     },
@@ -1642,7 +1642,7 @@
       },
       {
        "t": "p",
-       "text": "Tauri 2 let me build a desktop app with the web stack I already use every day, and keep the native parts in Rust. vee keeps its data in a local SQLite database, with no cloud server, by design."
+       "text": "Tauri 2 let me build a desktop app with the web stack I already use every day, and keep the native parts in Rust. vee keeps its data in a local SQLite database."
       },
       {
        "t": "h3",
@@ -1650,7 +1650,11 @@
       },
       {
        "t": "p",
-       "text": "vee's MCP server is written in Rust and forwards each request to the same TypeScript controllers the interface uses, so validation and SQL live in one place. Its 7 tools can search, read, add and update, but none can delete anything or change how a game launches. It only runs on loopback while the app is open, requires a key, checks the `Host` header and refuses any request with an `Origin`. Together, these keep a website open in the browser away from the library. When an old key turned out to be predictable, a migration deleted that key and turned the server off."
+       "text": "vee's MCP (Model Context Protocol) server lets an AI assistant work with the library. It is written in Rust and forwards each request to the same TypeScript controllers the interface uses, so both go through the same validation and the same SQL. Its 7 tools can search, read, add and update, but none can delete anything or change how a game launches."
+      },
+      {
+       "t": "p",
+       "text": "The server listens only on loopback, and only while vee is running. It requires a key, checks the `Host` header and refuses any request with an `Origin`. Together, these checks stop a website open in my browser from reaching the library. When an old key turned out to be predictable, a migration deleted that key and turned the server off."
       },
       {
        "t": "h3",
@@ -1658,7 +1662,7 @@
       },
       {
        "t": "p",
-       "text": "Once I connect a service, vee shows a preview of what will come in, then keeps progress and hours played up to date by itself while the app is open."
+       "text": "Once I connect Steam, Stremio or RecompLauncher, vee shows a preview of what will come in, then keeps progress and hours played up to date on its own while it's running."
       },
       {
        "t": "p",
@@ -1666,7 +1670,7 @@
       },
       {
        "t": "p",
-       "text": "RecompLauncher installs and opens native PC versions of console games. vee brings in the ones I installed or played there, with covers and hours, and \"Launch\" opens the installed ones through it."
+       "text": "RecompLauncher installs and opens native PC versions of console games. vee brings in the ones I installed or played there, with covers and hours, and \"Launch\" opens the installed ones through RecompLauncher itself."
       },
       {
        "t": "h3",
@@ -1678,11 +1682,11 @@
       },
       {
        "t": "p",
-       "text": "For RecompLauncher, vee needs no login: it reads only the library and the catalog, both files on this computer, and never opens the file with the access to my RecompLauncher account."
+       "text": "RecompLauncher needs no login. vee reads only its library and catalog, both files on this computer, and never opens the file that holds my RecompLauncher account access."
       },
       {
        "t": "p",
-       "text": "Keys for cover search, or for Steam in place of the login, are optional: a guide opens the right page, tests the key as I paste it and saves it only if it works."
+       "text": "Keys are optional, both for cover search and for Steam in place of the login. A guide opens the right page, tests the key as I paste it and saves it only if it works."
       },
       {
        "t": "h3",
@@ -1690,7 +1694,31 @@
       },
       {
        "t": "p",
-       "text": "vee opens games only through a dedicated Rust command, and only for an `.exe` on a local disk or a `steam://` id. RecompLauncher games open through its own `.exe`. Shortcuts are used only to discover the program."
+       "text": "vee opens games only through a dedicated Rust command, and only for an `.exe` on a local disk or a `steam://` id. RecompLauncher games open through RecompLauncher's own `.exe`. To find a game's program, vee can read the shortcuts other programs left in Windows, and it never changes those."
+      },
+      {
+       "t": "h3",
+       "text": "Windows shortcuts that open through vee"
+      },
+      {
+       "t": "p",
+       "text": "vee can put a game on the desktop, in the Start menu or on the taskbar, with the name and icon it has in vee. The shortcut carries only the game's ID in vee, never the command. vee opens the launcher the game has at that moment, and still asks first if that launcher came from an imported file and I haven't confirmed it yet."
+      },
+      {
+       "t": "p",
+       "text": "Closing the window leaves vee in the system tray, next to the clock, so sync and the daily backup keep running, and so does the MCP server if I turned it on. A switch in Settings makes closing the window quit vee instead."
+      },
+      {
+       "t": "h3",
+       "text": "Backups to a folder, with no server"
+      },
+      {
+       "t": "p",
+       "text": "Once a day, while it's running, vee copies the library to a folder I choose. If that folder belongs to OneDrive, Google Drive or Dropbox, that service's own app uploads the copy, and vee never logs in to any of them. The copies leave out the MCP and cover search keys."
+      },
+      {
+       "t": "p",
+       "text": "When I restore a backup, the file itself never becomes the library. vee checks a copy of it, moves only the rows into a new database and swaps that one in. What I had before becomes a backup too. vee asks before opening a game that came from that folder or from a file, unless this computer already trusts its launcher."
       },
       {
        "t": "h3",
@@ -1698,14 +1726,14 @@
       },
       {
        "t": "p",
-       "text": "vee goes online for three things. The addresses each one can reach are limited on the native side, and that holds even if malicious code runs inside the app's window. The Content Security Policy allows no external domain."
+       "text": "vee goes online for three things. What each one can reach is limited on the native side, even if malicious code runs inside the app's window. The Content Security Policy allows no external domain."
       },
       {
        "t": "ul",
        "items": [
         "**Cover search**, only when I ask for it or test a cover key, through Tauri's HTTP plugin and a fixed list of addresses.",
         "**The updater**, which asks GitHub for a new version and downloads nothing before I agree.",
-        "**The services I connect**, read by Rust. Steam and Stremio themselves have fixed addresses, and the Steam login window only opens Steam's own sites. For RecompLauncher games, vee downloads only images, and only from `recompstore.com`, the address its catalog uses. A Stremio add-on can live anywhere, so vee only reaches it over HTTPS, refuses local and private addresses, and limits size and time."
+        "**The services I connect**, read by Rust. Steam and Stremio have fixed addresses, and the Steam login window only opens Steam's own sites. For RecompLauncher games, vee downloads only images, and only from `recompstore.com`, the address its catalog uses. A Stremio add-on can live anywhere, so vee only reaches it over HTTPS, refuses local and private addresses, and limits the size and time of each response."
        ]
       },
       {
@@ -1714,7 +1742,7 @@
       },
       {
        "t": "p",
-       "text": "In vee, MCP requests and clicks in the interface used to overwrite each other's changes. Now every change reads, edits and saves in a single step, through one queue."
+       "text": "MCP requests and clicks in the interface could overwrite each other's changes. Now every change reads, edits and saves in a single step, through one queue."
       },
       {
        "t": "h3",
@@ -1726,7 +1754,7 @@
       },
       {
        "t": "p",
-       "text": "The page opens with one night with vee, told in six pixel art scenes that move as you scroll, and the story leads into a clickable demo with sample data. I drew the covers on the site in code, because the real ones belong to someone else. The code lives in [the app's repository](https://github.com/niloodev/vee/tree/main/site), in a separate package, so none of it goes into the installer."
+       "text": "The page opens on one night with vee, told in six pixel art scenes that move as you scroll, and leads into a clickable demo with sample data. I drew the covers on the site in code, because the real ones belong to someone else. The code lives in [the app's repository](https://github.com/niloodev/vee/tree/main/site), in a separate package, so none of it goes into the installer."
       }
      ]
     },
@@ -1736,7 +1764,7 @@
      "blocks": [
       {
        "t": "p",
-       "text": "vee's interface became [frog-ui](/projects/frog-ui). Then vee moved onto the published `@niloodev/frog-ui` package. The gaps it finds become numbered tasks, and frog-ui versions 0.2.0 to 0.4.0, and then 0.5.0, shipped fixes for them. One project tests the other."
+       "text": "vee's interface became [frog-ui](/projects/frog-ui). Then vee moved onto the published `@niloodev/frog-ui` package. The gaps vee finds become numbered tasks, and frog-ui versions 0.2.0 to 0.4.0, and then 0.5.0, shipped fixes for them. One project tests the other."
       }
      ]
     },
@@ -1748,7 +1776,7 @@
        "t": "ul",
        "items": [
         "**7 MCP tools**, none of them able to delete.",
-        "**803 TypeScript tests** and **72 Rust tests**."
+        "**927 TypeScript tests** and **134 Rust tests**."
        ]
       }
      ]
@@ -1771,7 +1799,7 @@
        "t": "ul",
        "items": [
         "[frog-ui](/projects/frog-ui): the design system that came out of vee.",
-        "[frog-devland](/projects/frog-devland): my other local MCP server in Rust.",
+        "[frog-devland](/projects/frog-devland): my Windows 11 developer dashboard, with its own local MCP server in Rust.",
         "[Cheesecake Labs: MCP server on Payload CMS](/work/cheesecake-labs-payload-mcp): the same safety ideas in a production MCP server."
        ]
       }
@@ -1779,7 +1807,7 @@
     }
    ],
    "lastmod": "2026-12-29",
-   "md": "# vee: a local-first media and games journal for Windows\n\nvee is a local-first Windows desktop app I built with Tauri to catalog and journal the series, films, podcasts and games I watch and play, with a built-in game launcher. It reads progress and hours from Steam, Stremio and RecompLauncher (a launcher for native PC versions of console games) without writing to them, and has a local MCP server whose 7 tools can't delete anything.\n\nNo vee account, no cloud server, no telemetry. The look of vee gave rise to [frog-ui](/projects/frog-ui), the design system it now runs on. MIT license.\n\n[Website and demo](https://vee.niloo.dev/) · [GitHub](https://github.com/niloodev/vee) · [Latest release (Windows installer)](https://github.com/niloodev/vee/releases/latest)\n\nBy Ezequiel Nilo (niloodev).\n\n## Why it exists\n\nI wanted one place for everything I watch and play that works offline, has a retro CRT look and keeps my data on my own disk. It's inspired by Playnite, and it grew into a place where I try ideas before using them elsewhere: its visual style became a design system.\n\n## Technical decisions\n\n### Tauri and a static Next.js export\nTauri 2 let me build a desktop app with the web stack I already use every day, and keep the native parts in Rust. vee keeps its data in a local SQLite database, with no cloud server, by design.\n\n### An MCP server with the smallest possible surface\nvee's MCP server is written in Rust and forwards each request to the same TypeScript controllers the interface uses, so validation and SQL live in one place. Its 7 tools can search, read, add and update, but none can delete anything or change how a game launches. It only runs on loopback while the app is open, requires a key, checks the `Host` header and refuses any request with an `Origin`. Together, these keep a website open in the browser away from the library. When an old key turned out to be predictable, a migration deleted that key and turned the server off.\n\n### Steam, Stremio and RecompLauncher, read-only\nOnce I connect a service, vee shows a preview of what will come in, then keeps progress and hours played up to date by itself while the app is open.\n\nvee keeps the last state it saw for each title. If nothing changed in the service since then, a sync leaves my progress alone, so an adjustment I made in vee stays. The cover, notes and rating I set stay too, and a title I deleted doesn't come back by itself.\n\nRecompLauncher installs and opens native PC versions of console games. vee brings in the ones I installed or played there, with covers and hours, and \"Launch\" opens the installed ones through it.\n\n### Connecting without giving vee a password\nStremio connects with a code I confirm in the browser. For Steam, the installed games and their hours come from files already on this computer, with no login. To bring in the games that aren't installed, I log in on Steam's own page, in a separate window that can't call any of the app's commands. The account access vee saves stays out of the database, the backups and the export.\n\nFor RecompLauncher, vee needs no login: it reads only the library and the catalog, both files on this computer, and never opens the file with the access to my RecompLauncher account.\n\nKeys for cover search, or for Steam in place of the login, are optional: a guide opens the right page, tests the key as I paste it and saves it only if it works.\n\n### Launching games without a shell\nvee opens games only through a dedicated Rust command, and only for an `.exe` on a local disk or a `steam://` id. RecompLauncher games open through its own `.exe`. Shortcuts are used only to discover the program.\n\n### Three ways out to the internet\nvee goes online for three things. The addresses each one can reach are limited on the native side, and that holds even if malicious code runs inside the app's window. The Content Security Policy allows no external domain.\n\n- **Cover search**, only when I ask for it or test a cover key, through Tauri's HTTP plugin and a fixed list of addresses.\n- **The updater**, which asks GitHub for a new version and downloads nothing before I agree.\n- **The services I connect**, read by Rust. Steam and Stremio themselves have fixed addresses, and the Steam login window only opens Steam's own sites. For RecompLauncher games, vee downloads only images, and only from `recompstore.com`, the address its catalog uses. A Stremio add-on can live anywhere, so vee only reaches it over HTTPS, refuses local and private addresses, and limits size and time.\n\n### One write queue\nIn vee, MCP requests and clicks in the interface used to overwrite each other's changes. Now every change reads, edits and saves in a single step, through one queue.\n\n### A landing page with separate HTML for each language\nI built [vee.niloo.dev](https://vee.niloo.dev/) with frog-ui, in English and Portuguese. The build writes the HTML of each language, with its own title, description and structured data. CI fails if a page's canonical or `hreflang` links are wrong, or if a check for telltale words finds the other language in its HTML.\n\nThe page opens with one night with vee, told in six pixel art scenes that move as you scroll, and the story leads into a clickable demo with sample data. I drew the covers on the site in code, because the real ones belong to someone else. The code lives in [the app's repository](https://github.com/niloodev/vee/tree/main/site), in a separate package, so none of it goes into the installer.\n\n## The frog-ui loop\n\nvee's interface became [frog-ui](/projects/frog-ui). Then vee moved onto the published `@niloodev/frog-ui` package. The gaps it finds become numbered tasks, and frog-ui versions 0.2.0 to 0.4.0, and then 0.5.0, shipped fixes for them. One project tests the other.\n\n## By the numbers\n\n- **7 MCP tools**, none of them able to delete.\n- **803 TypeScript tests** and **72 Rust tests**.\n\n## Stack\n\nTauri 2 (Rust) · Next 16 (static export) · React 19 · TypeScript · @niloodev/frog-ui · Tailwind v4 · SQLite · Zod · Zustand · rmcp and axum (MCP) · Vitest\n\n## Related\n\n- [frog-ui](/projects/frog-ui): the design system that came out of vee.\n- [frog-devland](/projects/frog-devland): my other local MCP server in Rust.\n- [Cheesecake Labs: MCP server on Payload CMS](/work/cheesecake-labs-payload-mcp): the same safety ideas in a production MCP server."
+   "md": "# vee: a local-first media and games journal for Windows\n\nvee is a local-first Windows desktop app I built with Tauri to catalog and journal the series, films, podcasts and games I watch and play, with a built-in game launcher. It reads progress and hours from Steam, Stremio and RecompLauncher without writing to them. Its local MCP server has 7 tools, and none can delete anything.\n\nvee needs no account of its own and has no cloud server or telemetry. Its look became [frog-ui](/projects/frog-ui), the design system it now runs on. The code is open source, under the MIT license.\n\n[Website and demo](https://vee.niloo.dev/) · [GitHub](https://github.com/niloodev/vee) · [Latest release (Windows installer)](https://github.com/niloodev/vee/releases/latest)\n\nBy Ezequiel Nilo (niloodev).\n\n## Why it exists\n\nI wanted one place for everything I watch and play that works offline, has a retro CRT look and keeps my data on my own disk. It's inspired by Playnite, and it grew into a place where I try ideas before using them elsewhere.\n\n## Technical decisions\n\n### Tauri and a static Next.js export\nTauri 2 let me build a desktop app with the web stack I already use every day, and keep the native parts in Rust. vee keeps its data in a local SQLite database.\n\n### An MCP server with the smallest possible surface\nvee's MCP (Model Context Protocol) server lets an AI assistant work with the library. It is written in Rust and forwards each request to the same TypeScript controllers the interface uses, so both go through the same validation and the same SQL. Its 7 tools can search, read, add and update, but none can delete anything or change how a game launches.\n\nThe server listens only on loopback, and only while vee is running. It requires a key, checks the `Host` header and refuses any request with an `Origin`. Together, these checks stop a website open in my browser from reaching the library. When an old key turned out to be predictable, a migration deleted that key and turned the server off.\n\n### Steam, Stremio and RecompLauncher, read-only\nOnce I connect Steam, Stremio or RecompLauncher, vee shows a preview of what will come in, then keeps progress and hours played up to date on its own while it's running.\n\nvee keeps the last state it saw for each title. If nothing changed in the service since then, a sync leaves my progress alone, so an adjustment I made in vee stays. The cover, notes and rating I set stay too, and a title I deleted doesn't come back by itself.\n\nRecompLauncher installs and opens native PC versions of console games. vee brings in the ones I installed or played there, with covers and hours, and \"Launch\" opens the installed ones through RecompLauncher itself.\n\n### Connecting without giving vee a password\nStremio connects with a code I confirm in the browser. For Steam, the installed games and their hours come from files already on this computer, with no login. To bring in the games that aren't installed, I log in on Steam's own page, in a separate window that can't call any of the app's commands. The account access vee saves stays out of the database, the backups and the export.\n\nRecompLauncher needs no login. vee reads only its library and catalog, both files on this computer, and never opens the file that holds my RecompLauncher account access.\n\nKeys are optional, both for cover search and for Steam in place of the login. A guide opens the right page, tests the key as I paste it and saves it only if it works.\n\n### Launching games without a shell\nvee opens games only through a dedicated Rust command, and only for an `.exe` on a local disk or a `steam://` id. RecompLauncher games open through RecompLauncher's own `.exe`. To find a game's program, vee can read the shortcuts other programs left in Windows, and it never changes those.\n\n### Windows shortcuts that open through vee\nvee can put a game on the desktop, in the Start menu or on the taskbar, with the name and icon it has in vee. The shortcut carries only the game's ID in vee, never the command. vee opens the launcher the game has at that moment, and still asks first if that launcher came from an imported file and I haven't confirmed it yet.\n\nClosing the window leaves vee in the system tray, next to the clock, so sync and the daily backup keep running, and so does the MCP server if I turned it on. A switch in Settings makes closing the window quit vee instead.\n\n### Backups to a folder, with no server\nOnce a day, while it's running, vee copies the library to a folder I choose. If that folder belongs to OneDrive, Google Drive or Dropbox, that service's own app uploads the copy, and vee never logs in to any of them. The copies leave out the MCP and cover search keys.\n\nWhen I restore a backup, the file itself never becomes the library. vee checks a copy of it, moves only the rows into a new database and swaps that one in. What I had before becomes a backup too. vee asks before opening a game that came from that folder or from a file, unless this computer already trusts its launcher.\n\n### Three ways out to the internet\nvee goes online for three things. What each one can reach is limited on the native side, even if malicious code runs inside the app's window. The Content Security Policy allows no external domain.\n\n- **Cover search**, only when I ask for it or test a cover key, through Tauri's HTTP plugin and a fixed list of addresses.\n- **The updater**, which asks GitHub for a new version and downloads nothing before I agree.\n- **The services I connect**, read by Rust. Steam and Stremio have fixed addresses, and the Steam login window only opens Steam's own sites. For RecompLauncher games, vee downloads only images, and only from `recompstore.com`, the address its catalog uses. A Stremio add-on can live anywhere, so vee only reaches it over HTTPS, refuses local and private addresses, and limits the size and time of each response.\n\n### One write queue\nMCP requests and clicks in the interface could overwrite each other's changes. Now every change reads, edits and saves in a single step, through one queue.\n\n### A landing page with separate HTML for each language\nI built [vee.niloo.dev](https://vee.niloo.dev/) with frog-ui, in English and Portuguese. The build writes the HTML of each language, with its own title, description and structured data. CI fails if a page's canonical or `hreflang` links are wrong, or if a check for telltale words finds the other language in its HTML.\n\nThe page opens on one night with vee, told in six pixel art scenes that move as you scroll, and leads into a clickable demo with sample data. I drew the covers on the site in code, because the real ones belong to someone else. The code lives in [the app's repository](https://github.com/niloodev/vee/tree/main/site), in a separate package, so none of it goes into the installer.\n\n## The frog-ui loop\n\nvee's interface became [frog-ui](/projects/frog-ui). Then vee moved onto the published `@niloodev/frog-ui` package. The gaps vee finds become numbered tasks, and frog-ui versions 0.2.0 to 0.4.0, and then 0.5.0, shipped fixes for them. One project tests the other.\n\n## By the numbers\n\n- **7 MCP tools**, none of them able to delete.\n- **927 TypeScript tests** and **134 Rust tests**.\n\n## Stack\n\nTauri 2 (Rust) · Next 16 (static export) · React 19 · TypeScript · @niloodev/frog-ui · Tailwind v4 · SQLite · Zod · Zustand · rmcp and axum (MCP) · Vitest\n\n## Related\n\n- [frog-ui](/projects/frog-ui): the design system that came out of vee.\n- [frog-devland](/projects/frog-devland): my Windows 11 developer dashboard, with its own local MCP server in Rust.\n- [Cheesecake Labs: MCP server on Payload CMS](/work/cheesecake-labs-payload-mcp): the same safety ideas in a production MCP server."
   },
   "/pt": {
    "slug": "/pt",
@@ -3387,11 +3415,11 @@
    "intro": [
     {
      "t": "p",
-     "text": "O vee é um app desktop local-first para Windows, que fiz com Tauri, para registrar as séries, filmes, podcasts e games que assisto e jogo, com um launcher de jogos embutido. Ele lê o progresso e as horas da Steam, do Stremio e do RecompLauncher (que abre versões nativas para PC de jogos de console) sem gravar nada neles, e tem um servidor MCP local com 7 ferramentas que não apagam nada."
+     "text": "O vee é um app desktop local-first para Windows, com um launcher de jogos embutido. Fiz com Tauri, para registrar as séries, os filmes, os podcasts e os games que acompanho. Ele lê o progresso e as horas da Steam, do Stremio e do RecompLauncher sem gravar nada neles. O servidor MCP local tem 7 ferramentas, e nenhuma apaga nada."
     },
     {
      "t": "p",
-     "text": "Sem conta do vee, sem servidor na nuvem, sem telemetria. O visual do vee deu origem ao [frog-ui](/pt/projects/frog-ui), o design system que ele usa hoje. Licença MIT."
+     "text": "O vee não pede conta própria e não tem servidor na nuvem nem telemetria. O visual dele deu origem ao [frog-ui](/pt/projects/frog-ui), o design system que ele usa hoje. O código é aberto, com licença MIT."
     },
     {
      "t": "p",
@@ -3409,7 +3437,7 @@
      "blocks": [
       {
        "t": "p",
-       "text": "Eu queria um lugar só para tudo o que assisto e jogo, que funcionasse offline, com visual de CRT retrô e os meus dados no meu próprio disco. O vee é inspirado no Playnite e também é onde testo ideias antes de levar para outros projetos. Foi assim que o visual do vee virou um design system."
+       "text": "Eu queria um lugar só para tudo o que assisto e jogo, que funcionasse offline, com visual de CRT retrô e os meus dados no meu próprio disco. O vee é inspirado no Playnite e também é onde testo ideias antes de levar para outros projetos."
       }
      ]
     },
@@ -3423,7 +3451,7 @@
       },
       {
        "t": "p",
-       "text": "Com o Tauri 2, fiz um app desktop com a stack web que já uso todo dia e deixei as partes nativas em Rust. O vee guarda os dados num banco SQLite local, sem servidor na nuvem, de propósito."
+       "text": "Com o Tauri 2, fiz um app desktop com a stack web que já uso todo dia e deixei as partes nativas em Rust. O vee guarda os dados num banco SQLite local."
       },
       {
        "t": "h3",
@@ -3431,7 +3459,11 @@
       },
       {
        "t": "p",
-       "text": "O servidor MCP do vee é escrito em Rust e repassa cada requisição para os mesmos controllers TypeScript que a interface usa, então validação e SQL ficam num lugar só. As 7 ferramentas conseguem buscar, ler, adicionar e atualizar, mas nenhuma apaga nada nem muda como um jogo é aberto. Ele só roda em loopback enquanto o app está aberto, exige chave, confere o header `Host` e recusa qualquer requisição com `Origin`. Juntas, essas regras mantêm um site aberto no navegador longe da biblioteca. Quando uma chave antiga se mostrou previsível, uma migration apagou essa chave e desligou o servidor."
+       "text": "O servidor MCP (Model Context Protocol) do vee deixa um assistente de IA trabalhar com a biblioteca. Ele é escrito em Rust e repassa cada requisição para os mesmos controllers TypeScript que a interface usa, então os dois passam pela mesma validação e pelo mesmo SQL. As 7 ferramentas conseguem buscar, ler, adicionar e atualizar, mas nenhuma apaga nada nem muda como um jogo é aberto."
+      },
+      {
+       "t": "p",
+       "text": "O servidor só atende em loopback, e só enquanto o vee está rodando. Ele exige chave, confere o header `Host` e recusa qualquer requisição com `Origin`. Juntas, essas regras impedem que um site aberto no navegador chegue à biblioteca. Quando uma chave antiga se mostrou previsível, uma migration apagou essa chave e desligou o servidor."
       },
       {
        "t": "h3",
@@ -3439,7 +3471,7 @@
       },
       {
        "t": "p",
-       "text": "Depois que eu conecto um serviço, o vee mostra uma prévia do que vai entrar e passa a atualizar sozinho o progresso e as horas jogadas, enquanto o app está aberto."
+       "text": "Depois que eu conecto a Steam, o Stremio ou o RecompLauncher, o vee mostra uma prévia do que vai entrar e passa a atualizar sozinho o progresso e as horas jogadas, enquanto está rodando."
       },
       {
        "t": "p",
@@ -3447,7 +3479,7 @@
       },
       {
        "t": "p",
-       "text": "O RecompLauncher instala e abre versões nativas para PC de jogos de console. O vee traz os que instalei ou joguei por lá, com capas e horas, e o botão \"Jogar\" abre por ele os que estão instalados."
+       "text": "O RecompLauncher instala e abre versões nativas para PC de jogos de console. O vee traz os que instalei ou joguei por lá, com capas e horas, e o botão \"Jogar\" abre os instalados pelo próprio RecompLauncher."
       },
       {
        "t": "h3",
@@ -3455,7 +3487,7 @@
       },
       {
        "t": "p",
-       "text": "O Stremio conecta com um código que eu confirmo no navegador. Na Steam, os jogos instalados e as horas deles vêm de arquivos que já estão neste computador, sem login. Para trazer os jogos não instalados, eu faço login na página da própria Steam, numa janela separada que não consegue chamar nenhum comando do app. O acesso às contas que o vee guarda fica fora do banco, dos backups e da exportação."
+       "text": "O Stremio conecta com um código que eu confirmo no navegador. Na Steam, os jogos instalados e as horas deles vêm de arquivos que já estão neste computador, sem login. Para trazer os jogos não instalados, eu faço login na página da própria Steam, numa janela separada que não consegue chamar nenhum comando do app. O vee guarda o acesso às contas fora do banco, dos backups e da exportação."
       },
       {
        "t": "p",
@@ -3463,7 +3495,7 @@
       },
       {
        "t": "p",
-       "text": "As chaves da busca de capas, ou a da Steam no lugar do login, são opcionais: um guia abre a página certa, testa a chave assim que eu colo e só guarda a que funciona."
+       "text": "As chaves da busca de capas são opcionais, assim como a da Steam, que pode substituir o login. Um guia abre a página certa, testa a chave assim que eu colo e só guarda a que funciona."
       },
       {
        "t": "h3",
@@ -3471,7 +3503,31 @@
       },
       {
        "t": "p",
-       "text": "O vee abre jogos só por um comando Rust dedicado, e só para um `.exe` num disco local ou um id `steam://`. Os jogos do RecompLauncher abrem pelo `.exe` dele. Atalhos servem só para descobrir o programa."
+       "text": "O vee abre jogos só por um comando Rust dedicado, que aceita apenas um `.exe` num disco local ou um id `steam://`. Os jogos do RecompLauncher abrem pelo `.exe` do próprio RecompLauncher. Para achar o programa de um jogo, o vee pode ler os atalhos que outros programas deixaram no Windows, e nunca muda nenhum deles."
+      },
+      {
+       "t": "h3",
+       "text": "Atalhos do Windows que abrem pelo vee"
+      },
+      {
+       "t": "p",
+       "text": "O vee pode colocar um jogo na área de trabalho, no menu Iniciar ou na barra de tarefas, com o nome e o ícone que ele tem no vee. O atalho leva só o identificador do jogo no vee, nunca o comando. O vee abre o launcher que o jogo tem naquele momento e, se ele veio de um arquivo importado e eu ainda não confirmei, pede confirmação antes de abrir."
+      },
+      {
+       "t": "p",
+       "text": "Quando eu fecho a janela, o vee continua em segundo plano, com o ícone perto do relógio. Assim, a sincronização, o backup diário e o servidor MCP, se estiver ligado, continuam funcionando. Se eu preferir, uma opção nas configurações faz o vee encerrar de vez ao fechar a janela."
+      },
+      {
+       "t": "h3",
+       "text": "Backup numa pasta, sem servidor"
+      },
+      {
+       "t": "p",
+       "text": "Uma vez por dia, enquanto está rodando, o vee copia a biblioteca para uma pasta que eu escolho. Se a pasta for do OneDrive, do Google Drive ou do Dropbox, o programa do próprio serviço leva a cópia para a nuvem, e o vee nunca faz login em nenhum deles. As chaves do MCP e da busca de capas ficam fora das cópias."
+      },
+      {
+       "t": "p",
+       "text": "Quando eu restauro um backup, o arquivo em si nunca vira a biblioteca. O vee confere uma cópia dele, passa só as linhas para um banco novo e põe esse banco no lugar do atual. O que eu tinha antes também vira backup. Se um jogo veio dessa pasta ou de um arquivo, o vee pede confirmação antes de abrir, a não ser que este computador já confie no launcher dele."
       },
       {
        "t": "h3",
@@ -3479,14 +3535,14 @@
       },
       {
        "t": "p",
-       "text": "O vee usa a internet para três coisas. Os endereços que cada uma alcança são limitados no lado nativo, e isso vale mesmo que um código malicioso rode dentro da janela do app. A Content Security Policy não libera nenhum domínio externo."
+       "text": "O vee usa a internet para três coisas. O que cada uma alcança é limitado no lado nativo, mesmo que um código malicioso rode dentro da janela do app. A Content Security Policy não libera nenhum domínio externo."
       },
       {
        "t": "ul",
        "items": [
         "**A busca de capas**, só quando eu peço ou testo uma chave de capa, pelo plugin HTTP do Tauri e com uma lista fixa de endereços.",
         "**O atualizador**, que pergunta ao GitHub se há versão nova e não baixa nada antes de eu aceitar.",
-        "**Os serviços que eu conecto**, lidos pelo Rust. A Steam e o Stremio em si têm endereços fixos, e a janela do login só abre os sites da própria Steam. Dos jogos do RecompLauncher, o vee baixa só as imagens, e só de `recompstore.com`, o endereço que o catálogo dele usa. Um addon do Stremio pode estar em qualquer lugar, então o vee só o acessa por HTTPS, recusa endereço local ou de rede interna e limita tamanho e tempo."
+        "**Os serviços que eu conecto**, lidos pelo Rust. A Steam e o Stremio têm endereços fixos, e a janela do login só abre os sites da própria Steam. Dos jogos do RecompLauncher, o vee baixa só as imagens, e só de `recompstore.com`, o endereço que o catálogo dele usa. Um addon do Stremio pode estar em qualquer lugar, então o vee só o acessa por HTTPS, recusa endereço local ou de rede interna e limita o tamanho e o tempo de cada resposta."
        ]
       },
       {
@@ -3495,7 +3551,7 @@
       },
       {
        "t": "p",
-       "text": "No vee, requisições do MCP e cliques na interface sobrescreviam as mudanças uns dos outros. Agora toda mudança lê, edita e salva num passo só, por uma fila única."
+       "text": "Antes, requisições do MCP e cliques na interface podiam sobrescrever as mudanças uns dos outros. Agora toda mudança passa por uma fila única, que lê, edita e salva num passo só."
       },
       {
        "t": "h3",
@@ -3503,11 +3559,11 @@
       },
       {
        "t": "p",
-       "text": "Fiz o [vee.niloo.dev](https://vee.niloo.dev/pt/) com o frog-ui, em inglês e português. O build gera o HTML de cada idioma, com título, descrição e dados estruturados próprios. O CI falha se o canonical ou o `hreflang` de uma página estiver errado, ou se uma busca por palavras típicas achar a outra língua no HTML."
+       "text": "Fiz o [vee.niloo.dev](https://vee.niloo.dev/pt/) com o frog-ui, em inglês e português. O build gera o HTML de cada idioma, com título, descrição e dados estruturados próprios. O CI falha se o canonical ou o `hreflang` de uma página estiver errado, ou se uma busca por palavras típicas encontrar a outra língua no HTML."
       },
       {
        "t": "p",
-       "text": "A página abre com uma noite com o vee, contada em seis cenas de pixel art que avançam com a rolagem, e a história leva a uma demonstração clicável com dados de exemplo. Desenhei as capas do site por código, porque as de verdade têm dono. O código fica no [repositório do app](https://github.com/niloodev/vee/tree/main/site), num pacote separado, então nada dele vai para o instalador."
+       "text": "A página começa com a história de uma noite com o vee, em seis cenas de pixel art que avançam com a rolagem, e leva a uma demonstração clicável com dados de exemplo. Desenhei as capas do site por código, porque as de verdade têm dono. O código fica no [repositório do app](https://github.com/niloodev/vee/tree/main/site), num pacote separado, então nada dele vai para o instalador."
       }
      ]
     },
@@ -3517,7 +3573,7 @@
      "blocks": [
       {
        "t": "p",
-       "text": "A interface do vee virou o [frog-ui](/pt/projects/frog-ui). Depois o vee passou a usar o pacote publicado `@niloodev/frog-ui`. Cada lacuna que aparece vira uma tarefa numerada, e o frog-ui trouxe correções para elas nas versões 0.2.0 a 0.4.0 e, depois, na 0.5.0. Um projeto testa o outro."
+       "text": "A interface do vee virou o [frog-ui](/pt/projects/frog-ui). Depois o vee passou a usar o pacote publicado `@niloodev/frog-ui`. As lacunas que o vee encontra viram tarefas numeradas, e o frog-ui trouxe correções para elas nas versões 0.2.0 a 0.4.0 e, depois, na 0.5.0. Um projeto testa o outro."
       }
      ]
     },
@@ -3529,7 +3585,7 @@
        "t": "ul",
        "items": [
         "**7 ferramentas MCP**, nenhuma capaz de apagar.",
-        "**803 testes em TypeScript** e **72 testes em Rust**."
+        "**927 testes em TypeScript** e **134 testes em Rust**."
        ]
       }
      ]
@@ -3552,7 +3608,7 @@
        "t": "ul",
        "items": [
         "[frog-ui](/pt/projects/frog-ui): o design system que saiu do vee.",
-        "[frog-devland](/pt/projects/frog-devland): meu outro servidor MCP local em Rust.",
+        "[frog-devland](/pt/projects/frog-devland): meu painel de desenvolvimento para Windows 11, com um servidor MCP local próprio em Rust.",
         "[Cheesecake Labs: servidor MCP no Payload CMS](/pt/work/cheesecake-labs-payload-mcp): as mesmas ideias de segurança num servidor MCP em produção."
        ]
       }
@@ -3560,7 +3616,7 @@
     }
    ],
    "lastmod": "2026-12-29",
-   "md": "# vee: um diário local-first de mídia e games para Windows\n\nO vee é um app desktop local-first para Windows, que fiz com Tauri, para registrar as séries, filmes, podcasts e games que assisto e jogo, com um launcher de jogos embutido. Ele lê o progresso e as horas da Steam, do Stremio e do RecompLauncher (que abre versões nativas para PC de jogos de console) sem gravar nada neles, e tem um servidor MCP local com 7 ferramentas que não apagam nada.\n\nSem conta do vee, sem servidor na nuvem, sem telemetria. O visual do vee deu origem ao [frog-ui](/pt/projects/frog-ui), o design system que ele usa hoje. Licença MIT.\n\n[Site e demonstração](https://vee.niloo.dev/pt/) · [GitHub](https://github.com/niloodev/vee) · [Última release (instalador para Windows)](https://github.com/niloodev/vee/releases/latest)\n\nPor Ezequiel Nilo (niloodev).\n\n## Por que existe\n\nEu queria um lugar só para tudo o que assisto e jogo, que funcionasse offline, com visual de CRT retrô e os meus dados no meu próprio disco. O vee é inspirado no Playnite e também é onde testo ideias antes de levar para outros projetos. Foi assim que o visual do vee virou um design system.\n\n## Decisões técnicas\n\n### Tauri e um export estático do Next.js\nCom o Tauri 2, fiz um app desktop com a stack web que já uso todo dia e deixei as partes nativas em Rust. O vee guarda os dados num banco SQLite local, sem servidor na nuvem, de propósito.\n\n### Um servidor MCP com a menor superfície possível\nO servidor MCP do vee é escrito em Rust e repassa cada requisição para os mesmos controllers TypeScript que a interface usa, então validação e SQL ficam num lugar só. As 7 ferramentas conseguem buscar, ler, adicionar e atualizar, mas nenhuma apaga nada nem muda como um jogo é aberto. Ele só roda em loopback enquanto o app está aberto, exige chave, confere o header `Host` e recusa qualquer requisição com `Origin`. Juntas, essas regras mantêm um site aberto no navegador longe da biblioteca. Quando uma chave antiga se mostrou previsível, uma migration apagou essa chave e desligou o servidor.\n\n### Steam, Stremio e RecompLauncher, só leitura\nDepois que eu conecto um serviço, o vee mostra uma prévia do que vai entrar e passa a atualizar sozinho o progresso e as horas jogadas, enquanto o app está aberto.\n\nO vee guarda o último estado que viu de cada título. Se nada mudou no serviço desde então, a sincronização não mexe no meu progresso, e um ajuste que fiz no vee continua lá. A capa, as anotações e a nota que coloquei também ficam, e um título que apaguei não volta sozinho.\n\nO RecompLauncher instala e abre versões nativas para PC de jogos de console. O vee traz os que instalei ou joguei por lá, com capas e horas, e o botão \"Jogar\" abre por ele os que estão instalados.\n\n### Conectar sem dar a senha ao vee\nO Stremio conecta com um código que eu confirmo no navegador. Na Steam, os jogos instalados e as horas deles vêm de arquivos que já estão neste computador, sem login. Para trazer os jogos não instalados, eu faço login na página da própria Steam, numa janela separada que não consegue chamar nenhum comando do app. O acesso às contas que o vee guarda fica fora do banco, dos backups e da exportação.\n\nPara o RecompLauncher, o vee não pede login: lê só a biblioteca e o catálogo do programa, em arquivos do computador, e nunca abre o arquivo com o acesso à minha conta do RecompLauncher.\n\nAs chaves da busca de capas, ou a da Steam no lugar do login, são opcionais: um guia abre a página certa, testa a chave assim que eu colo e só guarda a que funciona.\n\n### Abrir jogos sem shell\nO vee abre jogos só por um comando Rust dedicado, e só para um `.exe` num disco local ou um id `steam://`. Os jogos do RecompLauncher abrem pelo `.exe` dele. Atalhos servem só para descobrir o programa.\n\n### Três saídas para a internet\nO vee usa a internet para três coisas. Os endereços que cada uma alcança são limitados no lado nativo, e isso vale mesmo que um código malicioso rode dentro da janela do app. A Content Security Policy não libera nenhum domínio externo.\n\n- **A busca de capas**, só quando eu peço ou testo uma chave de capa, pelo plugin HTTP do Tauri e com uma lista fixa de endereços.\n- **O atualizador**, que pergunta ao GitHub se há versão nova e não baixa nada antes de eu aceitar.\n- **Os serviços que eu conecto**, lidos pelo Rust. A Steam e o Stremio em si têm endereços fixos, e a janela do login só abre os sites da própria Steam. Dos jogos do RecompLauncher, o vee baixa só as imagens, e só de `recompstore.com`, o endereço que o catálogo dele usa. Um addon do Stremio pode estar em qualquer lugar, então o vee só o acessa por HTTPS, recusa endereço local ou de rede interna e limita tamanho e tempo.\n\n### Uma fila de escrita só\nNo vee, requisições do MCP e cliques na interface sobrescreviam as mudanças uns dos outros. Agora toda mudança lê, edita e salva num passo só, por uma fila única.\n\n### Uma landing page com HTML próprio para cada idioma\nFiz o [vee.niloo.dev](https://vee.niloo.dev/pt/) com o frog-ui, em inglês e português. O build gera o HTML de cada idioma, com título, descrição e dados estruturados próprios. O CI falha se o canonical ou o `hreflang` de uma página estiver errado, ou se uma busca por palavras típicas achar a outra língua no HTML.\n\nA página abre com uma noite com o vee, contada em seis cenas de pixel art que avançam com a rolagem, e a história leva a uma demonstração clicável com dados de exemplo. Desenhei as capas do site por código, porque as de verdade têm dono. O código fica no [repositório do app](https://github.com/niloodev/vee/tree/main/site), num pacote separado, então nada dele vai para o instalador.\n\n## O ciclo com o frog-ui\n\nA interface do vee virou o [frog-ui](/pt/projects/frog-ui). Depois o vee passou a usar o pacote publicado `@niloodev/frog-ui`. Cada lacuna que aparece vira uma tarefa numerada, e o frog-ui trouxe correções para elas nas versões 0.2.0 a 0.4.0 e, depois, na 0.5.0. Um projeto testa o outro.\n\n## Em números\n\n- **7 ferramentas MCP**, nenhuma capaz de apagar.\n- **803 testes em TypeScript** e **72 testes em Rust**.\n\n## Stack\n\nTauri 2 (Rust) · Next 16 (export estático) · React 19 · TypeScript · @niloodev/frog-ui · Tailwind v4 · SQLite · Zod · Zustand · rmcp e axum (MCP) · Vitest\n\n## Relacionados\n\n- [frog-ui](/pt/projects/frog-ui): o design system que saiu do vee.\n- [frog-devland](/pt/projects/frog-devland): meu outro servidor MCP local em Rust.\n- [Cheesecake Labs: servidor MCP no Payload CMS](/pt/work/cheesecake-labs-payload-mcp): as mesmas ideias de segurança num servidor MCP em produção."
+   "md": "# vee: um diário local-first de mídia e games para Windows\n\nO vee é um app desktop local-first para Windows, com um launcher de jogos embutido. Fiz com Tauri, para registrar as séries, os filmes, os podcasts e os games que acompanho. Ele lê o progresso e as horas da Steam, do Stremio e do RecompLauncher sem gravar nada neles. O servidor MCP local tem 7 ferramentas, e nenhuma apaga nada.\n\nO vee não pede conta própria e não tem servidor na nuvem nem telemetria. O visual dele deu origem ao [frog-ui](/pt/projects/frog-ui), o design system que ele usa hoje. O código é aberto, com licença MIT.\n\n[Site e demonstração](https://vee.niloo.dev/pt/) · [GitHub](https://github.com/niloodev/vee) · [Última release (instalador para Windows)](https://github.com/niloodev/vee/releases/latest)\n\nPor Ezequiel Nilo (niloodev).\n\n## Por que existe\n\nEu queria um lugar só para tudo o que assisto e jogo, que funcionasse offline, com visual de CRT retrô e os meus dados no meu próprio disco. O vee é inspirado no Playnite e também é onde testo ideias antes de levar para outros projetos.\n\n## Decisões técnicas\n\n### Tauri e um export estático do Next.js\nCom o Tauri 2, fiz um app desktop com a stack web que já uso todo dia e deixei as partes nativas em Rust. O vee guarda os dados num banco SQLite local.\n\n### Um servidor MCP com a menor superfície possível\nO servidor MCP (Model Context Protocol) do vee deixa um assistente de IA trabalhar com a biblioteca. Ele é escrito em Rust e repassa cada requisição para os mesmos controllers TypeScript que a interface usa, então os dois passam pela mesma validação e pelo mesmo SQL. As 7 ferramentas conseguem buscar, ler, adicionar e atualizar, mas nenhuma apaga nada nem muda como um jogo é aberto.\n\nO servidor só atende em loopback, e só enquanto o vee está rodando. Ele exige chave, confere o header `Host` e recusa qualquer requisição com `Origin`. Juntas, essas regras impedem que um site aberto no navegador chegue à biblioteca. Quando uma chave antiga se mostrou previsível, uma migration apagou essa chave e desligou o servidor.\n\n### Steam, Stremio e RecompLauncher, só leitura\nDepois que eu conecto a Steam, o Stremio ou o RecompLauncher, o vee mostra uma prévia do que vai entrar e passa a atualizar sozinho o progresso e as horas jogadas, enquanto está rodando.\n\nO vee guarda o último estado que viu de cada título. Se nada mudou no serviço desde então, a sincronização não mexe no meu progresso, e um ajuste que fiz no vee continua lá. A capa, as anotações e a nota que coloquei também ficam, e um título que apaguei não volta sozinho.\n\nO RecompLauncher instala e abre versões nativas para PC de jogos de console. O vee traz os que instalei ou joguei por lá, com capas e horas, e o botão \"Jogar\" abre os instalados pelo próprio RecompLauncher.\n\n### Conectar sem dar a senha ao vee\nO Stremio conecta com um código que eu confirmo no navegador. Na Steam, os jogos instalados e as horas deles vêm de arquivos que já estão neste computador, sem login. Para trazer os jogos não instalados, eu faço login na página da própria Steam, numa janela separada que não consegue chamar nenhum comando do app. O vee guarda o acesso às contas fora do banco, dos backups e da exportação.\n\nPara o RecompLauncher, o vee não pede login: lê só a biblioteca e o catálogo do programa, em arquivos do computador, e nunca abre o arquivo com o acesso à minha conta do RecompLauncher.\n\nAs chaves da busca de capas são opcionais, assim como a da Steam, que pode substituir o login. Um guia abre a página certa, testa a chave assim que eu colo e só guarda a que funciona.\n\n### Abrir jogos sem shell\nO vee abre jogos só por um comando Rust dedicado, que aceita apenas um `.exe` num disco local ou um id `steam://`. Os jogos do RecompLauncher abrem pelo `.exe` do próprio RecompLauncher. Para achar o programa de um jogo, o vee pode ler os atalhos que outros programas deixaram no Windows, e nunca muda nenhum deles.\n\n### Atalhos do Windows que abrem pelo vee\nO vee pode colocar um jogo na área de trabalho, no menu Iniciar ou na barra de tarefas, com o nome e o ícone que ele tem no vee. O atalho leva só o identificador do jogo no vee, nunca o comando. O vee abre o launcher que o jogo tem naquele momento e, se ele veio de um arquivo importado e eu ainda não confirmei, pede confirmação antes de abrir.\n\nQuando eu fecho a janela, o vee continua em segundo plano, com o ícone perto do relógio. Assim, a sincronização, o backup diário e o servidor MCP, se estiver ligado, continuam funcionando. Se eu preferir, uma opção nas configurações faz o vee encerrar de vez ao fechar a janela.\n\n### Backup numa pasta, sem servidor\nUma vez por dia, enquanto está rodando, o vee copia a biblioteca para uma pasta que eu escolho. Se a pasta for do OneDrive, do Google Drive ou do Dropbox, o programa do próprio serviço leva a cópia para a nuvem, e o vee nunca faz login em nenhum deles. As chaves do MCP e da busca de capas ficam fora das cópias.\n\nQuando eu restauro um backup, o arquivo em si nunca vira a biblioteca. O vee confere uma cópia dele, passa só as linhas para um banco novo e põe esse banco no lugar do atual. O que eu tinha antes também vira backup. Se um jogo veio dessa pasta ou de um arquivo, o vee pede confirmação antes de abrir, a não ser que este computador já confie no launcher dele.\n\n### Três saídas para a internet\nO vee usa a internet para três coisas. O que cada uma alcança é limitado no lado nativo, mesmo que um código malicioso rode dentro da janela do app. A Content Security Policy não libera nenhum domínio externo.\n\n- **A busca de capas**, só quando eu peço ou testo uma chave de capa, pelo plugin HTTP do Tauri e com uma lista fixa de endereços.\n- **O atualizador**, que pergunta ao GitHub se há versão nova e não baixa nada antes de eu aceitar.\n- **Os serviços que eu conecto**, lidos pelo Rust. A Steam e o Stremio têm endereços fixos, e a janela do login só abre os sites da própria Steam. Dos jogos do RecompLauncher, o vee baixa só as imagens, e só de `recompstore.com`, o endereço que o catálogo dele usa. Um addon do Stremio pode estar em qualquer lugar, então o vee só o acessa por HTTPS, recusa endereço local ou de rede interna e limita o tamanho e o tempo de cada resposta.\n\n### Uma fila de escrita só\nAntes, requisições do MCP e cliques na interface podiam sobrescrever as mudanças uns dos outros. Agora toda mudança passa por uma fila única, que lê, edita e salva num passo só.\n\n### Uma landing page com HTML próprio para cada idioma\nFiz o [vee.niloo.dev](https://vee.niloo.dev/pt/) com o frog-ui, em inglês e português. O build gera o HTML de cada idioma, com título, descrição e dados estruturados próprios. O CI falha se o canonical ou o `hreflang` de uma página estiver errado, ou se uma busca por palavras típicas encontrar a outra língua no HTML.\n\nA página começa com a história de uma noite com o vee, em seis cenas de pixel art que avançam com a rolagem, e leva a uma demonstração clicável com dados de exemplo. Desenhei as capas do site por código, porque as de verdade têm dono. O código fica no [repositório do app](https://github.com/niloodev/vee/tree/main/site), num pacote separado, então nada dele vai para o instalador.\n\n## O ciclo com o frog-ui\n\nA interface do vee virou o [frog-ui](/pt/projects/frog-ui). Depois o vee passou a usar o pacote publicado `@niloodev/frog-ui`. As lacunas que o vee encontra viram tarefas numeradas, e o frog-ui trouxe correções para elas nas versões 0.2.0 a 0.4.0 e, depois, na 0.5.0. Um projeto testa o outro.\n\n## Em números\n\n- **7 ferramentas MCP**, nenhuma capaz de apagar.\n- **927 testes em TypeScript** e **134 testes em Rust**.\n\n## Stack\n\nTauri 2 (Rust) · Next 16 (export estático) · React 19 · TypeScript · @niloodev/frog-ui · Tailwind v4 · SQLite · Zod · Zustand · rmcp e axum (MCP) · Vitest\n\n## Relacionados\n\n- [frog-ui](/pt/projects/frog-ui): o design system que saiu do vee.\n- [frog-devland](/pt/projects/frog-devland): meu painel de desenvolvimento para Windows 11, com um servidor MCP local próprio em Rust.\n- [Cheesecake Labs: servidor MCP no Payload CMS](/pt/work/cheesecake-labs-payload-mcp): as mesmas ideias de segurança num servidor MCP em produção."
   },
   "/pt/work": {
    "slug": "/pt/work",
@@ -7381,8 +7437,8 @@
        "pt": "Mesmos controllers TS"
       },
       "sub": {
-       "en": "validation and SQL in one place",
-       "pt": "validação e SQL num lugar só"
+       "en": "same validation, same SQL",
+       "pt": "mesma validação, mesmo SQL"
       }
      },
      {
@@ -7401,7 +7457,7 @@
     "at": "by-the-numbers",
     "kind": "report",
     "file": "numbers.csv",
-    "source": "7 MCP tools, none of them able to delete. 803 TypeScript tests and 72 Rust tests. (vee v1.6.0, commit 6cdb922, 2026-12-27: both in the CI log)",
+    "source": "7 MCP tools, none of them able to delete. 927 TypeScript tests and 134 Rust tests. (vee 1.7.0, commit 101a479, 2026-12-29: from the CI log: 134 in Rust, and 938 in Vitest minus the 11 of the landing page)",
     "rows": [
      {
       "label": {
@@ -7420,8 +7476,8 @@
        "pt": "Testes, TypeScript + Rust"
       },
       "value": {
-       "en": "803 + 72",
-       "pt": "803 + 72"
+       "en": "927 + 134",
+       "pt": "927 + 134"
       }
      }
     ]
