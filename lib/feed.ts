@@ -43,7 +43,7 @@ export function atom(lang: Lang): string {
   const blog = getPage(inLang("/notes", lang));
   const ui = content.ui[lang];
   const home = abs(blog.slug);
-  const at = (iso: string) => `${iso}T00:00:00Z`;
+  const at = (iso: string) => `${iso}T12:00:00Z`; // at noon, a reader in any part of the Americas or Europe shows the same day
   const entries = timeline(lang).map((e) => {
     const page = e.kind === "article" ? getPage(e.href) : null;
     const link = page ? abs(page.slug) : `${home}#${e.id}`;

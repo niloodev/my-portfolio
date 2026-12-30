@@ -3,7 +3,7 @@
 import type { Metadata } from "next";
 import type { Dated } from "@/components/content/Blocks";
 import { content, listing } from "@/lib/content";
-import { blogIsOpen, timeline, withTimeline } from "@/lib/content/notes";
+import { blogIsOpen, bylineOf, timeline, withTimeline } from "@/lib/content/notes";
 import type { Page } from "@/lib/content/types";
 import { feedPath } from "@/lib/feed";
 import { plain } from "@/lib/markdown";
@@ -41,12 +41,24 @@ export const OG_SIZE = { width: 1200, height: 630 };
 /** Path of the page's Markdown mirror: /about.md, /pt/work/x.md; the homes are /index.md and /pt/index.md. */
 export const mdPath = (page: Page) => (unPt(page.slug) === "/" ? `${page.slug === "/" ? "" : "/pt"}/index.md` : `${page.slug}.md`);
 
+/** Changes the text of a Markdown document and leaves its code blocks as they are. */
+const outsideCode = (md: string, change: (text: string) => string) => md.split(/(^```[\s\S]*?^```$)/m).map((part, i) => (i % 2 ? part : change(part))).join("");
+
+/** An article opens with what its page shows around the text: the line under the title, who wrote it and when, and the cover. */
+function postMd(page: Page) {
+  const { cover, meta, md } = page;
+  const head = [`# ${page.h1}`, `**${meta.dek}**`, bylineOf(page), ...(cover ? [`![${cover.alt}](${cover.src})`] : [])].join("\n\n");
+  return outsideCode(md.replace(/^# .*$/m, () => head), (t) => t.replace(/^> !\s+/gm, "> "));
+}
+
 /** A page as a Markdown document for agents (/<page>.md and the MCP server's get_page): absolute links, canonical and mirror. */
 export function markdownDoc(page: Page): string {
   const { canonical, languages } = alternates(page);
   const t = content.mcp[page.lang];
+  const kind = pageKind(page);
+  const md = kind === "blog" ? withTimeline(page).md : kind === "post" ? postMd(page) : page.md;
   return [
-    (pageKind(page) === "blog" ? withTimeline(page) : page).md.replace(/\]\(\//g, `](${SITE.url}/`),
+    outsideCode(md, (text) => text.replace(/\]\(\//g, `](${SITE.url}/`)),
     "",
     "---",
     `${t.canonical}: ${canonical}`,
@@ -67,7 +79,8 @@ export function metadataFor(page: Page): Metadata {
     title: { absolute: meta.title },
     description: meta.description,
     alternates: { ...alternates(page), types: { "text/markdown": mdPath(page), ...(kind === "blog" || kind === "post" ? { "application/atom+xml": feedPath(page.lang) } : {}) } },
-    ...(isListed(page) ? {} : { robots: { index: false, follow: true } }),
+    // The covers of the blog may show large in search and in Discover.
+    ...(!isListed(page) ? { robots: { index: false, follow: true } } : kind === "blog" || kind === "post" ? { robots: { index: true, follow: true, googleBot: { "max-image-preview": "large" as const } } } : {}),
     openGraph: {
       type: kind === "case" || kind === "post" ? "article" : kind === "about" ? "profile" : "website",
       url: abs(page.slug),
@@ -78,7 +91,7 @@ export function metadataFor(page: Page): Metadata {
       alternateLocale: [ogLocale(page.lang === "pt" ? "en" : "pt")],
       images: [image],
       ...(dated
-        ? { publishedTime: meta.published, modifiedTime: modified(page), authors: [abs("/about")], ...(kind === "post" ? { tags: list(meta.tags) } : {}) }
+        ? { publishedTime: meta.published, modifiedTime: modified(page), authors: [abs("/about")], ...(meta.tags ? { tags: list(meta.tags) } : {}) }
         : {}),
     },
     twitter: { card: "summary_large_image", title, description, images: [image] },
@@ -104,8 +117,8 @@ const orgs = (s?: string) =>
     const m = x.match(/^(.*?)\s*\((https?:\/\/[^)]+)\)$/);
     return m ? { "@type": "Organization", name: m[1], url: m[2] } : { "@type": "Organization", name: x };
   });
-/** A short name of a case or project page: its H1 before the colon (breadcrumbs, schema names). */
-export const pageShortName = (page: Page) => plain(page.h1).split(":")[0].trim();
+/** A short name of a page (breadcrumbs, schema names): its H1 before the colon, and the whole title of an article. */
+export const pageShortName = (page: Page) => (isPost(page.slug) ? plain(page.h1) : plain(page.h1).split(":")[0].trim());
 
 const ui = (lang: Lang) => content.ui[lang];
 
@@ -288,8 +301,7 @@ export function jsonLd(page: Page) {
       isPartOf: { "@type": "Blog", "@id": `${abs(blog.slug)}#blog`, name: plain(blog.h1), url: abs(blog.slug) },
       wordCount: reading?.words,
       timeRequired: reading && `PT${reading.minutes}M`,
-      keywords: list(meta.tags),
-      about: list(meta.tags).map((name) => ({ "@type": "Thing", name })),
+      ...(meta.tags ? { keywords: list(meta.tags), about: list(meta.tags).map((name) => ({ "@type": "Thing", name })) } : {}),
       mentions: project ? [{ "@type": "SoftwareSourceCode", "@id": `${abs(project.slug)}#code`, name: pageShortName(project), url: abs(project.slug) }] : undefined,
       breadcrumb: { "@id": `${url}#breadcrumb` },
     }, breadcrumb(page));

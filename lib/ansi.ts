@@ -150,6 +150,8 @@ export const pixelLines = (rows: boolean[][]) =>
 
 export type AnsiText = { links: string; navigate: string; plain: string; agent: string };
 export type AnsiContext = {
+  /** Who wrote an article and when. */
+  byline?: string;
   t: AnsiText;
   /** The brand name as pixels. */
   brand: boolean[][];
@@ -162,10 +164,10 @@ export type AnsiContext = {
   mcp: string;
 };
 
-export function renderAnsi(page: Page, { t, brand, abs, nav, md, mcp }: AnsiContext): string {
+export function renderAnsi(page: Page, { t, brand, abs, nav, md, mcp, byline }: AnsiContext): string {
   const refs = new Refs(abs);
   const out = ["", ...pixelLines(brand).map((l) => paint(l, "accent")), ""];
-  const dek = page.meta?.dek ? ["", ...wrap([{ text: page.meta.dek, style: "strong" }], INNER)] : [];
+  const dek = page.meta?.dek ? ["", ...wrap([{ text: page.meta.dek, style: "strong" }], INNER), ...(byline ? ["", ...wrap([{ text: byline, style: "dim" }], INNER)] : [])] : [];
   const hero = [...wrap([{ text: plain(page.h1), style: "title" }], INNER), ...dek, "", ...body(page.intro, refs)];
   out.push(...frame(fileName(page.slug) === "home" ? "whoami.txt" : `${shortName(fileName(page.slug))}.md`, hero), "");
   for (const s of page.sections) {

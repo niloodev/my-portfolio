@@ -56,6 +56,13 @@ test.describe("the timeline", () => {
     await expect(page.locator(".task").nth(1)).toHaveClass(/is-on/);
   });
 
+  test("the day of a note is its address", async ({ page }) => {
+    await ready(page, "/notes");
+    await page.locator("#sample-note-3 .post__when a").click();
+    await expect(page).toHaveURL(/\/notes#sample-note-3$/);
+    await expect(page.locator("#sample-note-3")).toBeInViewport({ ratio: 0.9 });
+  });
+
   test("the whole card of an article opens it, and the menu says where we are", async ({ page }) => {
     await ready(page, "/pt/notes");
     await expect(page.locator(".menu.is-on")).toHaveText("Notas");
@@ -261,7 +268,7 @@ test("feeds, Markdown, terminal and social image of the blog", async ({ request 
   expect(feed.headers()["content-type"]).toContain("application/atom+xml");
   expect((await request.get(`${POST}.md`)).headers()["content-type"]).toContain("text/markdown");
   const text = await (await request.get("/notes", { headers: { "User-Agent": "curl/8.5.0" } })).text();
-  expect(text).toContain("#30 · 2026-12-28");
+  expect(text.replace(/\x1b\[[\d;]*m/g, "")).toMatch(/#30 \[\d+\] · 2026-12-28/);
   const image = await request.get("/og/en/notes/sample-full.png");
   expect(image.headers()["content-type"]).toContain("image/png");
   expect((await request.get("/notes/no-such-article")).status()).toBe(404);

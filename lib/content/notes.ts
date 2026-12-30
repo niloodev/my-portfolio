@@ -2,7 +2,7 @@
 // _data/stream.json, in one timeline. Server only, as lib/content.
 import { isPost, monthLabel, number, byMonth, type Entry, type PostKind } from "@/lib/notes";
 import { plain } from "@/lib/markdown";
-import { inLang, type Lang } from "@/lib/site";
+import { SITE, inLang, type Lang } from "@/lib/site";
 import { content, type ListItem } from "./index";
 import type { Page, Section } from "./types";
 
@@ -43,10 +43,18 @@ export function timeline(lang: Lang): Entry[] {
 export const listPosts = (lang: Lang): ListItem[] =>
   timeline(lang).flatMap((e) => (e.kind === "article" ? [{ slug: e.href, short: e.title, start: e.iso, file: e.id }] : []));
 
-/** A post as one line of Markdown. */
+/** Who wrote an article and when, as text: what its page shows under the title, for whoever reads it without the page. */
+export function bylineOf(page: Page) {
+  const ui = content.ui[page.lang];
+  const { published, updated } = page.meta;
+  return [`${ui.by} ${SITE.person} (${SITE.handle})`, published, ...(updated ? [`${ui.updated} ${updated}`] : []), `${page.reading!.minutes} ${ui.minRead}`].join(" · ");
+}
+
+/** A post as one line of Markdown. A note and a release have no page: their number links to where they are on the blog. */
 function line(e: Entry, lang: Lang) {
   const ui = content.ui[lang];
-  const head = `${number(e.n)} · ${e.iso} · `;
+  const n = e.kind === "article" ? number(e.n) : `[${number(e.n)}](${inLang("/notes", lang)}#${e.id})`;
+  const head = `${n} · ${e.iso} · `;
   if (e.kind === "note") return `${head}${ui.note}: ${e.text}`;
   if (e.kind === "ship") return `${head}${ui.shipped}: [${e.title}](${e.href}). ${e.text}`;
   return `${head}${ui.article}: [${e.title}](${e.href}) (${e.minutes} ${ui.minRead}). ${e.text}`;

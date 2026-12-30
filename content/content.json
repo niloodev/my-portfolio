@@ -8829,7 +8829,8 @@
    "figuresDir": "figures/",
    "figure": "Figure",
    "copyFailed": "Selected, copy it by hand",
-   "notesEmpty": "Nothing here yet."
+   "notesEmpty": "Nothing here yet.",
+   "by": "By"
   },
   "pt": {
    "home": "Início",
@@ -8945,7 +8946,8 @@
    "figuresDir": "figuras/",
    "figure": "Figura",
    "copyFailed": "Selecionado, copie na mão",
-   "notesEmpty": "Ainda não tem nada aqui."
+   "notesEmpty": "Ainda não tem nada aqui.",
+   "by": "Por"
   }
  },
  "mcp": {

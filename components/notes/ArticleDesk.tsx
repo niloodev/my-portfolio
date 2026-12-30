@@ -19,6 +19,7 @@ import { Pond } from "./Pond";
 
 type Figure = Extract<Block, { t: "figure" }>;
 const plainClick = (e: MouseEvent) => !(e.metaKey || e.ctrlKey || e.shiftKey || e.altKey);
+/** The number of a section, drawn by CSS: who takes the text of the page gets the title alone. */
 const two = (n: number) => String(n).padStart(2, "0");
 
 /** The pictures of the text. At rest it is a sheet of small ones; one that is opened takes the whole desk (□), and Esc gives it back. */
@@ -195,6 +196,7 @@ export function ArticleDesk({ data, reader }: { data: DesktopData; reader: Reade
                 <li key={s.id}>
                   <a
                     href={`#${s.id}`}
+                    data-n={two(i + 1)}
                     aria-current={i === reader.at ? "true" : undefined}
                     onClick={(e) => {
                       if (!plainClick(e)) return;
@@ -202,9 +204,6 @@ export function ArticleDesk({ data, reader }: { data: DesktopData; reader: Reade
                       reader.goTo(i);
                     }}
                   >
-                    <span className="contents__n" aria-hidden="true">
-                      {two(i + 1)}
-                    </span>
                     {s.title}
                   </a>
                 </li>
@@ -250,7 +249,7 @@ export function ArticleDesk({ data, reader }: { data: DesktopData; reader: Reade
                     {post.updated ? (
                       <>
                         {" "}
-                        · {ui.updated} <time dateTime={post.updated.iso}>{post.updated.text}</time>
+                        · {ui.updated} <time dateTime={post.updated.iso}>{post.updated.iso.slice(0, 4) === post.published.iso.slice(0, 4) ? dayLabel(post.updated.iso, page.lang) : post.updated.text}</time>
                       </>
                     ) : null}
                   </span>
@@ -259,10 +258,7 @@ export function ArticleDesk({ data, reader }: { data: DesktopData; reader: Reade
               {blocks(page.intro, "intro")}
               {sections.map((s, i) => (
                 <section key={s.id} id={s.id} aria-labelledby={`${s.id}-h`}>
-                  <h2 id={`${s.id}-h`} className="read__h2" tabIndex={-1}>
-                    <span className="read__n" aria-hidden="true">
-                      {two(i + 1)}
-                    </span>
+                  <h2 id={`${s.id}-h`} className="read__h2" data-n={two(i + 1)} tabIndex={-1}>
                     {s.title}
                   </h2>
                   {blocks(s.blocks, s.id)}

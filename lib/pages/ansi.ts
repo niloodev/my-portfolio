@@ -2,10 +2,10 @@
 import { renderAnsi } from "@/lib/ansi";
 import { svgPixels } from "@/lib/brand";
 import { content, listing, mirrorOf } from "@/lib/content";
-import { blogIsOpen, listPosts, withTimeline } from "@/lib/content/notes";
+import { blogIsOpen, bylineOf, listPosts, withTimeline } from "@/lib/content/notes";
 import type { Page } from "@/lib/content/types";
 import { plain } from "@/lib/markdown";
-import { isBlog } from "@/lib/notes";
+import { isBlog, isPost } from "@/lib/notes";
 import { mdPath } from "@/lib/seo";
 import { SITE, abs, inLang, unPt } from "@/lib/site";
 
@@ -34,5 +34,6 @@ export function ansiPage(page: Page): string {
     nav: [...more, ...pages, go(mirrorOf(page), plain(ui.other))],
     md: SITE.url + mdPath(page),
     mcp: SITE.mcp,
+    byline: isPost(page.slug) ? bylineOf(page) : undefined,
   });
 }

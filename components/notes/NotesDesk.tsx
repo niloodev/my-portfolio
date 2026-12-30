@@ -2,7 +2,7 @@
 // One screen of the blog (/notes): the timeline, newest first, the pond with the name of the blog, and who writes it.
 // Every post is in the server HTML with its day and its number, whatever the filter shows later.
 import Image from "next/image";
-import { useEffect } from "react";
+import { useEffect, type ReactNode } from "react";
 import { Heading, Link } from "@niloodev/frog-ui";
 import { inline } from "@/components/content/Blocks";
 import type { DesktopData } from "@/components/desktop/data";
@@ -16,13 +16,18 @@ import { Pond } from "./Pond";
 export type Filter = PostKind | "all";
 export type BlogState = { filter: Filter; setFilter: (f: Filter) => void };
 
+const Permalink = ({ id, children }: { id: string; children: ReactNode }) => (id ? <a href={`#${id}`}>{children}</a> : children);
+
 function Post({ e, data, eager }: { e: Entry; data: DesktopData; eager: boolean }) {
   const { ui, page } = data;
   return (
     <li className="post" id={e.id} data-kind={e.kind} value={e.n}>
       <p className="post__when">
-        <time dateTime={e.iso}>{dayLabel(e.iso, page.lang)}</time>
-        <span className="post__n">{number(e.n)}</span>
+        {/* A note and a release have no page: their day is the link to them. */}
+        <Permalink id={e.kind === "article" ? "" : e.id}>
+          <time dateTime={e.iso}>{dayLabel(e.iso, page.lang)}</time>
+          <span className="post__n">{number(e.n)}</span>
+        </Permalink>
       </p>
       <span className="post__node">
         <KindIcon kind={e.kind} />

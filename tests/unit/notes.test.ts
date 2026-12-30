@@ -134,6 +134,7 @@ describe("search engines and agents", () => {
     expect(post.author).toMatchObject({ "@id": "https://www.niloo.dev/#person", name: "Ezequiel Nilo" });
     expect((post.image as Node).url).toMatch(/^https:\/\/www\.niloo\.dev\/.+\/sample-full\/cover\.[0-9a-f]{8}\.webp$/);
     expect(post.isPartOf).toMatchObject({ "@id": "https://www.niloo.dev/notes#blog" });
+    expect(node("/notes/sample-short", "BlogPosting")).not.toHaveProperty("keywords"); // no tags, nothing empty
     expect(node("/notes/sample-short", "BlogPosting").dateModified).toBe("2026-12-15"); // never changed: the day it came out
     const crumbs = node("/pt/notes/sample-full", "BreadcrumbList").itemListElement as { name: string }[];
     expect(crumbs.map((c) => c.name)).toEqual(["Início", "Notas de campo", "Um artigo de exemplo com tudo dentro"]);
@@ -154,10 +155,24 @@ describe("search engines and agents", () => {
     const md = markdownDoc(getPage("/notes/sample-full"));
     expect(md).toMatch(/!\[A board with columns\]\(https:\/\/www\.niloo\.dev\/notes-fixtures\/sample-full\/board\.[0-9a-f]{8}\.webp "The first figure/);
     expect(md).toContain("```ts approve.ts\n# not a title");
+    expect(md).toContain("> A sentence people remember"); // the mark of a pull quote is only for the site
+    expect(md).not.toContain("> !");
+  });
+  it("an article says who wrote it and when, wherever it is read without its page", () => {
+    const byline = "By Ezequiel Nilo (niloodev) · 2026-12-22 · updated 2026-12-27 · 3 min read";
+    const md = markdownDoc(getPage("/notes/sample-full"));
+    expect(md.startsWith(`# A sample article with everything in it\n\n**Sample text for the tests`)).toBe(true);
+    expect(md).toContain(`\n\n${byline}\n\n![A pond in pixel art](https://www.niloo.dev/`);
+    expect(stripAnsi(ansiPage(getPage("/notes/sample-full")))).toContain(byline);
+    expect(markdownDoc(getPage("/pt/notes/sample-short"))).toContain("Por Ezequiel Nilo (niloodev) · 2026-12-15 · 1 min de leitura");
+  });
+  it("the links of the code are left as they are", () => {
+    const page = { ...getPage("/notes/sample-full"), md: "# T\n\n[a](/a)\n\n```md\n[b](/b)\n> ! c\n```\n\n[d](/d)" };
+    expect(markdownDoc(page)).toMatch(/\[a\]\(https:[\s\S]*\[b\]\(\/b\)\n> ! c[\s\S]*\[d\]\(https:/);
   });
   it("the Markdown of the blog has every post, the short ones whole", () => {
     const md = markdownDoc(getPage("/pt/notes"));
-    for (const e of timeline("pt")) expect(md).toContain(`${number(e.n)} · ${e.iso} · `);
+    for (const e of timeline("pt")) expect(md).toMatch(new RegExp(`${number(e.n)}(\\]\\(https://www\\.niloo\\.dev/pt/notes#${e.id}\\))? · ${e.iso} · `));
     expect(md).toContain("Nota: Uma nota de exemplo de duas linhas");
     expect(md).toContain("](https://www.niloo.dev/pt/notes/sample-full)");
     expect(md).not.toMatch(/\]\(\//);
@@ -186,7 +201,7 @@ describe("search engines and agents", () => {
     const run = (name: string, args: object) => TOOLS.find((t) => t.name === name)!.run(args as never);
     expect(run("search", { query: "sample note two lines" })).toMatch(/https:\/\/www\.niloo\.dev\/notes#sample-note-\d+/);
     expect(run("whoami", {})).toContain("https://www.niloo.dev/notes");
-    expect(run("get_page", { slug: "/notes" })).toContain("#30 · 2026-12-28");
+    expect(run("get_page", { slug: "/notes" })).toContain("[#30](https://www.niloo.dev/notes#sample-ship-0) · 2026-12-28");
   });
 });
 

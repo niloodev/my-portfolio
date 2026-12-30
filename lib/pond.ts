@@ -28,7 +28,8 @@ function random(seed: number) {
 
 /** The pond beside the timeline, laid out for 134 x 110 and spread over the room it has. */
 export function wide(w: number, h: number): Composition {
-  const hz = Math.round(h * 0.545), k = clamp(Math.min(w / 134, h / 110), 0.55, 1.6);
+  // On a short screen the water starts lower, so the line under the name of the blog stays on the sky.
+  const hz = Math.round(h * (h < 90 ? 0.72 : 0.545)), k = clamp(Math.min(w / 134, h / 110), 0.55, 1.6);
   const x = (v: number) => Math.round((v * w) / 134);
   const y = (v: number) => Math.round(hz + ((v - 60) / 50) * (h - hz));
   const pads: [number, number, number, number, Partial<Pad>?][] = [
@@ -54,7 +55,7 @@ export function perSection(w: number, h: number, sections: number): Composition 
   const r = clamp(Math.floor((w * rows) / (sections * 2.7)), 3, 8);
   const pads = Array.from({ length: sections }, (_, i) => ({
     x: Math.round(r + 5 + ((w - 2 * r - 10) * (sections > 1 ? i / (sections - 1) : 0.5))),
-    y: Math.round(hz + water * (i % 2 ? 0.66 : 0.3)),
+    y: Math.round(hz + water * (i % 2 ? 0.56 : 0.24)),
     r, notch: i * 1.3, flower: i === sections - 1,
   }));
   return { w, h, hz, moon: [Math.round(w * 0.8), Math.round(hz * 0.42), 4], pads, reeds: [[3, hz + 8, 6], [w - 3, hz + 7, 7]], eyes: [2, hz + 8], stars: 10, flies: 3, seed: 6 };
