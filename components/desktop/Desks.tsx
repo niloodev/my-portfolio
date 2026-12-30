@@ -38,7 +38,7 @@ function VisualWin({ v, s, data, order }: { v: PageVisual; s: DeskSection; data:
   if (v.kind === "sim") return <SimWin v={v} id={`${s.id}-${v.key}`} order={order} lang={data.page.lang} />;
   if (v.kind === "scene") return <SceneWin v={v} id={`${s.id}-${v.key}`} order={order} lang={data.page.lang} />;
   return (
-    <Win id={`${s.id}-${v.key}`} title={v.file} order={order} className={"win--vis win--vis-" + v.kind}>
+    <Win id={`${s.id}-${v.key}`} title={v.file} order={order} flush={v.kind === "article"} className={"win--vis win--vis-" + v.kind}>
       <VisualBody v={v} s={s} article={data.article} lang={data.page.lang} ui={data.ui} />
     </Win>
   );

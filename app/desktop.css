@@ -370,25 +370,32 @@
 .inst__foot { margin-top: var(--frog-space-5); }
 .inst__foot .p { margin: 0; font-size: var(--frog-text-sm); color: var(--frog-text-dim); }
 @media (max-width: 700px) { .inst__steps > li { padding-left: var(--frog-space-6); } }
-/* article.md: the way to the article about the project, with its cover beside it, or on top in a narrow window */
-.artcard { display: grid; justify-items: start; align-content: center; gap: var(--frog-space-2); padding-bottom: var(--frog-key-depth); }
-.artcard p { margin: 0; }
-.artcard__cover { position: relative; container-type: inline-size; justify-self: stretch; height: 220px; margin-bottom: var(--frog-space-2); overflow: hidden; border: 1px solid var(--frog-border-strong); border-radius: var(--frog-radius-sm); background: var(--frog-surface-sunken); }
+/* article.md: the way to the article about the project. The cover runs to the edges of the window, as at the top of the
+   article, and the text is one block in the middle of its height; in a narrow window the cover goes on top. */
+.artcard { display: grid; }
+.artcard__cover { position: relative; container-type: size; height: 256px; overflow: hidden; background: var(--frog-surface-sunken); }
 .artcard__cover img { display: block; width: 100%; height: 100%; object-fit: cover; }
-.artcard__cover--art img { position: absolute; top: 50%; left: 50%; translate: -50% -50%; width: 600px; width: max(calc(2 * var(--art)), round(up, 100cqi, var(--art))); height: auto; max-width: none; image-rendering: pixelated; }
-.artcard__title { font-weight: 500; color: var(--frog-text-strong); text-wrap: balance; }
-.artcard__dek { font-size: var(--frog-text-sm); color: var(--frog-text-body); line-height: var(--frog-leading-snug); }
+/* The first multiple of the art that covers the window both ways, at least twice its pixels. When the window is lower than
+   the picture, the view sits a little under its middle, where the subject is, and never past its end. */
+.artcard__cover--art img { --w: max(2 * var(--art), round(up, 100cqw, var(--art)), round(up, 100cqh / var(--ratio) - 2px, var(--art))); --h: calc(var(--w) * var(--ratio)); position: absolute; left: 50%; top: max(100% - var(--h), 50% - .585 * var(--h)); translate: -50% 0; width: var(--w); height: var(--h); max-width: none; image-rendering: pixelated; }
+.artcard__text { display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: var(--frog-space-3); padding: var(--frog-space-5) var(--frog-space-5) calc(var(--frog-space-5) + var(--frog-key-depth)); }
+.artcard p { margin: 0; }
+.artcard__title { font: 400 var(--frog-pixel-sm) / 1 var(--frog-font-pixel); color: var(--frog-text-strong); text-wrap: balance; }
+.artcard__dek { font-size: var(--frog-text-sm); color: var(--frog-text-body); line-height: var(--frog-leading-snug); text-wrap: pretty; }
 .artcard__meta { font-size: var(--frog-text-xs); color: var(--frog-text-dim); }
-.artcard .artcard__meta { margin-bottom: var(--frog-space-1); }
+.artcard__meta span { white-space: nowrap; }
+.artcard__text > :last-child { margin-top: var(--frog-space-1); }
 @container (min-width: 380px) {
-  .artcard:has(.artcard__cover) { grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); column-gap: var(--frog-space-4); grid-template-rows: auto auto auto 1fr; }
-  .artcard__cover { grid-row: 1 / -1; margin: 0; }
-  @media (min-height: 761px) { .artcard__cover { height: clamp(180px, 100vh - 610px, 316px); } }
-  .artcard__cover ~ * { grid-column: 2; }
-  .artcard__cover ~ :last-child { align-self: start; }
+  .artcard:has(.artcard__cover) { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .artcard__cover { height: auto; min-height: clamp(200px, 100vh - 580px, 316px); }
+}
+@container (min-width: 800px) {
+  .artcard__title { font-size: var(--frog-pixel-md); }
+  .artcard__dek { font-size: var(--frog-text-md); }
+  .artcard__text { gap: var(--frog-space-4); padding-inline: var(--frog-space-6); }
 }
 /* On a short screen the picture stays and the summary gives way: it is the first line of the article. */
-@media (max-height: 760px) and (min-width: 701px) { .artcard__cover { height: 140px; } .artcard__cover ~ .artcard__dek { display: none; } }
+@media (max-height: 760px) and (min-width: 701px) { .artcard .artcard__cover { min-height: 0; } .artcard__cover ~ .artcard__text { padding-block: var(--frog-space-4); } .artcard__cover ~ .artcard__text .artcard__dek { display: none; } }
 /* upgrade.plan: a map of blocks, one per file, as a disk tool of the time would draw it */
 .plan__map { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 3px; margin-bottom: var(--frog-space-4); padding: var(--frog-space-3); border: 1px solid var(--frog-border-strong); border-radius: var(--frog-radius-sm); background: var(--frog-surface-sunken); box-shadow: var(--frog-well-shade); }
 @container (min-width: 440px) { .plan__map { grid-template-columns: repeat(16, minmax(0, 1fr)); } }

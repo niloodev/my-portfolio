@@ -279,18 +279,20 @@ export function ArticleCard({ a, ui }: { a: ArticleLink; ui: Ui }) {
     <div className="artcard">
       {a.cover ? (
         // The pixel art keeps whole pixels, as at the top of the article.
-        <div className={"artcard__cover" + (a.cover.art ? " artcard__cover--art" : "")} style={a.cover.art ? { ["--art" as string]: `${a.cover.width / 4}px` } : undefined}>
+        <div className={"artcard__cover" + (a.cover.art ? " artcard__cover--art" : "")} style={a.cover.art ? { ["--art" as string]: `${a.cover.width / 4}px`, ["--ratio" as string]: a.cover.height / a.cover.width } : undefined}>
           <Image unoptimized={a.cover.art} src={a.cover.src} width={a.cover.width} height={a.cover.height} alt={a.cover.alt} sizes="(max-width: 700px) 100vw, 40vw" />
         </div>
       ) : null}
-      <p className="artcard__title">{a.title}</p>
-      <p className="artcard__dek">{a.dek}</p>
-      <p className="artcard__meta">
-        <time dateTime={a.published.iso}>{a.published.text}</time> · {a.minutes} {ui.minRead}
-      </p>
-      <Button variant="primary" href={a.href}>
-        {ui.readArticle} <ChevronRightIcon size={14} />
-      </Button>
+      <div className="artcard__text">
+        <p className="artcard__title">{a.title}</p>
+        <p className="artcard__dek">{a.dek}</p>
+        <p className="artcard__meta">
+          <time dateTime={a.published.iso}>{a.published.text}</time> · <span>{a.minutes} {ui.minRead}</span>
+        </p>
+        <Button variant="primary" href={a.href}>
+          {ui.readArticle} <ChevronRightIcon size={14} />
+        </Button>
+      </div>
     </div>
   );
 }
