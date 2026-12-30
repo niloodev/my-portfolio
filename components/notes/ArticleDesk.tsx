@@ -225,7 +225,7 @@ export function ArticleDesk({ data, reader }: { data: DesktopData; reader: Reade
           <article className="read">
             {cover ? (
               // Pixel art takes the first multiple of its own size that covers the window, so every pixel is a whole square.
-              <div className={"read__cover" + (cover.art ? " read__cover--art" : "")} style={cover.art ? { ["--art" as string]: `${cover.width / 4}px` } : undefined}>
+              <div className={"read__cover" + (cover.art ? " read__cover--art" : "")} style={cover.art ? { ["--art" as string]: `${cover.width / 4}px`, ["--ratio" as string]: cover.height / cover.width } : undefined}>
                 <Image unoptimized={cover.art} quality={90} src={cover.src} width={cover.width} height={cover.height} alt={cover.alt} sizes="(max-width: 700px) 100vw, (max-width: 1199px) 70vw, 55vw" preload fetchPriority="high" />
               </div>
             ) : null}

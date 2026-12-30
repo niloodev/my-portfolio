@@ -143,10 +143,12 @@
 .win--post::after { content: ""; position: absolute; z-index: 1; left: 1px; right: 1px; bottom: 1px; height: 5px; flex: none; pointer-events: none; border-radius: 0 0 7px 7px; transform-origin: 0 50%; transform: scaleX(var(--read));
   background: linear-gradient(90deg, var(--frog-azure), var(--frog-magenta), var(--frog-amber)); }
 .win--post.is-shaded::after, .win--post[data-state="leaving"]::after, .win--post[data-state="hidden"]::after { display: none; }
-.read__cover { position: relative; overflow: hidden; height: clamp(180px, 38vh, 440px); background: var(--frog-surface-sunken); }
+.read__cover { position: relative; overflow: hidden; height: clamp(220px, 54vh, 620px); background: var(--frog-surface-sunken); }
 .read__cover img { display: block; width: 100%; height: 100%; object-fit: cover; }
 .read__cover--art img { position: absolute; top: 50%; left: 50%; translate: -50% -50%; width: max(100%, 900px); width: round(up, 100cqi, var(--art)); height: auto; max-width: none; image-rendering: pixelated; }
-.read__cover::after { content: ""; position: absolute; inset: 0; background: linear-gradient(transparent 62%, var(--frog-surface-card)); }
+/* The whole height of the art, when the screen has room for it: only its sides are cut. */
+.read__cover--art { max-height: calc(round(up, 100cqi, var(--art)) * var(--ratio)); }
+.read__cover::after { content: ""; position: absolute; inset: 0; background: linear-gradient(transparent 80%, var(--frog-surface-card)); }
 .read__text { position: relative; box-sizing: border-box; max-width: 660px; margin: 0 auto; padding: var(--frog-space-5) var(--frog-space-5) var(--frog-space-8); font-size: .9375rem; line-height: 1.75; }
 .read__cover + .read__text { margin-top: -40px; padding-top: 0; }
 .read__kind { width: fit-content; margin: 0; padding: 4px var(--frog-space-2) 3px; border-radius: var(--frog-radius-sm); font: 400 var(--frog-label-sm) / 1.4 var(--frog-font-label); letter-spacing: var(--frog-tracking-caps); text-transform: uppercase; background: var(--frog-magenta); color: var(--frog-magenta-on); }
