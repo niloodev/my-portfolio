@@ -2,6 +2,7 @@
 // design/prototype/app.js (buildScreens, packColumns, shortTitle, shortName, kindOf) with the same rules.
 import type { Block, Page, Section, Visual } from "@/lib/content/types";
 import { hasEntries, isEntry, links, parts, slugify, weight } from "@/lib/markdown";
+import type { NotesScreen } from "@/lib/notes";
 import { unPt } from "@/lib/site";
 
 /** The projects with real screenshots (their files and words are in the content: lib/prints.ts), in the order of the covers. */
@@ -79,7 +80,17 @@ export function visualsFor(page: Page, enPage: Page | undefined, visuals: Visual
 export const VW: Record<Visual["kind"], number> = { flow: 800, report: 450, meters: 500, split: 700, bars: 700, timeline: 700, sim: 800, scene: 800 };
 
 export type DeskSection = Section & { kind: SecKind; vis: PageVisual[]; w: number; part?: 1 | 2; intoNext?: boolean };
-export type Screen = { id: string; hero?: boolean; secs: DeskSection[]; w: number; solo: boolean };
+export type Screen = {
+  id: string;
+  hero?: boolean;
+  secs: DeskSection[];
+  w: number;
+  solo: boolean;
+  /** A screen of the blog (/notes) and the posts on it, instead of sections. */
+  notes?: NotesScreen;
+  /** The one screen of an article. */
+  post?: true;
+};
 
 // Budgets are for a 1440x900 desk; a smaller screen gets proportionally less per desk (f).
 const LIMIT = 2400, HERO_LIMIT = 2400, LONELY = 900, JOIN_MAX = 3300, BIG = 2000;
@@ -209,6 +220,12 @@ export function nameScreens(screens: Screen[], overview: string): TaskScreen[] {
   }));
 }
 
+/** The screens of the blog, for the stage and the task bar. */
+export const blogScreens = (list: NotesScreen[], overview: string): TaskScreen[] =>
+  list.map((s) => ({ id: s.id, notes: s, secs: [], w: 0, solo: true, titles: [s.label], label: s.label || overview, full: s.label || overview }));
+/** An article is one screen. */
+export const postScreen = (title: string): TaskScreen[] => [{ id: "top", post: true, secs: [], w: 0, solo: true, titles: [title], label: title, full: title }];
+
 /** The hash of the window of a visual: `#devland-3d` for devland.3d. */
 export const visualHash = (v: { file: string }) => slugify(v.file);
 
@@ -221,5 +238,5 @@ export function screenOfHash(screens: Screen[], hash: string) {
     return -1; // a malformed hash (#%) opens the first screen, never breaks the page
   }
   if (!id) return -1;
-  return screens.findIndex((sc) => sc.id === id || sc.secs.some((s) => s.id === id || s.vis.some((v) => visualHash(v) === id)));
+  return screens.findIndex((sc) => sc.id === id || sc.notes?.entries.some((e) => e.id === id) || sc.secs.some((s) => s.id === id || s.vis.some((v) => visualHash(v) === id)));
 }

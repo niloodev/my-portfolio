@@ -81,12 +81,25 @@ export function fitDesk(desk: HTMLElement | null) {
   tops.forEach(([b, top]) => (b.scrollTop = top));
   return s;
 }
+/** A desk that always takes the whole screen (the blog): its windows share the room by CSS and scroll inside, so there is nothing to scale. */
+function fill(desk: HTMLElement) {
+  desk.removeAttribute("style");
+  desk.dataset.scale = "1";
+  for (const b of desk.querySelectorAll<HTMLElement>(".win__body")) {
+    b.style.maxHeight = "";
+    // The text of an article ends where the window ends: no fade over what is being read.
+    if (b.scrollHeight > b.clientHeight + 2 && !b.closest(".win--post")) b.dataset.scroll = b.scrollTop + b.clientHeight >= b.scrollHeight - 2 ? "end" : "more";
+    else delete b.dataset.scroll;
+  }
+  return 1;
+}
 function fit(desk: HTMLElement) {
   const screen = desk.parentElement!; // a desk is always rendered inside its screen
   const H = desk.clientHeight ? screen.clientHeight - (desk.offsetTop || 0) : 0;
   const W = screen.clientWidth;
   if (!H || !W) return 1;
   const mobile = matchMedia(MOBILE).matches;
+  if (!mobile && desk.dataset.fit === "fill") return fill(desk);
   const wins = [...desk.querySelectorAll<HTMLElement>(".win")];
   const bodyOf = (w: HTMLElement) => w.querySelector<HTMLElement>(".win__body");
   const chromeOf = (w: HTMLElement, b: HTMLElement) => b.offsetTop + (w.querySelector<HTMLElement>("footer")?.offsetHeight || 0) + 2;

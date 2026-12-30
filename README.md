@@ -46,6 +46,7 @@
 ```bash
 npm install
 npm run dev            # development
+npm run dev:fixtures   # development with sample posts in the blog, on port 3201
 npm run build          # production build
 npm run start          # serve the production build
 npm run content        # rebuild content/content.json from the copy
@@ -59,7 +60,8 @@ npm run typecheck      # TypeScript
 npm test               # unit tests, including parity with the design prototype
 npm run content:check  # content/content.json is up to date with the copy
 npm run build && npm run check:seo   # every page's server HTML against the copy, metadata, JSON-LD, sitemap, robots, llms.txt
-npm run test:e2e       # Playwright: keyboard, windows, reduced motion, no JavaScript, axe
+npm run build:fixtures # a second build, with sample posts in the blog (tests/fixtures/notes), in .next-fixtures
+npm run test:e2e       # Playwright: keyboard, windows, reduced motion, no JavaScript, axe (needs the two builds)
 ```
 
 Against the HTML prototype (served from `design/prototype` on port 4321) and a production build on port 3100:

@@ -17,6 +17,11 @@ colors:
   border-strong: "#3a414d"
   link: "#5cc8e8"
   danger: "#ff6b6b"
+  # only inside /notes (Field Notes)
+  kind-article: "#e16bd0"
+  kind-note: "#f5c451"
+  kind-ship: "#5cc8e8"
+  pond-azure: "#4d8bff"
 typography:
   display:
     fontFamily: "VT323, Frog Pixel Fallback, monospace"
@@ -160,7 +165,7 @@ One phosphor green on frog-ui's blue-black surfaces; everything that is not the 
 - **Danger** (#ff6b6b): errors only (terminal error lines, and the close button's hover in the flush title bar, both from the package).
 
 ### Named Rules
-**The One Phosphor Rule.** Green appears where something is current, lit or decisive, never as a fill for decoration. A screen with more than one lit report value or more than one gate step is wrong.
+**The One Phosphor Rule.** Green appears where something is current, lit or decisive, never as a fill for decoration. A screen with more than one lit report value or more than one gate step is wrong. In `/notes` it still means "the current one", beside the three colors of the kinds of post.
 
 **The Token Only Rule.** Color in the site's own CSS comes only from frog-ui custom properties; the only literal is the package's own black inside masks. No hex outside the accent definition, and no internal `.frog-*` class is styled.
 
@@ -213,7 +218,7 @@ One phosphor green on frog-ui's blue-black surfaces; everything that is not the 
 ### Named Rules
 **The Flatten First Rule.** Never end a desk in a scroll of a few lines: scale, then flatten the cascade, then scroll only the windows that are really long.
 
-**The Four Windows Rule.** Four windows per desk, visuals included. A fifth means a new screen.
+**The Four Windows Rule.** Four windows per desk, visuals included. A fifth means a new screen. The one exception is the desk of an article, which is one long text with four small windows around it (see Field Notes).
 
 ## Elevation & Depth
 
@@ -270,6 +275,18 @@ Each visual is a window on the desk of the section it proves, tied to one decisi
 
 **The Proof Window Rule.** A visual exists only for a figure or decision already in the copy, cites its source sentence, and is readable as text (ordered list, values as text, bars with a table).
 
+## Field Notes (`/notes`)
+
+The blog: a timeline and a reading page. It is the one place of the site with color, because it is where people stay to read (the owner turned down two rounds in one green). Everything else of the desktop holds: menu bar = pages, task bar = screens, real windows named as files, the CRT power on, hard cuts under reduced motion. Code: `app/notes.css`, `components/notes/`, `hooks/useReader.ts`, `lib/pond.ts`.
+
+- **Three kinds, three colors:** magenta an article, amber a note, cyan what shipped. The kind always has its written label and its pixel icon too (lotus, firefly, boat), so the color is never alone. Green is still only what is current: the filter, the section, the lit lily pad.
+- **The timeline (`field-notes.log`):** newest first, with the day in VT323 and the place in the order of publication (`#12`) beside every post, at every width. An article is a card with its cover; a note is whole; what shipped is one line that leads to the project. Months are divided in Silkscreen. 12 posts per screen, and the tabs are named by the months they cover. A filter makes a timeline of one kind.
+- **The pond (`pond.exe`):** pixel art of a swamp at dusk on a canvas, at 4 screen pixels per pixel of art, drawn from the frog-ui tokens and mixes of them. The style belongs to the career-kb (`canais/marca/pixel-art/ESTUDO.md`). It is decoration that plays: the water answers a tap, the eyes dive, the fireflies follow the pointer. It runs at 140 ms a frame only while its window is in sight, and with reduced motion it is one still picture.
+- **Covers:** an article always has one, a file from the career-kb: its own picture or one made there with `npm run capa`. The site never draws a cover.
+- **The reading page:** one desk of five windows. The text (`<slug>.md`) in a column of 660 px at 15 px with 1.75 of line height (16 px on a phone), `contents.txt`, a small pond with one lily pad per section and the eyes beside the one being read, `figures/` and `next.md`. The tabs of the task bar are the sections, and move the text instead of the desk; so do the wheel over any window, the arrows, Page Up and Down, Home and End. A figure opens over the whole desk (the □ of its window) and Esc gives the desk and the focus back. A bar at the foot of the window shows how much is behind.
+- **The desk fills the screen (`data-fit="fill"`):** its windows share the height by CSS and scroll inside; it is never scaled. Below 1200 px, or under 700 px of height, the pond and the sheet of figures leave first; below 1200 px the third column goes under the contents.
+- **Before the first article** nothing leads to the blog: no item in the menu, no sitemap, and `noindex`.
+
 ## Motion
 
 The measured contract lives in `design/STAGE.md`; these are the values the build uses.
@@ -302,8 +319,8 @@ At 700px and below, one window at a time: the front window fills the desk and th
 - **Don't** use a logo, a banner or a mockup where a print of the app fits, or crop a print in the gallery.
 - **Don't** draw a chart for a single number, a pie or donut, or any figure the copy does not carry.
 - **Don't** color a segmented bar with rival series.
-- **Don't** use the frog mark, a mascot or decorative 3D. The one 3D scene is `devland.3d`, in the frog-devland page: it demonstrates the project, loads only after a yes, and takes the colors of its labels, cards and screens from the tokens. While it runs it has the whole desk (see `design/STAGE.md`); amber marks the problems, and red the dangerous approval, as in the app.
-- **Don't** use danger red for anything but errors and refusals (`onofre.exe`, and the dangerous approval of `devland.3d`), or cyan for anything but links.
+- **Don't** use the frog mark, a mascot or decorative 3D. The eyes of the symbol on the water of the pond, in `/notes`, are the brand and not a mascot: only the eyes, one pair per picture. The one 3D scene is `devland.3d`, in the frog-devland page: it demonstrates the project, loads only after a yes, and takes the colors of its labels, cards and screens from the tokens. While it runs it has the whole desk (see `design/STAGE.md`); amber marks the problems, and red the dangerous approval, as in the app.
+- **Don't** use danger red for anything but errors and refusals (`onofre.exe`, and the dangerous approval of `devland.3d`), or cyan for anything but links (and what shipped, in `/notes`).
 - **Don't** replay the power on when returning to the screen that is still visible.
 
 ## Decisions log
@@ -362,3 +379,10 @@ At 700px and below, one window at a time: the front window fills the desk and th
 - **Fonte única:** `career-kb/canais/marca/simbolo/simbolo.txt`, com o estudo e as rodadas de crítica. `npm run content` traz a grade e os SVG gerados pelo kit para `content/content.json` e escreve `app/icon.svg`.
 - **Onde aparece:** barra de menu (2x), favicon (o ladrilho escuro, 16 × 16), apple-icon (10x), imagem OG (4x). Sempre em escala inteira, sem suavizar.
 
+### Field Notes, o blog (2026-12-29)
+Decisões do Ezequiel, tomadas em três rodadas de protótipo. Valem **só dentro de `/notes`**:
+- **Cor.** As duas primeiras rodadas, em um verde só, foram recusadas: "tá muito sem cor, só verde e sem graça, parece cansativo de mexer". Entram magenta (artigo), âmbar (nota) e ciano (lançamento), e o lago ao entardecer em pixel art. Continua valendo: só token do frog-ui, e o verde só no que é o atual.
+- **A ordem de publicação sempre visível**, com dia e número em cada post, em qualquer largura ("acho isso super importante").
+- **O lago e os olhos do NILoo** na água: a marca, não um mascote. Sapo inteiro continua fora.
+- **Cinco janelas na mesa do artigo:** exceção à regra das quatro.
+- **Nome:** Field Notes / Notas de campo, em `/notes` e `/pt/notes`. Nota e lançamento não têm página própria, para não criar página rasa.

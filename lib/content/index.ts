@@ -20,8 +20,8 @@ export function enSlugs(): string[] {
   return Object.keys(content.pages).filter((s) => !s.startsWith("/pt"));
 }
 
-/** Slugs of the cases or projects (without the leading kind), for generateStaticParams. */
-export function childSlugs(kind: "work" | "projects"): string[] {
+/** Slugs of the cases, projects or articles (without the leading kind), for generateStaticParams. */
+export function childSlugs(kind: "work" | "projects" | "notes"): string[] {
   return enSlugs()
     .filter((s) => s.startsWith(`/${kind}/`))
     .map((s) => s.slice(kind.length + 2));

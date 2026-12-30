@@ -1,6 +1,7 @@
 import "@niloodev/frog-ui/styles.css";
 import "@/app/site.css";
 import "@/app/desktop.css";
+import "@/app/notes.css";
 import type { ReactNode } from "react";
 import { Analytics } from "@vercel/analytics/next";
 import { SpeedInsights } from "@vercel/speed-insights/next";

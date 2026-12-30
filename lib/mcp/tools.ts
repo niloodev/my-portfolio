@@ -2,8 +2,10 @@
 // Their names live here; the text agents read about them comes from career-kb (_data/mcp.json).
 import { z } from "zod";
 import { content, listing } from "@/lib/content";
+import { blogIsOpen, withPosts } from "@/lib/content/notes";
 import type { Page } from "@/lib/content/types";
 import { plain } from "@/lib/markdown";
+import { isBlog } from "@/lib/notes";
 import { alternates, markdownDoc } from "@/lib/seo";
 import { SITE, abs, inLang, unPt, type Lang } from "@/lib/site";
 import { search } from "./search";
@@ -44,6 +46,7 @@ export const TOOLS: Tool[] = [
       "",
       `- ${content.mcp[l].contact}: ${SITE.email}`,
       `- ${content.ui[l].about}: ${abs(page.slug)}`,
+      ...(blogIsOpen() ? [`- ${plain(content.pages[inLang("/notes", l)].h1)}: ${abs(inLang("/notes", l))}`] : []),
       `- GitHub: ${SITE.github}`,
       `- npm: ${SITE.npm}`,
     ].join("\n");
@@ -58,7 +61,7 @@ export const TOOLS: Tool[] = [
     return markdownDoc(page);
   }),
   tool("search", { query: text(LIMITS.query, about.query), lang }, ({ query, lang: l = "en" }) => {
-    const hits = search(Object.values(content.pages).filter((p) => p.lang === l), query);
+    const hits = search(Object.values(content.pages).filter((p) => p.lang === l).map((p) => (isBlog(p.slug) ? withPosts(p) : p)), query);
     if (!hits.length) return content.mcp[l].noResults;
     return hits
       .map((h) => `- [${h.page}${h.section ? `: ${h.section}` : ""}](${alternates(content.pages[h.slug]).canonical}${h.anchor})\n  ${h.excerpt}`)

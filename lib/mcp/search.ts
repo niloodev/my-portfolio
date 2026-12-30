@@ -11,6 +11,7 @@ const STOP = new Set("a an and at by for from how in is of on or the to what wit
 const blockText = (b: Block): string => {
   if (b.t === "ul") return b.items.join(" ");
   if (b.t === "quote") return b.lines.join(" ");
+  if (b.t === "figure") return b.caption;
   if (b.t === "table") return [b.head, ...b.rows].map((r) => r.join(" ")).join(" ");
   return b.text;
 };

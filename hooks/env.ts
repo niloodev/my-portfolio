@@ -32,6 +32,20 @@ export const useReducedMotion = () => useMedia(REDUCED);
 export const prefersReduced = () => typeof window !== "undefined" && matchMedia(REDUCED).matches;
 export const matches = (query: string) => typeof window !== "undefined" && matchMedia(query).matches;
 
+/**
+ * How far down an element is inside the body of its window, whatever the scroll. By layout and not by what is on screen:
+ * while a window powers on it is squashed by a transform, and every rectangle in it is wrong.
+ */
+export function topInside(el: HTMLElement, body: HTMLElement) {
+  const win = body.closest(".win");
+  const from = (x: HTMLElement) => {
+    let y = 0;
+    for (let n: HTMLElement | null = x; n && n !== win; n = n.offsetParent as HTMLElement | null) y += n.offsetTop;
+    return y;
+  };
+  return from(el) - from(body);
+}
+
 /** The viewport, measured after mount (the server renders the 1440x900 desk). */
 export function useViewport() {
   const [size, setSize] = useState<{ w: number; h: number } | null>(null);

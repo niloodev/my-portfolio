@@ -15,6 +15,7 @@
 
 # next.js
 /.next/
+/.next-fixtures/
 /out/
 
 # production
@@ -48,4 +49,7 @@ next-env.d.ts
 # playwright
 /test-results/
 /playwright-report/
+# the site with sample posts (scripts/build-fixtures.mjs)
+/content/content.fixtures.json
+/public/notes-fixtures/
 /design/devland/*.js

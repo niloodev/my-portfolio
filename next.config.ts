@@ -1,9 +1,13 @@
 import type { NextConfig } from "next";
 
 // The pages by address (never /mcp, *.md, /llms.txt, /og or the assets), for the terminal version below.
-const PAGES = ["/", "/:page(pt|about|work|projects)", "/pt/:page(about|work|projects)", "/:kind(work|projects)/:slug([a-z0-9-]+)", "/pt/:kind(work|projects)/:slug([a-z0-9-]+)"];
+const PAGES = ["/", "/:page(pt|about|work|projects|notes)", "/pt/:page(about|work|projects|notes)", "/:kind(work|projects|notes)/:slug([a-z0-9-]+)", "/pt/:kind(work|projects|notes)/:slug([a-z0-9-]+)"];
+
+// The tests of the blog run on a build with sample posts (scripts/build-fixtures.mjs), apart from the real one.
+const fixtures = process.env.CONTENT === "fixtures";
 
 const nextConfig: NextConfig = {
+  ...(fixtures ? { distDir: ".next-fixtures", turbopack: { resolveAlias: { "@/content/content.json": "./content/content.fixtures.json" } } } : {}),
   // Two root layouts (app/(en) and app/(pt)/pt, one <html lang> each) need a global 404.
   experimental: { globalNotFound: true },
   poweredByHeader: false,

@@ -3,19 +3,27 @@
 import type { Metadata } from "next";
 import type { Dated } from "@/components/content/Blocks";
 import { content, listing } from "@/lib/content";
+import { blogIsOpen, timeline, withTimeline } from "@/lib/content/notes";
 import type { Page } from "@/lib/content/types";
+import { feedPath } from "@/lib/feed";
 import { plain } from "@/lib/markdown";
+import { isBlog, isPost } from "@/lib/notes";
 import { galleryOf } from "@/lib/prints";
 import { SITE, abs, formatDate, htmlLang, inLang, ogLocale, unPt, type Lang } from "@/lib/site";
 
-export type PageKind = "home" | "about" | "index" | "case" | "project";
+export type PageKind = "home" | "about" | "index" | "case" | "project" | "blog" | "post";
 export const pageKind = (page: Page): PageKind => {
   const s = unPt(page.slug);
   if (s === "/") return "home";
   if (s === "/about") return "about";
   if (s === "/work" || s === "/projects") return "index";
+  if (isBlog(s)) return "blog";
+  if (isPost(s)) return "post";
   return s.startsWith("/work/") ? "case" : "project";
 };
+
+/** Search engines and agents are told about every page but the blog before its first article (it opens empty). */
+export const isListed = (page: Page) => pageKind(page) !== "blog" || blogIsOpen();
 
 /** en, pt-BR and x-default (= the EN page), reciprocal and self-referencing, on the canonical host. */
 export function alternates(page: Page) {
@@ -38,7 +46,7 @@ export function markdownDoc(page: Page): string {
   const { canonical, languages } = alternates(page);
   const t = content.mcp[page.lang];
   return [
-    page.md.replace(/\]\(\//g, `](${SITE.url}/`),
+    (pageKind(page) === "blog" ? withTimeline(page) : page).md.replace(/\]\(\//g, `](${SITE.url}/`),
     "",
     "---",
     `${t.canonical}: ${canonical}`,
@@ -53,13 +61,15 @@ export function metadataFor(page: Page): Metadata {
   const description = meta.og_description || meta.description;
   const image = { url: ogImagePath(page), ...OG_SIZE, alt: meta.og_image_text || title };
   const kind = pageKind(page);
+  const dated = (kind === "case" || kind === "post") && meta.published;
   return {
     // The copy's title already ends in "| Ezequiel Nilo" (or is the home's): no template.
     title: { absolute: meta.title },
     description: meta.description,
-    alternates: { ...alternates(page), types: { "text/markdown": mdPath(page) } },
+    alternates: { ...alternates(page), types: { "text/markdown": mdPath(page), ...(kind === "blog" || kind === "post" ? { "application/atom+xml": feedPath(page.lang) } : {}) } },
+    ...(isListed(page) ? {} : { robots: { index: false, follow: true } }),
     openGraph: {
-      type: kind === "case" ? "article" : kind === "about" ? "profile" : "website",
+      type: kind === "case" || kind === "post" ? "article" : kind === "about" ? "profile" : "website",
       url: abs(page.slug),
       siteName: SITE.name,
       title,
@@ -67,8 +77,8 @@ export function metadataFor(page: Page): Metadata {
       locale: ogLocale(page.lang),
       alternateLocale: [ogLocale(page.lang === "pt" ? "en" : "pt")],
       images: [image],
-      ...(kind === "case" && meta.published
-        ? { publishedTime: meta.published, modifiedTime: modified(page), authors: [abs("/about")] }
+      ...(dated
+        ? { publishedTime: meta.published, modifiedTime: modified(page), authors: [abs("/about")], ...(kind === "post" ? { tags: list(meta.tags) } : {}) }
         : {}),
     },
     twitter: { card: "summary_large_image", title, description, images: [image] },
@@ -81,7 +91,12 @@ const ID = {
   person: `${SITE.url}/#person`,
 };
 const personRef = { "@type": "Person", "@id": ID.person, name: SITE.person, url: SITE.url };
-const modified = (page: Page) => (page.meta.published && page.meta.published > page.lastmod ? page.meta.published : page.lastmod);
+/** The day of the last real change. An article says it itself (`updated`, the day in its byline); the blog changes with its posts. */
+export function modified(page: Page): string {
+  if (isPost(page.slug)) return page.meta.updated || page.meta.published!; // the build refuses an article without a day
+  if (isBlog(page.slug)) return timeline(page.lang)[0]?.iso || page.lastmod;
+  return page.meta.published && page.meta.published > page.lastmod ? page.meta.published : page.lastmod;
+}
 const list = (s?: string) => (s ? s.split(/\s*[,;]\s*/).filter(Boolean) : []);
 /** "Name (https://url); Other (https://url)" -> organizations. */
 const orgs = (s?: string) =>
@@ -101,8 +116,8 @@ function breadcrumb(page: Page) {
   const items = [home];
   if (s === "/about") items.push({ name: ui(lang).about, url: abs(page.slug) });
   else {
-    const kind = s.split("/")[1] as "work" | "projects";
-    items.push({ name: ui(lang)[kind], url: abs(inLang(`/${kind}`, lang)) });
+    const kind = s.split("/")[1] as "work" | "projects" | "notes";
+    items.push({ name: kind === "notes" ? pageShortName(content.pages[inLang("/notes", lang)]) : ui(lang)[kind], url: abs(inLang(`/${kind}`, lang)) });
     if (s.split("/").length > 2) items.push({ name: pageShortName(page), url: abs(page.slug) });
   }
   return {
@@ -231,6 +246,51 @@ export function jsonLd(page: Page) {
       isPartOf: { "@id": ID.website },
       about: list(meta.about).map((name) => ({ "@type": "Thing", name })),
       mentions: orgs(meta.mentions),
+      breadcrumb: { "@id": `${url}#breadcrumb` },
+    }, breadcrumb(page));
+  } else if (kind === "blog") {
+    graph.push({
+      "@type": "Blog",
+      "@id": `${url}#blog`,
+      url,
+      name: plain(page.h1),
+      description: meta.description,
+      inLanguage,
+      isPartOf: { "@id": ID.website },
+      author: personRef,
+      publisher: personRef,
+      breadcrumb: { "@id": `${url}#breadcrumb` },
+      dateModified: modified(page),
+      blogPost: timeline(page.lang).flatMap((e) =>
+        e.kind === "article"
+          ? [{ "@type": "BlogPosting", "@id": `${abs(e.href)}#article`, headline: e.title.slice(0, 110), description: e.text, url: abs(e.href), datePublished: e.iso, image: abs(e.cover.src), author: personRef }]
+          : [],
+      ),
+    }, breadcrumb(page));
+  } else if (kind === "post") {
+    const blog = content.pages[inLang("/notes", page.lang)];
+    const { cover, reading } = page;
+    const project = meta.project && content.pages[inLang(meta.project, page.lang)];
+    graph.push({
+      "@type": "BlogPosting",
+      "@id": `${url}#article`,
+      headline: plain(page.h1).slice(0, 110),
+      alternativeHeadline: meta.dek,
+      description: meta.description,
+      url,
+      mainEntityOfPage: url,
+      inLanguage,
+      image: cover && { "@type": "ImageObject", url: abs(cover.src), width: cover.width, height: cover.height, caption: cover.alt },
+      datePublished: meta.published,
+      dateModified: modified(page),
+      author: { ...personRef, jobTitle: "Senior Fullstack Software Developer" },
+      publisher: personRef,
+      isPartOf: { "@type": "Blog", "@id": `${abs(blog.slug)}#blog`, name: plain(blog.h1), url: abs(blog.slug) },
+      wordCount: reading?.words,
+      timeRequired: reading && `PT${reading.minutes}M`,
+      keywords: list(meta.tags),
+      about: list(meta.tags).map((name) => ({ "@type": "Thing", name })),
+      mentions: project ? [{ "@type": "SoftwareSourceCode", "@id": `${abs(project.slug)}#code`, name: pageShortName(project), url: abs(project.slug) }] : undefined,
       breadcrumb: { "@id": `${url}#breadcrumb` },
     }, breadcrumb(page));
   } else {

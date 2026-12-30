@@ -13,10 +13,10 @@ import { SITE, htmlLang, unPt, type Lang } from "@/lib/site";
 import type { TaskScreen } from "@/lib/desk/screens";
 import type { DesktopData } from "./data";
 
-export type Where = "home" | "work" | "projects" | "about";
+export type Where = "home" | "work" | "projects" | "notes" | "about";
 export const whereOf = (slug: string): Where => {
   const s = unPt(slug);
-  return s === "/" ? "home" : s === "/about" ? "about" : s.startsWith("/work") ? "work" : "projects";
+  return s === "/" ? "home" : s === "/about" ? "about" : s.startsWith("/work") ? "work" : /^\/notes(\/|$)/.test(s) ? "notes" : "projects";
 };
 
 /** São Paulo time; rendered after mount (a build-time clock would be wrong). */
@@ -61,9 +61,10 @@ export function MenuBar({ data, mirrorHref }: { data: DesktopData; mirrorHref: s
     { label: ui.home, href: base || "/", checked: where === "home" },
     { label: ui.work, href: `${base}/work`, checked: where === "work" },
     { label: ui.projects, href: `${base}/projects`, checked: where === "projects" },
+    ...(data.notes.length ? [{ label: ui.notes, href: `${base}/notes`, checked: where === "notes" }] : []),
     { label: ui.about, href: `${base}/about`, checked: where === "about" },
   ];
-  const here = { home: ui.home, work: ui.work, projects: ui.projects, about: ui.about }[where];
+  const here = { home: ui.home, work: ui.work, projects: ui.projects, notes: ui.notes, about: ui.about }[where];
   const other = page.lang === "pt" ? "en" : "pt-BR";
   return (
     <header className="menubar">
@@ -74,6 +75,11 @@ export function MenuBar({ data, mirrorHref }: { data: DesktopData; mirrorHref: s
       <nav className="menus" aria-label={ui.mainNav}>
         <DropdownMenu label={ui.work} items={pages("work", ui.allWork)} trigger={trigger(ui.work, where === "work")} />
         <DropdownMenu label={ui.projects} items={pages("projects", ui.allProjects)} trigger={trigger(ui.projects, where === "projects")} />
+        {data.notes.length ? (
+          <Button variant="ghost" size="sm" href={`${base}/notes`} className={"menu" + (where === "notes" ? " is-on" : "")} aria-current={page.slug === `${base}/notes` ? "page" : where === "notes" ? "true" : undefined}>
+            {ui.notes}
+          </Button>
+        ) : null}
         <Button variant="ghost" size="sm" href={`${base}/about`} className={"menu" + (where === "about" ? " is-on" : "")} aria-current={where === "about" ? "page" : undefined}>
           {ui.about}
         </Button>
@@ -102,7 +108,8 @@ export function MenuBar({ data, mirrorHref }: { data: DesktopData; mirrorHref: s
 
 type TaskBarProps = {
   data: DesktopData;
-  screens: TaskScreen[];
+  /** The screens of the page, or the sections of an article, which is one screen. */
+  screens: Pick<TaskScreen, "id" | "label" | "full">[];
   target: number;
   goTo: (i: number) => void;
   /** What has the whole desk now (devland.3d, onofre.exe): it is the open task, and its × gives the desk back. */
@@ -117,7 +124,8 @@ export function TaskBar({ data, screens, target, goTo, app }: TaskBarProps) {
     ...segs.map((seg, i) => ({ label: seg, href: i < segs.length - 1 ? `${base}/${segs.slice(0, i + 1).join("/")}` : undefined })),
   ];
   const last = target === screens.length - 1;
-  const nextLabel = next ? `${next.kind === "projects" ? ui.nextProject : ui.nextCase}: ${next.short}` : ui.next;
+  const nextKind = next ? { work: ui.nextCase, projects: ui.nextProject, notes: ui.nextArticle }[next.kind] : "";
+  const nextLabel = next ? `${nextKind}: ${next.short}` : ui.next;
   return (
     <footer className="taskbar" data-app={app ? "" : undefined}>
       <Breadcrumb label={ui.path} items={crumbs} max={3} className="crumbs" />
@@ -166,7 +174,7 @@ export function TaskBar({ data, screens, target, goTo, app }: TaskBarProps) {
         <IconButton size="sm" variant="outline" label={ui.prev} icon={<ArrowUpIcon />} disabled={target === 0} onClick={() => goTo(target - 1)} />
         {last && next ? (
           <Button size="sm" variant="primary" href={next.slug} aria-label={nextLabel} className="tray__next">
-            {next.kind === "projects" ? ui.nextProject : ui.nextCase} <ChevronRightIcon size={14} />
+            {nextKind} <ChevronRightIcon size={14} />
           </Button>
         ) : (
           <IconButton size="sm" variant="outline" label={ui.next} icon={<ArrowDownIcon />} disabled={last} onClick={() => goTo(target + 1)} />

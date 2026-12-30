@@ -7,8 +7,11 @@ export type Block =
   | { t: "p"; text: string }
   | { t: "h3"; text: string }
   | { t: "ul"; items: string[] }
-  | { t: "quote"; lines: string[] }
-  | { t: "table"; head: string[]; rows: string[][] };
+  | { t: "quote"; lines: string[]; /** A sentence of the article itself, set apart (> ! in the copy). */ pull?: true }
+  | { t: "table"; head: string[]; rows: string[][] }
+  | { t: "code"; lang: string; file?: string; text: string }
+  | ({ t: "figure"; caption: string } & Picture);
+export type Picture = { src: string; alt: string; width: number; height: number };
 
 export type Section = { id: string; title: string; blocks: Block[] };
 
@@ -29,6 +32,13 @@ export type PageMeta = {
   download_url?: string;
   same_as?: string;
   published?: string;
+  // Articles of the blog.
+  updated?: string;
+  /** One line that sums the article up: under its title and on its card. */
+  dek?: string;
+  /** EN slug of the project that the article is about. */
+  project?: string;
+  tags?: string;
 };
 
 export type Page = {
@@ -41,7 +51,13 @@ export type Page = {
   lastmod: string;
   /** The copy of the page as Markdown, without production notes. */
   md: string;
+  /** Articles of the blog: the picture at the top, and the size of the text. */
+  cover?: Picture;
+  reading?: { words: number; minutes: number };
 };
+
+/** A short post of the blog (_data/stream.json): a note, or a version of a project that came out. */
+export type StreamItem = { id: string; date: string; text: T } & ({ kind: "note" } | { kind: "ship"; project: string; version: string });
 
 /** A localized string of the interface or of a visual. */
 export type T = { en: string; pt: string };
@@ -79,6 +95,7 @@ export type Marca = { simbolo: string[]; "simbolo-tela": string; "nome-tela": st
 export type Content = {
   marca: Marca;
   pages: Record<string, Page>;
+  stream: StreamItem[];
   visuals: Record<string, Visual[]>;
   /** By EN slug of the project. */
   prints: Record<string, ProjectPrints>;

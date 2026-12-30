@@ -3,6 +3,7 @@
 // and checks it against the copy (content/content.json). Exits 1 on any failure.
 //
 // Usage: npm run build && npm run check:seo        (starts `next start` on a free port)
+//        CONTENT=fixtures npm run check:seo       (the same over the build with the sample posts, npm run build:fixtures)
 //        BASE=http://localhost:3100 npm run check:seo   (uses a server that is already up)
 
 import { spawn } from "node:child_process";
@@ -12,7 +13,7 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
-const content = JSON.parse(readFileSync(join(root, "content/content.json"), "utf8"));
+const content = JSON.parse(readFileSync(join(root, process.env.CONTENT === "fixtures" ? "content/content.fixtures.json" : "content/content.json"), "utf8"));
 const HOST = "https://www.niloo.dev";
 const errors = [];
 const fail = (where, msg) => errors.push(`${where}: ${msg}`);
@@ -76,11 +77,20 @@ const blockTexts = (b) =>
   : b.t === "ul" ? b.items
   : b.t === "quote" ? b.lines
   : b.t === "table" ? [...(b.head.length === 2 ? [] : b.head), ...b.rows.flat()]
+  : b.t === "code" ? b.text.split("\n").map((l) => l.trim())
+  : b.t === "figure" ? [b.caption]
   : [];
+
+const plain = (s) => s.replace(/\[([^\]]+)\]\([^)]+\)/g, "$1").replace(/\*\*|`/g, "");
 
 // ---------------------------------------------------------------- checks
 const unPt = (s) => s.replace(/^\/pt(?=\/|$)/, "") || "/";
 const abs = (p) => (p === "/" ? HOST : HOST + p);
+const isBlog = (slug) => unPt(slug) === "/notes";
+const isPost = (slug) => /^\/notes\/./.test(unPt(slug));
+/** Nothing leads to the blog before its first article: it is not in the sitemap, and search engines are told to wait. */
+const blogIsOpen = Object.keys(content.pages).some(isPost);
+const isListed = (slug) => !isBlog(slug) || blogIsOpen;
 const attr = (html, re) => (html.match(re) || [])[1];
 
 async function checkPage(base, page) {
@@ -104,7 +114,7 @@ async function checkPage(base, page) {
   if (decode(attr(html, /<meta name="description" content="([^"]*)"/) || "") !== page.meta.description) fail(where, "description differs from the copy");
   if (attr(html, /<link rel="canonical" href="([^"]+)"/) !== abs(page.slug)) fail(where, "canonical is not the page's own URL");
   if (/<meta name="keywords"/.test(html)) fail(where, "meta keywords present");
-  if (/<meta name="robots" content="[^"]*noindex/.test(html)) fail(where, "noindex");
+  if (/<meta name="robots" content="[^"]*noindex/.test(html) === isListed(where)) fail(where, isListed(where) ? "noindex" : "an empty blog without noindex");
   const alt = Object.fromEntries([...html.matchAll(/<link rel="alternate" hrefLang="([^"]+)" href="([^"]+)"/g)].map((m) => [m[1], m[2]]));
   const en = unPt(page.slug);
   const want = { en: abs(en), "pt-BR": abs(en === "/" ? "/pt" : `/pt${en}`), "x-default": abs(en) };
@@ -133,13 +143,15 @@ async function checkPage(base, page) {
     if (["Review", "AggregateRating", "FAQPage", "HowTo"].includes(n["@type"])) fail(where, `forbidden type ${n["@type"]}`);
     if (n.inLanguage && typeof n.inLanguage === "string" && n.inLanguage !== lang) fail(where, `${n["@type"]} inLanguage ${n.inLanguage}`);
   }
-  const kind = en === "/" ? "home" : en === "/about" ? "about" : /^\/(work|projects)$/.test(en) ? "index" : en.startsWith("/work/") ? "case" : "project";
+  const kind = en === "/" ? "home" : en === "/about" ? "about" : /^\/(work|projects)$/.test(en) ? "index" : isBlog(en) ? "blog" : isPost(en) ? "post" : en.startsWith("/work/") ? "case" : "project";
   const need = {
     home: ["WebSite", "Person", "WebPage"],
     about: ["Person", "ProfilePage", "BreadcrumbList"],
     index: ["CollectionPage", "BreadcrumbList"],
     case: ["Article", "BreadcrumbList"],
     project: ["SoftwareSourceCode", "BreadcrumbList"],
+    blog: ["Blog", "BreadcrumbList"],
+    post: ["BlogPosting", "BreadcrumbList"],
   }[kind];
   for (const t of need) if (!types.includes(t)) fail(where, `JSON-LD without ${t}`);
   if (types.includes("ProfilePage") && kind !== "about") fail(where, "ProfilePage outside /about");
@@ -150,7 +162,35 @@ async function checkPage(base, page) {
     if (node?.datePublished !== page.meta.published) fail(where, "datePublished differs from the copy");
     if (!new RegExp(`<time dateTime="${page.meta.published}"`).test(html)) fail(where, "no visible publication date");
   }
+  if (kind === "blog") {
+    for (const s of content.stream) {
+      if (!html.includes(`id="${s.id}"`)) fail(where, `the post ${s.id} is not in the HTML`);
+      if (!text.includes(norm(plain(s.text[page.lang])))) fail(where, `the text of ${s.id} is not in the HTML`);
+    }
+    if (!html.includes(`type="application/atom+xml" href="${abs(page.slug)}/feed.xml"`)) fail(where, "the feed is not in the head");
+  }
+  if (kind === "post") {
+    const node = graph.find((n) => n["@type"] === "BlogPosting") || {};
+    if (node.datePublished !== page.meta.published || node.dateModified !== (page.meta.updated || page.meta.published)) fail(where, "the dates differ from the copy");
+    for (const k of ["headline", "author", "publisher", "image", "wordCount", "timeRequired", "isPartOf"]) if (!node[k]) fail(where, `BlogPosting without ${k}`);
+    for (const day of [page.meta.published, page.meta.updated].filter(Boolean)) if (!html.includes(`<time dateTime="${day}"`)) fail(where, `${day} is not visible`);
+    if (!text.includes(norm(page.meta.dek))) fail(where, "the dek is not in the HTML");
+    if (!/<meta property="og:type" content="article"/.test(html)) fail(where, "og:type is not article");
+  }
   return html;
+}
+
+async function checkFeeds(base) {
+  for (const [lang, slug] of [["en", "/notes"], ["pt", "/pt/notes"]]) {
+    const where = `${slug}/feed.xml`;
+    const r = await fetch(base + where);
+    const xml = await r.text();
+    if (r.status !== 200 || !/^application\/atom\+xml/.test(r.headers.get("content-type") || "")) fail(where, `HTTP ${r.status} ${r.headers.get("content-type")}`);
+    const posts = Object.values(content.pages).filter((p) => p.lang === lang && isPost(p.slug));
+    if ((xml.match(/<entry>/g) || []).length !== posts.length + content.stream.length) fail(where, "not one entry per post");
+    for (const p of posts) if (!xml.includes(`<id>${abs(p.slug)}</id>`)) fail(where, `missing ${p.slug}`);
+    if (/href=&quot;\/|src=&quot;\//.test(xml)) fail(where, "a relative address in the text");
+  }
 }
 
 async function checkDiscovery(base) {
@@ -165,7 +205,7 @@ async function checkDiscovery(base) {
 
   const sm = await (await fetch(base + "/sitemap.xml")).text();
   const urls = [...sm.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]);
-  const expected = Object.keys(content.pages).map(abs);
+  const expected = Object.keys(content.pages).filter(isListed).map(abs);
   if (urls.length !== expected.length) fail("/sitemap.xml", `${urls.length} URLs (expected ${expected.length})`);
   for (const u of expected) if (!urls.includes(u)) fail("/sitemap.xml", `missing ${u}`);
   if (/<changefreq>|<priority>/.test(sm)) fail("/sitemap.xml", "changefreq or priority");
@@ -214,7 +254,7 @@ try {
     const h = htmls[mirror];
     if (h && !h.includes(`href="${abs(page.slug)}"`)) fail(page.slug, `not listed by its mirror ${mirror}`);
   }
-  await checkDiscovery(base);
+  await Promise.all([checkFeeds(base), checkDiscovery(base)]);
 } finally {
   stop();
 }

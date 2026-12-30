@@ -20,7 +20,7 @@ export const lsLine = ({ slug, start, file }: ListEntry): TerminalLine => ({
 type Props = { id: string; data: DesktopData; order: number; seed: TerminalLine[]; className?: string };
 
 export function Shell({ id, data, order, seed, className = "" }: Props) {
-  const { page, ui, work, projects, whoami } = data;
+  const { page, ui, work, projects, notes, whoami } = data;
   const [lines, setLines] = useState<readonly TerminalLine[]>(seed);
   const [seeded, setSeeded] = useState(seed);
   // A new seed (the screen measured its height) replaces the lines: React's "adjust state on prop change".
@@ -51,9 +51,9 @@ export function Shell({ id, data, order, seed, className = "" }: Props) {
     };
     if (!v) return;
     if (v === "clear") return setLines([]);
-    if (v === "help") return say([ui.help]);
+    if (v === "help") return say(notes.length ? [ui.help, ui.helpNotes] : [ui.help]);
     if (v === "whoami") return say([whoami, ui.openAbout]);
-    if (v === "ls") return say((arg.startsWith("proj") ? projects : work).map((x) => ({ ...lsLine(x), id: uid("l") })));
+    if (v === "ls") return say((arg.startsWith("proj") ? projects : /^not/.test(arg) ? notes : work).map((x) => ({ ...lsLine(x), id: uid("l") })));
     if (v === "mcp") return say([ui.mcpIntro, <code key="c">{`claude mcp add --transport http niloo ${SITE.mcp}`}</code>, <Link key="l" href={`${base}/projects/niloo-mcp`}>{ui.mcpMore}</Link>]);
     if (v === "curl") return say([ui.curlHint, <code key="c">curl -L niloo.dev{unPt(page.slug) === "/" && lang === "en" ? "" : page.slug}</code>]);
     if (v === "run") {
@@ -68,8 +68,9 @@ export function Shell({ id, data, order, seed, className = "" }: Props) {
       if (/^(about|sobre)/.test(arg)) return go(`${base}/about`);
       if (/^(work|cases)$/.test(arg)) return go(`${base}/work`);
       if (/^(projects|projetos)$/.test(arg)) return go(`${base}/projects`);
+      if (/^(notes|notas|blog)$/.test(arg) && notes.length) return go(`${base}/notes`);
       const name = arg.split("/").pop() || arg;
-      const target = [...work, ...projects].find((x) => x.file.includes(name));
+      const target = [...work, ...projects, ...notes].find((x) => x.file.includes(name));
       return target ? go(target.slug) : err(`${v}: ${arg}: ${ui.noFile}. ${ui.tryLs}`);
     }
     err(`${ui.notFound}: ${verb}. ${ui.tryHelp}`);

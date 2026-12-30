@@ -448,6 +448,33 @@
    "lastmod": "2026-12-20",
    "md": "# About Ezequiel Nilo (niloodev)\n\nEzequiel Nilo (niloodev) is a Senior Fullstack Software Developer based in São Paulo, Brazil, working since 2019. He builds MCP servers and AI agents that act on real systems with a person in control, and modernizes web and mobile products with Flutter, Angular, Spring Boot and micro-frontends. He works full-time at [Prezensa](https://prezensa.com.br) and part-time at [Cheesecake Labs](https://cheesecakelabs.com).\n\n**Quick facts**\n- **Name:** Ezequiel Nilo (handle: niloodev)\n- **Role:** Senior Fullstack Software Developer\n- **Based in:** São Paulo, Brazil\n- **Working since:** 2019\n- **Now:** Prezensa (at Veloe), full-time · Cheesecake Labs, part-time\n- **Languages:** Portuguese (native), English (full professional)\n- **Profiles:** [GitHub](https://github.com/niloodev) · [npm](https://www.npmjs.com/~niloodev)\n\nI'm the developer teams bring in when something is stuck: a legacy portal that won't fit a micro-frontend platform, a sales team running its weekly outreach by hand, a marketing team waiting weeks for a page. I prefer the smallest fix that removes the blocker, backed by tests: a high bar for quality, minimal ceremony.\n\nI led a team as Tech Lead at [OKN](https://grupookn.com.br), and today I work as a Senior Fullstack Developer at [Veloe](https://veloe.com.br), which is also how the tech leads I've worked with there and at Pede Pronto describe my level.\n\n## What I do now\n\n**Full-time at [Prezensa](https://prezensa.com.br), working on [Veloe](https://veloe.com.br)** (2025 to now). Veloe is a Brazilian toll-tag and payments company with 3M+ tags. On the mobile app, I moved two native screens to the Flutter module (now in production) and 29 data calls off the native bridge onto the GraphQL API. On the internal back office, I build Angular micro-frontends and the Spring Boot BFF behind them, used by Veloe's tier-2, tier-3 and support teams. [Read the case](/work/veloe-flutter-app)\n\n**Part-time at [Cheesecake Labs](https://cheesecakelabs.com)** (since 2025), as the only developer on the marketing team. I rebuilt the company website on Payload CMS with an MCP server, so marketing publishes from their AI agent, and built a client's site, [Professor Ferretto](https://www.professorferretto.com.br), on the same model. I also built Onofre, an AI agent that runs the sales team's weekly outbound routine from Slack, with people approving every key step. [Website and MCP case](/work/cheesecake-labs-payload-mcp) · [Onofre case](/work/onofre-ai-sales-agent)\n\n## How I got here\n\n**2019 to 2021: PHP, Moodle and a game.** My first job was as a part-time PHP developer at Vieira Feng Shui, building and maintaining Moodle learning platforms with PHP, HTML, CSS and JavaScript. At the same time I was in technical school (ETEC), and my final project, [Lycaria](/projects/lycaria), an online game where I was the only programmer on a team of 4, is where I moved into single-page apps, Node.js and npm.\n\n**2022 to 2024: intern to Tech Lead at [OKN](https://grupookn.com.br).** I joined as an intern in February 2022, the year I started my Computer Science degree, and became a web developer three months later, working on large WordPress newsrooms like [Olhar Digital](https://olhardigital.com.br) and [CartaCapital](https://www.cartacapital.com.br) ([read more](/work/okn-news-portals)). On my own initiative I created [Nextpress](/work/nextpress-headless-wordpress), a headless WordPress + Next.js stack. In August 2023 I was promoted to Tech Lead: I set code standards across React and Vue projects, reviewed code, delivered a Flutter app for [Grupo Santa Joana](https://santajoana.com.br), and trained ~5 interns in React who grew into junior and mid-level developers. Two of them are my colleagues today.\n\n**2023: [AMPFY](https://ampfy.com), through OKN.** CRO work on the website and purchase funnel of [Veloe](https://veloe.com.br): with the marketing and CRO team, our performance work lifted conversions by 12.5% in two months. I also built a [live social wall](/work/bauducco-bgs-social-wall) for [Bauducco](https://www.bauducco.com.br) at BGS 2023 in two weeks.\n\n**2024 to now: [Prezensa](https://prezensa.com.br).** First at [Alelo](https://www.alelo.com.br), where I had a key role in [moving Pede Pronto's merchant portal into a micro-frontend platform](/work/alelo-pede-pronto-micro-frontend); that portal now serves 10,000+ merchants. In February 2025 I was promoted from Frontend to Fullstack Developer and moved to [Veloe](https://veloe.com.br), where I work today as a Senior Fullstack Developer.\n\n**2025 to now: [Cheesecake Labs](https://cheesecakelabs.com).** Marketing development, then AI: MCP servers in production and an AI agent for the sales team. It's where I put MCP servers and AI agents into production.\n\nWhere it started, in code: small challenges and technical tests from my early years are still on [GitHub](https://github.com/niloodev).\n\n## How I work\n\n- **Start from the stuck part.** I look for the one constraint that blocks everything (a data store booting before its HTTP client existed, a team that can't publish without a developer) and fix that first.\n- **AI with a person in control.** Agents I build can read and propose; writes land as drafts or wait for an approval click. Rules live in code and in the database, not only in a prompt. The same rule runs my own work with coding agents: [how I work with AI agents](/projects/tadpole-kit).\n- **Tests from day one.** My recent projects ship with coverage gates (90% on Onofre and on the site of [Professor Ferretto](https://www.professorferretto.com.br)) and accessibility checks in CI.\n- **Make the team faster.** On Nextpress I trained the interns who carried it to 10+ projects; at [Alelo](https://www.alelo.com.br) the fix became the pattern the other teams adopted.\n\n## What people say\n\n> \"His promotion to Tech Lead was a direct result of his technical skill, natural leadership and ability to solve complex problems. (...) One of his main contributions was leading the Nextpress project, where he coordinated the technical team, implemented innovative solutions and delivered on schedule.\"\n> **Tiago Amorim**, Co-founder, OKN\n\n> \"His technical skill, combined with his proactivity and commitment to delivery, always made a difference on the team.\"\n> **Débora Lima**, Operations Manager, Prezensa\n\n> \"Ezequiel didn't just deliver high-quality code and excellent performance; he also thought about the user experience in every aspect of development. (...) I like to highlight his leadership skills: he made the team's work easier and encouraged a collaborative environment.\"\n> **Laylia Dhenyfer**, Head of Management, OKN\n\n> \"Eze lifts the whole team with his positive energy. He communicates really well and has a real drive to make things happen.\"\n> **Felipe Thomaz**, Tech Manager, Pede Pronto (Alelo)\n\n> \"Ezequiel is a natural leader. He knows how to motivate the team, encourage collaboration and keep a positive work environment.\"\n> **Gutemberg Lamark**, Fullstack Web Developer, OKN\n\nTranslated from Portuguese, from public recommendations.\n\n## Education and languages\n\n- **B.Sc. in Computer Science**, Universidade Paulista (UNIP), 2022 to 2025.\n- **Technical degree in Systems Analysis and Development**, ETEC, 2019 to 2021.\n- **Languages:** Portuguese (native), English (full professional), Spanish (limited).\n\n## Stack\n\n**Core, and where I used it:**\n\n| Technology | Where |\n|---|---|\n| TypeScript, React, Next.js | [Cheesecake Labs](/work/cheesecake-labs-payload-mcp), [Alelo](/work/alelo-pede-pronto-micro-frontend), [Nextpress](/work/nextpress-headless-wordpress), [frog-ui](/projects/frog-ui), [magista-rpg](/projects/magista-rpg) |\n| Angular (Native Federation) | [Veloe back office](/work/veloe-flutter-app) |\n| Flutter | [Veloe app](/work/veloe-flutter-app), Grupo Santa Joana app |\n| Node.js | [Onofre](/work/onofre-ai-sales-agent), [magista-rpg](/projects/magista-rpg) |\n| Spring Boot (Java 21) | [Veloe back office BFF](/work/veloe-flutter-app) |\n| Payload CMS | [Cheesecake Labs and Professor Ferretto](/work/cheesecake-labs-payload-mcp) |\n| MCP servers | [Cheesecake Labs](/work/cheesecake-labs-payload-mcp), [frog-devland](/projects/frog-devland), [vee](/projects/vee) |\n| AI agents (Claude) | [Onofre](/work/onofre-ai-sales-agent), [tadpole-kit](/projects/tadpole-kit) |\n| Micro-frontends | [Alelo](/work/alelo-pede-pronto-micro-frontend), [Veloe](/work/veloe-flutter-app), [Revista Piauí](/work/okn-news-portals) |\n| WordPress (headless and classic) | [Nextpress](/work/nextpress-headless-wordpress), [news portals](/work/okn-news-portals) |\n\n**Also used:** JavaScript, Java, PHP, Dart, Python, C# · Vue, React Native, Redux and RTK Query, Tailwind, Storybook · NestJS, Express, Socket.IO, Prisma, Drizzle · PostgreSQL, MySQL, MongoDB, Redis, DynamoDB, Firebase · AWS (EKS, Lambda), Docker, Nginx, Cloudflare, GitHub Actions, Azure DevOps · Vitest, Playwright, Testing Library, MSW, axe.\n\n**For fun:** Rust · Tauri · Unity.\n\n## Beyond work\n\nCloud and Kubernetes are the coolest things ever made. Next.js partial prerendering is genuinely brilliant. I love React and I'll defend Angular. I'm itching to learn more about hardware. Big fan of frogs and dogs. Coding just makes me happy.\n\n## Contact\n\nAlways up for a good conversation about architecture, AI agents, side projects or a weird bug, in English or Portuguese.\n\n📫 [niloodev@gmail.com](mailto:niloodev@gmail.com) · [GitHub](https://github.com/niloodev) · [npm](https://www.npmjs.com/~niloodev)"
   },
+  "/notes": {
+   "slug": "/notes",
+   "lang": "en",
+   "meta": {
+    "slug": "/notes",
+    "title": "Field Notes: software engineering notes | Ezequiel Nilo",
+    "description": "What I shipped, what I learned building it and the short thoughts in between, by Ezequiel Nilo (niloodev), Senior Fullstack Software Developer in São Paulo.",
+    "og_title": "Field Notes by Ezequiel Nilo (niloodev)",
+    "og_description": "Articles, short notes and releases, in the order they came out. What I shipped, what I learned building it and the short thoughts in between.",
+    "og_image_text": "Field Notes · articles, notes and releases · by Ezequiel Nilo",
+    "schema_type": "Blog + BreadcrumbList"
+   },
+   "h1": "Field notes",
+   "intro": [
+    {
+     "t": "p",
+     "text": "What I shipped, what I learned building it and the short thoughts in between."
+    },
+    {
+     "t": "p",
+     "text": "Written by **Ezequiel Nilo (niloodev)**, in English and Portuguese. Everything here is my own work and my own words."
+    }
+   ],
+   "sections": [],
+   "lastmod": "2026-12-29",
+   "md": "# Field notes\n\nWhat I shipped, what I learned building it and the short thoughts in between.\n\nWritten by **Ezequiel Nilo (niloodev)**, in English and Portuguese. Everything here is my own work and my own words."
+  },
   "/projects": {
    "slug": "/projects",
    "lang": "en",
@@ -2256,6 +2283,33 @@
    ],
    "lastmod": "2026-12-20",
    "md": "# Sobre Ezequiel Nilo (niloodev)\n\nEzequiel Nilo (niloodev) é desenvolvedor de software fullstack sênior em São Paulo, trabalha na área desde 2019. Ele constrói servidores MCP e agentes de IA que agem em sistemas reais com uma pessoa no controle, e moderniza produtos web e mobile com Flutter, Angular, Spring Boot e micro-frontends. Trabalha em tempo integral na [Prezensa](https://prezensa.com.br) e em meio período na [Cheesecake Labs](https://cheesecakelabs.com).\n\n**Fatos rápidos**\n- **Nome:** Ezequiel Nilo (handle: niloodev)\n- **Cargo:** Desenvolvedor de Software Fullstack Sênior\n- **Local:** São Paulo, Brasil\n- **Trabalhando desde:** 2019\n- **Atualmente:** Prezensa (na Veloe), tempo integral · Cheesecake Labs, meio período\n- **Idiomas:** português (nativo), inglês (proficiência profissional completa)\n- **Perfis:** [GitHub](https://github.com/niloodev) · [npm](https://www.npmjs.com/~niloodev)\n\nSou o dev que os times chamam quando alguma coisa empaca: um portal legado que não cabe numa plataforma de micro-frontends, um time de vendas fazendo a prospecção semanal na mão, um time de marketing esperando semanas por uma página. Prefiro a menor correção que tira o bloqueio, com testes por trás: régua alta de qualidade, pouca cerimônia.\n\nFui Tech Lead na [OKN](https://grupookn.com.br) e hoje atuo como Desenvolvedor Fullstack Sênior na [Veloe](https://veloe.com.br). É também como os tech leads com quem trabalhei lá e no Pede Pronto descrevem o meu nível.\n\n## O que faço hoje\n\n**Tempo integral na [Prezensa](https://prezensa.com.br), atuando na [Veloe](https://veloe.com.br)** (2025 até hoje). A Veloe é uma empresa brasileira de tags de pedágio e pagamentos, com mais de 3 milhões de tags. No app, migrei duas telas nativas para o módulo Flutter (já em produção) e passei 29 chamadas de dados da ponte nativa para a API GraphQL. No backoffice interno, construo micro-frontends em Angular e o BFF em Spring Boot por trás deles, usados pelos times de N2, N3 e suporte da Veloe. [Ler o case](/pt/work/veloe-flutter-app)\n\n**Meio período na [Cheesecake Labs](https://cheesecakelabs.com)** (desde 2025), como único dev do time de marketing. Refiz o site da empresa no Payload CMS com um servidor MCP, para o marketing publicar pelo agente de IA, e fiz no mesmo modelo o site de um cliente, o [Professor Ferretto](https://www.professorferretto.com.br). Também construí o Onofre, um agente de IA que toca a rotina semanal de prospecção do time de vendas pelo Slack, com pessoas aprovando cada passo importante. [Case do site e do MCP](/pt/work/cheesecake-labs-payload-mcp) · [Case do Onofre](/pt/work/onofre-ai-sales-agent)\n\n## Como cheguei aqui\n\n**2019 a 2021: PHP, Moodle e um jogo.** Meu primeiro emprego foi como dev PHP em meio período na Vieira Feng Shui, construindo e mantendo plataformas de ensino em Moodle com PHP, HTML, CSS e JavaScript. Ao mesmo tempo eu fazia o curso técnico na ETEC, e meu projeto de conclusão, o [Lycaria](/pt/projects/lycaria), um jogo online em que eu era o único programador num time de 4, foi onde entrei no mundo de single-page apps, Node.js e npm.\n\n**2022 a 2024: de estagiário a Tech Lead na [OKN](https://grupookn.com.br).** Entrei como estagiário em fevereiro de 2022, o ano em que comecei a faculdade de Ciência da Computação, e virei desenvolvedor web três meses depois, trabalhando em grandes portais em WordPress como o [Olhar Digital](https://olhardigital.com.br) e a [CartaCapital](https://www.cartacapital.com.br) ([saiba mais](/pt/work/okn-news-portals)). Por iniciativa própria criei o [Nextpress](/pt/work/nextpress-headless-wordpress), uma stack de WordPress headless + Next.js. Em agosto de 2023 fui promovido a Tech Lead: defini padrões de código em projetos React e Vue, revisei código, entreguei um app em Flutter para o [Grupo Santa Joana](https://santajoana.com.br) e formei cerca de 5 estagiários em React, que viraram desenvolvedores júnior e pleno. Dois deles são meus colegas hoje.\n\n**2023: [AMPFY](https://ampfy.com), pela OKN.** Trabalho de CRO no site e no funil de compra da [Veloe](https://veloe.com.br): com o time de marketing e CRO, o nosso trabalho de performance aumentou as conversões em 12,5% em dois meses. Também fiz, em duas semanas, um [telão de hashtag ao vivo](/pt/work/bauducco-bgs-social-wall) para a [Bauducco](https://www.bauducco.com.br) na BGS 2023.\n\n**2024 até hoje: [Prezensa](https://prezensa.com.br).** Primeiro na [Alelo](https://www.alelo.com.br), onde tive papel central em [levar o portal de estabelecimentos do Pede Pronto para uma plataforma de micro-frontends](/pt/work/alelo-pede-pronto-micro-frontend); esse portal hoje atende mais de 10.000 estabelecimentos. Em fevereiro de 2025 fui promovido de Frontend a Desenvolvedor Fullstack e fui para a [Veloe](https://veloe.com.br), onde hoje atuo como Desenvolvedor Fullstack Sênior.\n\n**2025 até hoje: [Cheesecake Labs](https://cheesecakelabs.com).** Desenvolvimento para o marketing e, depois, IA: servidores MCP em produção e um agente de IA para o time de vendas.\n\nOs primeiros passos, em código: desafios pequenos e testes técnicos dos meus primeiros anos continuam no [GitHub](https://github.com/niloodev).\n\n## Como eu trabalho\n\n- **Começo pelo que está travado.** Procuro o gargalo que trava todo o resto (uma store subindo antes do cliente HTTP existir, um time que não consegue publicar sem um dev) e resolvo isso primeiro.\n- **IA com uma pessoa no controle.** Os agentes que construo podem ler e propor; toda alteração vira rascunho ou espera um clique de aprovação. As regras ficam no código e no banco, não só no prompt. A mesma regra vale para o meu trabalho com agentes de programação: [como eu trabalho com agentes de IA](/pt/projects/tadpole-kit).\n- **Testes desde o primeiro dia.** Meus projetos recentes saem com cobertura mínima (90% no Onofre e no site do [Professor Ferretto](https://www.professorferretto.com.br)) e checagem de acessibilidade no CI.\n- **Deixo o time mais rápido.** No Nextpress formei os estagiários que levaram a stack a 10+ projetos; na [Alelo](https://www.alelo.com.br) a correção virou o padrão que os outros times adotaram.\n\n## O que dizem\n\n> \"Sua promoção a Tech Lead foi uma consequência direta de sua competência técnica, liderança natural e habilidade em resolver problemas complexos. (...) Uma das principais contribuições de Ezequiel foi a liderança do projeto NextPress, onde ele coordenou a equipe técnica, implementou soluções inovadoras e garantiu a entrega dentro dos prazos estabelecidos.\"\n> **Tiago Amorim**, cofundador da OKN\n\n> \"Sua capacidade técnica, aliada à proatividade e ao compromisso com as entregas, sempre fez a diferença no time.\"\n> **Débora Lima**, Operations Manager na Prezensa\n\n> \"Ezequiel não só garantia um código de alta qualidade e excelente performance, mas também considerava a experiência do usuário em cada aspecto do desenvolvimento. (...) Gosto muito de ressaltar suas habilidades de liderança, pois ele facilitava o trabalho da equipe e promovia um ambiente colaborativo.\"\n> **Laylia Dhenyfer**, Head of Management na OKN\n\n> \"Tem uma ótima comunicação e muita vontade de fazer acontecer, um cara diferenciado.\"\n> **Felipe Thomaz**, Tech Manager no Pede Pronto (Alelo)\n\n> \"Ezequiel é um líder nato. Ele sabe como motivar a equipe, promover a colaboração e manter um ambiente de trabalho positivo.\"\n> **Gutemberg Lamark**, Desenvolvedor Web Fullstack na OKN\n\nRecomendações públicas.\n\n## Formação e idiomas\n\n- **Bacharelado em Ciência da Computação**, Universidade Paulista (UNIP), 2022 a 2025.\n- **Técnico em Análise e Desenvolvimento de Sistemas**, ETEC, 2019 a 2021.\n- **Idiomas:** português (nativo), inglês (proficiência profissional completa), espanhol (limitado).\n\n## Stack\n\n**Principais tecnologias e onde usei:**\n\n| Tecnologia | Onde |\n|---|---|\n| TypeScript, React, Next.js | [Cheesecake Labs](/pt/work/cheesecake-labs-payload-mcp), [Alelo](/pt/work/alelo-pede-pronto-micro-frontend), [Nextpress](/pt/work/nextpress-headless-wordpress), [frog-ui](/pt/projects/frog-ui), [magista-rpg](/pt/projects/magista-rpg) |\n| Angular (Native Federation) | [Backoffice da Veloe](/pt/work/veloe-flutter-app) |\n| Flutter | [App da Veloe](/pt/work/veloe-flutter-app), app do Grupo Santa Joana |\n| Node.js | [Onofre](/pt/work/onofre-ai-sales-agent), [magista-rpg](/pt/projects/magista-rpg) |\n| Spring Boot (Java 21) | [BFF do backoffice da Veloe](/pt/work/veloe-flutter-app) |\n| Payload CMS | [Cheesecake Labs e Professor Ferretto](/pt/work/cheesecake-labs-payload-mcp) |\n| Servidores MCP | [Cheesecake Labs](/pt/work/cheesecake-labs-payload-mcp), [frog-devland](/pt/projects/frog-devland), [vee](/pt/projects/vee) |\n| Agentes de IA (Claude) | [Onofre](/pt/work/onofre-ai-sales-agent), [tadpole-kit](/pt/projects/tadpole-kit) |\n| Micro-frontends | [Alelo](/pt/work/alelo-pede-pronto-micro-frontend), [Veloe](/pt/work/veloe-flutter-app), [Revista Piauí](/pt/work/okn-news-portals) |\n| WordPress (headless e clássico) | [Nextpress](/pt/work/nextpress-headless-wordpress), [portais de notícias](/pt/work/okn-news-portals) |\n\n**Também usei:** JavaScript, Java, PHP, Dart, Python, C# · Vue, React Native, Redux e RTK Query, Tailwind, Storybook · NestJS, Express, Socket.IO, Prisma, Drizzle · PostgreSQL, MySQL, MongoDB, Redis, DynamoDB, Firebase · AWS (EKS, Lambda), Docker, Nginx, Cloudflare, GitHub Actions, Azure DevOps · Vitest, Playwright, Testing Library, MSW, axe.\n\n**Por diversão:** Rust · Tauri · Unity.\n\n## Além do trabalho\n\nCloud e Kubernetes são a coisa mais legal já inventada. O partial prerendering do Next.js é genial de verdade. Amo React e defendo Angular. Estou doido para aprender mais sobre hardware. Fã de sapos e de cachorros. Programar me deixa feliz.\n\n## Contato\n\nSempre topo uma boa conversa sobre arquitetura, agentes de IA, projetos paralelos ou um bug esquisito, em português ou inglês.\n\n📫 [niloodev@gmail.com](mailto:niloodev@gmail.com) · [GitHub](https://github.com/niloodev) · [npm](https://www.npmjs.com/~niloodev)"
+  },
+  "/pt/notes": {
+   "slug": "/pt/notes",
+   "lang": "pt",
+   "meta": {
+    "slug": "/pt/notes",
+    "title": "Notas de campo: engenharia de software | Ezequiel Nilo",
+    "description": "O que eu lancei, o que aprendi fazendo e os pensamentos curtos no meio do caminho, por Ezequiel Nilo (niloodev), desenvolvedor fullstack sênior em São Paulo.",
+    "og_title": "Notas de campo de Ezequiel Nilo (niloodev)",
+    "og_description": "Artigos, notas curtas e lançamentos, na ordem em que saíram. O que eu lancei, o que aprendi fazendo e os pensamentos curtos no meio do caminho.",
+    "og_image_text": "Notas de campo · artigos, notas e lançamentos · por Ezequiel Nilo",
+    "schema_type": "Blog + BreadcrumbList"
+   },
+   "h1": "Notas de campo",
+   "intro": [
+    {
+     "t": "p",
+     "text": "O que eu lancei, o que aprendi fazendo e os pensamentos curtos no meio do caminho."
+    },
+    {
+     "t": "p",
+     "text": "Escrito por **Ezequiel Nilo (niloodev)**, em português e inglês. Tudo aqui é trabalho meu e palavra minha."
+    }
+   ],
+   "sections": [],
+   "lastmod": "2026-12-29",
+   "md": "# Notas de campo\n\nO que eu lancei, o que aprendi fazendo e os pensamentos curtos no meio do caminho.\n\nEscrito por **Ezequiel Nilo (niloodev)**, em português e inglês. Tudo aqui é trabalho meu e palavra minha."
   },
   "/pt/projects": {
    "slug": "/pt/projects",
@@ -5685,6 +5739,7 @@
    "md": "# Modernizing a payments app and its back office\n\nThrough [Prezensa](https://prezensa.com.br), an IT consultancy, I work on [Veloe](https://veloe.com.br), a Brazilian toll-tag and payments company with 3M+ tags. On the mobile app, I move native code to the Flutter module that lives inside the iOS and Android apps (Flutter add-to-app). On the internal back office, I build Angular micro-frontends and the Spring Boot BFF behind them, used by Veloe's tier-2, tier-3 and support teams.\n\n**By:** Ezequiel Nilo (niloodev) · **Company:** Prezensa @ Veloe · **Period:** 2025 to now · **Role:** Senior Fullstack Developer (promoted from Frontend to Fullstack in February 2025), about 200 commits across about 22 repositories · **Stack:** Flutter, Angular, Spring Boot, GraphQL, AWS\n\n## The problem\n\nThe [Veloe](https://veloe.com.br) app started as native iOS and Android code, later joined by a Flutter module embedded in both. Every feature that needed data still went through the native side: Flutter asked the native app, the native app called the API. That made each change slower and touched two codebases. On the operations side, managing tags and customer identifiers depended on slow internal processes.\n\n## What I did\n\n### Took the Flutter module's data off the native bridge\nThe Flutter module talked to the native apps through a shared platform channel. I moved **29 native calls in 8 data repositories** to call the GraphQL API directly from Flutter, with its own client, queries and null-safe mapping, and rewrote the repository tests, so those data features no longer need a native change.\n\n### Moved native screens into Flutter\nI migrated two native screens into the Flutter module, Services and Monthly usage, with their routes and their entry in the home menu. They are in production today. I also instrumented the plan change and payment screens with 42 analytics events (screen views and interactions).\n\n### Release hardening\nOn Android I enabled R8 code shrinking and obfuscation for the app and for Dart, and kept crash reports readable by uploading the mappings and Dart symbols to Crashlytics. On iOS I added jailbreak detection that blocks the app on a compromised device.\n\n### Built the back office as micro-frontends, end to end\nThe internal back office is a set of micro-frontends. In the operations one, I built the screens to search customers and tags, edit customers, activate or deactivate tags and import lists from spreadsheets: **4 pages and about 17 components** in **Angular 19 with Native Federation** and corporate sign-in, with access control per profile on every route.\n\nBehind it I'm the main author of the BFF, in **Java 21 and Spring Boot**: OAuth2 resource server, Feign clients to the domain services, and integration tests written as Gherkin scenarios against WireMock mock servers. I also added request auditing that puts the authenticated user in every log line and only lets allowlisted fields into the log, so auditing doesn't leak personal data.\n\nSome features go through every layer I own: an Angular screen, the BFF and a hexagonal Java service. In one change I carried a new field through 6 services, from the database migration to the Angular portal.\n\n### Kept the web funnels current\nI upgraded the purchase funnels for individuals and companies from Next.js 12 to 14 and React 16 to 18. I already knew these funnels: through [AMPFY](https://ampfy.com) in 2023, I worked on [Veloe](https://veloe.com.br)'s website and purchase funnel, where, with the marketing and CRO team, our performance work lifted conversions by 12.5% in two months.\n\n### Refunds and consistency, at the technical level\nI ran studies and proofs of concept for automatic and manual refunds and for debit and credit consistency across the payment stack.\n\n## Result\n\n- The back office is used by the tier-2, tier-3 and support teams of [Veloe](https://veloe.com.br). The tag screen I built is used widely and removed a lot of friction from their day.\n- The screens I migrated to Flutter are in production, and the Flutter module depends less on the native bridge for data.\n\n## Stack\n\nFlutter and Dart (BLoC, go_router, GraphQL) · Swift and Kotlin hosts · Angular 19 with Native Federation · Java 21, Spring Boot, OpenFeign · Cucumber, RestAssured, WireMock · Apollo GraphQL on AWS Lambda · DynamoDB · Next.js and React · Firebase, Dynatrace · Azure DevOps, SonarQube\n\n## Related\n\n- [Unblocking a micro-frontend migration at Alelo](/work/alelo-pede-pronto-micro-frontend), my first project through the same consultancy.\n- [About me](/about): how I went from PHP developer to Tech Lead to this."
   }
  },
+ "stream": [],
  "visuals": {
   "/work/onofre-ai-sales-agent": [
    {
@@ -8740,7 +8795,41 @@
    "codeField": "Text to copy",
    "mcpIntro": "This portfolio is also an MCP server. Connect your AI agent:",
    "mcpMore": "more: open niloo-mcp",
-   "curlHint": "This page also runs in your own terminal:"
+   "curlHint": "This page also runs in your own terminal:",
+   "notes": "Notes",
+   "allNotes": "All notes",
+   "article": "Article",
+   "articles": "Articles",
+   "note": "Note",
+   "shipped": "Shipped",
+   "all": "All",
+   "filter": "Filter by kind",
+   "newestFirst": "newest first",
+   "minRead": "min read",
+   "minLeft": "min left",
+   "updated": "updated",
+   "contents": "Contents",
+   "figures": "Figures",
+   "figuresHint": "Click one to open it.",
+   "openFigure": "Open the figure",
+   "prevFigure": "Previous figure",
+   "nextFigure": "Next figure",
+   "nextArticle": "Next article",
+   "relatedProject": "Related project",
+   "copyLink": "Copy link",
+   "feed": "feed.xml",
+   "clickWater": "click the water",
+   "pondHint": "The frog reads with you.",
+   "jobTitle": "Senior Fullstack Software Developer",
+   "helpNotes": "Also: ls notes, open notes",
+   "notesLog": "field-notes.log",
+   "pondExe": "pond.exe",
+   "readmeFile": "readme.md",
+   "contentsFile": "contents.txt",
+   "figuresDir": "figures/",
+   "figure": "Figure",
+   "copyFailed": "Selected, copy it by hand",
+   "notesEmpty": "Nothing here yet."
   },
   "pt": {
    "home": "Início",
@@ -8822,7 +8911,41 @@
    "codeField": "Texto para copiar",
    "mcpIntro": "Este portfólio também é um servidor MCP. Conecte seu agente de IA:",
    "mcpMore": "mais: open niloo-mcp",
-   "curlHint": "Esta página também roda no seu terminal:"
+   "curlHint": "Esta página também roda no seu terminal:",
+   "notes": "Notas",
+   "allNotes": "Todas as notas",
+   "article": "Artigo",
+   "articles": "Artigos",
+   "note": "Nota",
+   "shipped": "Lançado",
+   "all": "Tudo",
+   "filter": "Filtrar por tipo",
+   "newestFirst": "mais novo primeiro",
+   "minRead": "min de leitura",
+   "minLeft": "min restantes",
+   "updated": "atualizado em",
+   "contents": "Sumário",
+   "figures": "Figuras",
+   "figuresHint": "Clique em uma para abrir.",
+   "openFigure": "Abrir a figura",
+   "prevFigure": "Figura anterior",
+   "nextFigure": "Próxima figura",
+   "nextArticle": "Próximo artigo",
+   "relatedProject": "Projeto relacionado",
+   "copyLink": "Copiar link",
+   "feed": "feed.xml",
+   "clickWater": "clique na água",
+   "pondHint": "O sapo lê com você.",
+   "jobTitle": "Desenvolvedor de Software Fullstack Sênior",
+   "helpNotes": "Também: ls notes, open notes",
+   "notesLog": "notas.log",
+   "pondExe": "lagoa.exe",
+   "readmeFile": "leia-me.md",
+   "contentsFile": "sumario.txt",
+   "figuresDir": "figuras/",
+   "figure": "Figura",
+   "copyFailed": "Selecionado, copie na mão",
+   "notesEmpty": "Ainda não tem nada aqui."
   }
  },
  "mcp": {

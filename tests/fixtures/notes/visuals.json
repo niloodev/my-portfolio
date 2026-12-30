@@ -1,0 +1,43 @@
+{
+ "/notes/sample-full": [
+  {
+   "at": "where-the-text-begins",
+   "file": "flow.svg",
+   "source": "sample",
+   "kind": "flow",
+   "nodes": [
+    {
+     "label": {
+      "en": "request",
+      "pt": "pedido"
+     }
+    },
+    {
+     "label": {
+      "en": "plan",
+      "pt": "plano"
+     }
+    },
+    {
+     "label": {
+      "en": "a person approves",
+      "pt": "uma pessoa aprova"
+     },
+     "gate": true
+    },
+    {
+     "label": {
+      "en": "act",
+      "pt": "ação"
+     }
+    },
+    {
+     "label": {
+      "en": "report",
+      "pt": "relato"
+     }
+    }
+   ]
+  }
+ ]
+}

@@ -1,13 +1,22 @@
 // Renders the copy's blocks (window bodies and the plain document). No state: works on the server
 // and inside the desktop. Same markup as design/prototype/app.js (Blocks, Para, Actions, Quote, Entry).
-import { Fragment, type ReactNode } from "react";
-import { Button, CopyField, DescriptionList, FileIcon, Link, List } from "@niloodev/frog-ui";
+import Image from "next/image";
+import { Fragment, type MouseEvent, type ReactNode } from "react";
+import { Button, CodeBlock, CopyField, DescriptionList, FileIcon, Link, List, VisuallyHidden } from "@niloodev/frog-ui";
 import type { Block, Ui } from "@/lib/content/types";
 import { factItems, isActionRow, isEntry, isExternal, links, metaFields, plain, stripEmoji } from "@/lib/markdown";
 
 /** The visible publication date of a case or project (= datePublished), shown beside its byline. */
 export type Dated = { iso: string; text: string };
 type Ctx = { ui: Ui; date?: Dated };
+/** What an article does with its pictures: their number in the text, and a click that opens one over the desk. */
+type FigureCtx = { number: (src: string) => number; open: (src: string, e: MouseEvent<HTMLAnchorElement>) => void };
+
+/** frog-ui highlights a few grammars; the languages with the same comments, strings and most words borrow the closest. */
+const GRAMMAR: Record<string, "tsx" | "css" | "bash" | "json"> = {
+  ...Object.fromEntries("ts tsx js jsx mjs rust rs dart java kotlin swift go php lua luau".split(" ").map((l) => [l, "tsx" as const])),
+  css: "css", scss: "css", bash: "bash", sh: "bash", zsh: "bash", console: "bash", json: "json", jsonc: "json",
+};
 
 const BYLINE = /^(By|Por)\b/;
 const When = ({ date }: { date: Dated }) => <time dateTime={date.iso}>{date.text}</time>;
@@ -168,7 +177,7 @@ export function Entry({ head, body, k, compact, nt }: { head: string; body: stri
   );
 }
 
-export function Blocks({ blocks, k = "b", ui, date }: { blocks: Block[]; k?: string } & Ctx) {
+export function Blocks({ blocks, k = "b", ui, date, figure }: { blocks: Block[]; k?: string; figure?: FigureCtx } & Ctx) {
   const out: ReactNode[] = [];
   for (let i = 0; i < blocks.length; i++) {
     const b = blocks[i];
@@ -211,7 +220,37 @@ export function Blocks({ blocks, k = "b", ui, date }: { blocks: Block[]; k?: str
         out.push(
           <List key={key} className="list" marker="caret" items={b.items.map((it, j) => ({ id: j, content: inline(it, `${key}-${j}`, ui.newTab) }))} />,
         );
-    } else if (b.t === "quote") out.push(<Quote key={key} k={key} lines={b.lines} nt={ui.newTab} />);
+    } else if (b.t === "code")
+      out.push(<CodeBlock key={key} className="code" code={b.text} language={GRAMMAR[b.lang] || "text"} title={b.file || b.lang} copyLabel={ui.copyCode} copiedLabel={ui.copied} failedLabel={ui.copyFailed} />);
+    else if (b.t === "figure")
+      out.push(
+        <figure key={key} className="fig">
+          <a href={b.src} onClick={(e) => figure?.open(b.src, e)}>
+            <VisuallyHidden>{ui.openFigure}: </VisuallyHidden>
+            <Image src={b.src} width={b.width} height={b.height} alt={b.alt} sizes="(max-width: 700px) 100vw, 740px" />
+          </a>
+          <figcaption>
+            {figure ? (
+              <strong>
+                {ui.figure} {figure.number(b.src)}.{" "}
+              </strong>
+            ) : null}
+            {inline(b.caption, key, ui.newTab)}
+          </figcaption>
+        </figure>,
+      );
+    else if (b.t === "quote" && b.pull)
+      out.push(
+        <p key={key} className="pull">
+          {b.lines.filter((l) => l.trim()).map((l, j) => (
+            <Fragment key={j}>
+              {j ? " " : null}
+              {inline(l, `${key}-${j}`, ui.newTab)}
+            </Fragment>
+          ))}
+        </p>,
+      );
+    else if (b.t === "quote") out.push(<Quote key={key} k={key} lines={b.lines} nt={ui.newTab} />);
     else if (b.t === "table") {
       out.push(
         b.head.length === 2 ? (

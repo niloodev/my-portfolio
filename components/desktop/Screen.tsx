@@ -5,6 +5,9 @@ import { Button, UndoIcon, type TerminalLine } from "@niloodev/frog-ui";
 import { MOBILE, prefersReduced, useReducedMotion } from "@/hooks/env";
 import type { TaskScreen } from "@/lib/desk/screens";
 import type { DesktopData } from "./data";
+import { ArticleDesk } from "@/components/notes/ArticleDesk";
+import { NotesDesk, type BlogState } from "@/components/notes/NotesDesk";
+import type { Reader } from "@/hooks/useReader";
 import { HeroDesk, SectionDesk } from "./Desks";
 import { WM, fitDesk, useWindowManager, type WmContext } from "./wm";
 
@@ -25,9 +28,12 @@ type Props = {
   data: DesktopData;
   seed: TerminalLine[];
   onFocusScreen: (i: number) => () => void;
+  /** The filter of the blog, the same in all of its screens. */
+  blog: BlogState;
+  reader: Reader;
 };
 
-export const Screen = memo(function Screen({ sc, i, last, current, on, resume, boot, quick, covered, data, seed, onFocusScreen }: Props) {
+export const Screen = memo(function Screen({ sc, i, last, current, on, resume, boot, quick, covered, data, seed, onFocusScreen, blog, reader }: Props) {
   const { ui } = data;
   const reduced = useReducedMotion();
   // A screen whose power-on has not finished leaves with a cut, never from a full-brightness frame.
@@ -97,7 +103,7 @@ export const Screen = memo(function Screen({ sc, i, last, current, on, resume, b
         id={sc.id}
         inert={covered || undefined}
         onFocusCapture={onFocusScreen(i)}
-        aria-labelledby={sc.hero ? undefined : `${sc.secs[0].id}-h`}
+        aria-labelledby={sc.hero ? undefined : `${sc.notes || sc.post ? sc.id : sc.secs[0].id}-h`}
         className={"screen" + (current ? " is-on" : "")}
         ref={deskRef}
         data-settled={settled ? "" : undefined}
@@ -113,7 +119,15 @@ export const Screen = memo(function Screen({ sc, i, last, current, on, resume, b
             ))}
           </div>
         )}
-        {sc.hero ? <HeroDesk sc={sc} data={data} seed={seed} /> : <SectionDesk sc={sc} data={data} last={last} />}
+        {sc.notes ? (
+          <NotesDesk screen={sc.notes} first={i === 0} data={data} blog={blog} />
+        ) : sc.post ? (
+          <ArticleDesk data={data} reader={reader} />
+        ) : sc.hero ? (
+          <HeroDesk sc={sc} data={data} seed={seed} />
+        ) : (
+          <SectionDesk sc={sc} data={data} last={last} />
+        )}
         {st.closed.length > 0 && (
           <div className="shelf" role="group" aria-label={ui.closed}>
             {st.closed.map((id) => (

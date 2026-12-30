@@ -1,0 +1,264 @@
+{
+ "items": [
+  {
+   "id": "sample-ship-0",
+   "kind": "ship",
+   "date": "2026-12-28",
+   "project": "/projects/frog-devland",
+   "version": "9.25.0",
+   "text": {
+    "en": "Sample line about a version: what changed, in one sentence that is long enough to be cut.",
+    "pt": "Linha de exemplo sobre uma versão: o que mudou, numa frase comprida o bastante para ser cortada."
+   }
+  },
+  {
+   "id": "sample-note-1",
+   "kind": "note",
+   "date": "2026-12-27",
+   "text": {
+    "en": "A sample note of two lines, whole on the list. It has a **strong part** and it says nothing about anyone, because it is only here for the tests.",
+    "pt": "Uma nota de exemplo de duas linhas, inteira na lista. Ela tem uma **parte forte** e não diz nada sobre ninguém, porque só existe para os testes."
+   }
+  },
+  {
+   "id": "sample-ship-2",
+   "kind": "ship",
+   "date": "2026-12-20",
+   "project": "/projects/frog-ui",
+   "version": "9.23.0",
+   "text": {
+    "en": "Sample line about a version: what changed, in one sentence that is long enough to be cut.",
+    "pt": "Linha de exemplo sobre uma versão: o que mudou, numa frase comprida o bastante para ser cortada."
+   }
+  },
+  {
+   "id": "sample-note-3",
+   "kind": "note",
+   "date": "2026-12-18",
+   "text": {
+    "en": "A sample note of two lines, whole on the list. It has a **strong part** and it says nothing about anyone, because it is only here for the tests.",
+    "pt": "Uma nota de exemplo de duas linhas, inteira na lista. Ela tem uma **parte forte** e não diz nada sobre ninguém, porque só existe para os testes."
+   }
+  },
+  {
+   "id": "sample-ship-4",
+   "kind": "ship",
+   "date": "2026-12-11",
+   "project": "/projects/vee",
+   "version": "9.21.0",
+   "text": {
+    "en": "Sample line about a version: what changed, in one sentence that is long enough to be cut.",
+    "pt": "Linha de exemplo sobre uma versão: o que mudou, numa frase comprida o bastante para ser cortada."
+   }
+  },
+  {
+   "id": "sample-note-5",
+   "kind": "note",
+   "date": "2026-12-09",
+   "text": {
+    "en": "A sample note of two lines, whole on the list. It has a **strong part** and it says nothing about anyone, because it is only here for the tests.",
+    "pt": "Uma nota de exemplo de duas linhas, inteira na lista. Ela tem uma **parte forte** e não diz nada sobre ninguém, porque só existe para os testes."
+   }
+  },
+  {
+   "id": "sample-ship-6",
+   "kind": "ship",
+   "date": "2026-11-28",
+   "project": "/projects/frog-devland",
+   "version": "9.19.0",
+   "text": {
+    "en": "Sample line about a version: what changed, in one sentence that is long enough to be cut.",
+    "pt": "Linha de exemplo sobre uma versão: o que mudou, numa frase comprida o bastante para ser cortada."
+   }
+  },
+  {
+   "id": "sample-note-7",
+   "kind": "note",
+   "date": "2026-11-21",
+   "text": {
+    "en": "A sample note of two lines, whole on the list. It has a **strong part** and it says nothing about anyone, because it is only here for the tests.",
+    "pt": "Uma nota de exemplo de duas linhas, inteira na lista. Ela tem uma **parte forte** e não diz nada sobre ninguém, porque só existe para os testes."
+   }
+  },
+  {
+   "id": "sample-ship-8",
+   "kind": "ship",
+   "date": "2026-11-15",
+   "project": "/projects/frog-ui",
+   "version": "9.17.0",
+   "text": {
+    "en": "Sample line about a version: what changed, in one sentence that is long enough to be cut.",
+    "pt": "Linha de exemplo sobre uma versão: o que mudou, numa frase comprida o bastante para ser cortada."
+   }
+  },
+  {
+   "id": "sample-note-9",
+   "kind": "note",
+   "date": "2026-11-09",
+   "text": {
+    "en": "A sample note of two lines, whole on the list. It has a **strong part** and it says nothing about anyone, because it is only here for the tests.",
+    "pt": "Uma nota de exemplo de duas linhas, inteira na lista. Ela tem uma **parte forte** e não diz nada sobre ninguém, porque só existe para os testes."
+   }
+  },
+  {
+   "id": "sample-ship-10",
+   "kind": "ship",
+   "date": "2026-11-03",
+   "project": "/projects/vee",
+   "version": "9.15.0",
+   "text": {
+    "en": "Sample line about a version: what changed, in one sentence that is long enough to be cut.",
+    "pt": "Linha de exemplo sobre uma versão: o que mudou, numa frase comprida o bastante para ser cortada."
+   }
+  },
+  {
+   "id": "sample-note-11",
+   "kind": "note",
+   "date": "2026-10-28",
+   "text": {
+    "en": "A sample note of two lines, whole on the list. It has a **strong part** and it says nothing about anyone, because it is only here for the tests.",
+    "pt": "Uma nota de exemplo de duas linhas, inteira na lista. Ela tem uma **parte forte** e não diz nada sobre ninguém, porque só existe para os testes."
+   }
+  },
+  {
+   "id": "sample-ship-12",
+   "kind": "ship",
+   "date": "2026-10-22",
+   "project": "/projects/frog-devland",
+   "version": "9.13.0",
+   "text": {
+    "en": "Sample line about a version: what changed, in one sentence that is long enough to be cut.",
+    "pt": "Linha de exemplo sobre uma versão: o que mudou, numa frase comprida o bastante para ser cortada."
+   }
+  },
+  {
+   "id": "sample-note-13",
+   "kind": "note",
+   "date": "2026-10-16",
+   "text": {
+    "en": "A sample note of two lines, whole on the list. It has a **strong part** and it says nothing about anyone, because it is only here for the tests.",
+    "pt": "Uma nota de exemplo de duas linhas, inteira na lista. Ela tem uma **parte forte** e não diz nada sobre ninguém, porque só existe para os testes."
+   }
+  },
+  {
+   "id": "sample-ship-14",
+   "kind": "ship",
+   "date": "2026-10-10",
+   "project": "/projects/frog-ui",
+   "version": "9.11.0",
+   "text": {
+    "en": "Sample line about a version: what changed, in one sentence that is long enough to be cut.",
+    "pt": "Linha de exemplo sobre uma versão: o que mudou, numa frase comprida o bastante para ser cortada."
+   }
+  },
+  {
+   "id": "sample-note-15",
+   "kind": "note",
+   "date": "2026-10-04",
+   "text": {
+    "en": "A sample note of two lines, whole on the list. It has a **strong part** and it says nothing about anyone, because it is only here for the tests.",
+    "pt": "Uma nota de exemplo de duas linhas, inteira na lista. Ela tem uma **parte forte** e não diz nada sobre ninguém, porque só existe para os testes."
+   }
+  },
+  {
+   "id": "sample-ship-16",
+   "kind": "ship",
+   "date": "2026-09-28",
+   "project": "/projects/vee",
+   "version": "9.9.0",
+   "text": {
+    "en": "Sample line about a version: what changed, in one sentence that is long enough to be cut.",
+    "pt": "Linha de exemplo sobre uma versão: o que mudou, numa frase comprida o bastante para ser cortada."
+   }
+  },
+  {
+   "id": "sample-note-17",
+   "kind": "note",
+   "date": "2026-09-22",
+   "text": {
+    "en": "A sample note of two lines, whole on the list. It has a **strong part** and it says nothing about anyone, because it is only here for the tests.",
+    "pt": "Uma nota de exemplo de duas linhas, inteira na lista. Ela tem uma **parte forte** e não diz nada sobre ninguém, porque só existe para os testes."
+   }
+  },
+  {
+   "id": "sample-ship-18",
+   "kind": "ship",
+   "date": "2026-09-16",
+   "project": "/projects/frog-devland",
+   "version": "9.7.0",
+   "text": {
+    "en": "Sample line about a version: what changed, in one sentence that is long enough to be cut.",
+    "pt": "Linha de exemplo sobre uma versão: o que mudou, numa frase comprida o bastante para ser cortada."
+   }
+  },
+  {
+   "id": "sample-note-19",
+   "kind": "note",
+   "date": "2026-09-10",
+   "text": {
+    "en": "A sample note of two lines, whole on the list. It has a **strong part** and it says nothing about anyone, because it is only here for the tests.",
+    "pt": "Uma nota de exemplo de duas linhas, inteira na lista. Ela tem uma **parte forte** e não diz nada sobre ninguém, porque só existe para os testes."
+   }
+  },
+  {
+   "id": "sample-ship-20",
+   "kind": "ship",
+   "date": "2026-09-04",
+   "project": "/projects/frog-ui",
+   "version": "9.5.0",
+   "text": {
+    "en": "Sample line about a version: what changed, in one sentence that is long enough to be cut.",
+    "pt": "Linha de exemplo sobre uma versão: o que mudou, numa frase comprida o bastante para ser cortada."
+   }
+  },
+  {
+   "id": "sample-note-21",
+   "kind": "note",
+   "date": "2026-08-29",
+   "text": {
+    "en": "A sample note of two lines, whole on the list. It has a **strong part** and it says nothing about anyone, because it is only here for the tests.",
+    "pt": "Uma nota de exemplo de duas linhas, inteira na lista. Ela tem uma **parte forte** e não diz nada sobre ninguém, porque só existe para os testes."
+   }
+  },
+  {
+   "id": "sample-ship-22",
+   "kind": "ship",
+   "date": "2026-08-23",
+   "project": "/projects/vee",
+   "version": "9.3.0",
+   "text": {
+    "en": "Sample line about a version: what changed, in one sentence that is long enough to be cut.",
+    "pt": "Linha de exemplo sobre uma versão: o que mudou, numa frase comprida o bastante para ser cortada."
+   }
+  },
+  {
+   "id": "sample-note-23",
+   "kind": "note",
+   "date": "2026-08-17",
+   "text": {
+    "en": "A sample note of two lines, whole on the list. It has a **strong part** and it says nothing about anyone, because it is only here for the tests.",
+    "pt": "Uma nota de exemplo de duas linhas, inteira na lista. Ela tem uma **parte forte** e não diz nada sobre ninguém, porque só existe para os testes."
+   }
+  },
+  {
+   "id": "sample-ship-24",
+   "kind": "ship",
+   "date": "2026-08-11",
+   "project": "/projects/frog-devland",
+   "version": "9.1.0",
+   "text": {
+    "en": "Sample line about a version: what changed, in one sentence that is long enough to be cut.",
+    "pt": "Linha de exemplo sobre uma versão: o que mudou, numa frase comprida o bastante para ser cortada."
+   }
+  },
+  {
+   "id": "sample-note-25",
+   "kind": "note",
+   "date": "2026-08-05",
+   "text": {
+    "en": "A sample note of two lines, whole on the list. It has a **strong part** and it says nothing about anyone, because it is only here for the tests.",
+    "pt": "Uma nota de exemplo de duas linhas, inteira na lista. Ela tem uma **parte forte** e não diz nada sobre ninguém, porque só existe para os testes."
+   }
+  }
+ ]
+}

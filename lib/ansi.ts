@@ -109,6 +109,16 @@ function blockLines(b: Block, refs: Refs, width: number): string[] {
   }
   if (b.t === "quote")
     return b.lines.filter((l) => l.trim()).flatMap((l) => wrap(spans(l, refs), width - 2).map((x) => paint("▌ ", "accent") + x));
+  // Code keeps its lines and its indentation; one that is too long goes on in the next line.
+  if (b.t === "code")
+    return [
+      ...(b.file ? [paint(b.file, "dim")] : []),
+      ...b.text.split("\n").flatMap((l) => {
+        const chars = [...l.replace(/\t/g, "  ")];
+        return Array.from({ length: Math.max(1, Math.ceil(chars.length / (width - 2))) }, (_, i) => `  ${paint(chars.slice(i * (width - 2), (i + 1) * (width - 2)).join(""), "accent")}`);
+      }),
+    ];
+  if (b.t === "figure") return wrap([{ text: `[${b.caption}]`, style: "dim" }, { text: ` [${refs.of(b.src)}]`, style: "dim" }], width);
   if (b.t === "table") return fields(b.rows.map((r) => ({ label: r[0], value: r.slice(1).join(" · ") })), refs, width);
   const meta = metaFields(b.text);
   if (meta) return fields(meta, refs, width);
@@ -155,7 +165,8 @@ export type AnsiContext = {
 export function renderAnsi(page: Page, { t, brand, abs, nav, md, mcp }: AnsiContext): string {
   const refs = new Refs(abs);
   const out = ["", ...pixelLines(brand).map((l) => paint(l, "accent")), ""];
-  const hero = [...wrap([{ text: plain(page.h1), style: "title" }], INNER), "", ...body(page.intro, refs)];
+  const dek = page.meta?.dek ? ["", ...wrap([{ text: page.meta.dek, style: "strong" }], INNER)] : [];
+  const hero = [...wrap([{ text: plain(page.h1), style: "title" }], INNER), ...dek, "", ...body(page.intro, refs)];
   out.push(...frame(fileName(page.slug) === "home" ? "whoami.txt" : `${shortName(fileName(page.slug))}.md`, hero), "");
   for (const s of page.sections) {
     const title = `${shortName(s.id)}${hasEntries(s.blocks) ? "/" : ".md"}`;

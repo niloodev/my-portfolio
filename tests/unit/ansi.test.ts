@@ -4,6 +4,7 @@ import { svgPixels } from "@/lib/brand";
 import { content } from "@/lib/content";
 import type { Page } from "@/lib/content/types";
 import { ansiPage } from "@/lib/pages/ansi";
+import { isListed } from "@/lib/seo";
 
 const pages = Object.values(content.pages);
 const lines = (p: Page) => ansiPage(p).split("\n");
@@ -37,7 +38,7 @@ describe("a page in the terminal", () => {
   });
   it("the home points to every page, a case to the next one", () => {
     const home = stripAnsi(ansiPage(content.pages["/"]));
-    for (const p of pages.filter((x) => x.lang === "en" && x.slug !== "/")) expect(home).toContain(`curl -L niloo.dev${p.slug}`);
+    for (const p of pages.filter((x) => x.lang === "en" && x.slug !== "/" && isListed(x))) expect(home).toContain(`curl -L niloo.dev${p.slug}`);
     expect(home).toContain("curl -L niloo.dev/pt ");
     expect(stripAnsi(ansiPage(content.pages["/pt/work/okn-news-portals"]))).toMatch(/curl -L niloo\.dev\/pt\/work\/(?!okn)/);
   });
