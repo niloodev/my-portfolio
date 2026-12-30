@@ -12,7 +12,8 @@ const nameOf = (slug: string) => slug.split("/").pop()!;
 /** Until the first article is out, the blog has its address but nothing leads to it: no menu, no sitemap, no index. */
 export const blogIsOpen = () => articles("en").length > 0;
 
-// On the same day the article comes first, then what shipped, then the notes; after that, the id decides.
+// On the same day the article comes first, then what shipped, then the notes; after that, the order of stream.json, where
+// what came out last is on top (a stable sort keeps it).
 const RANK: Record<PostKind, number> = { article: 0, ship: 1, note: 2 };
 
 /** Every post, newest first. */
@@ -35,7 +36,7 @@ export function timeline(lang: Lang): Entry[] {
         : { kind: s.kind, id: s.id, iso: s.date, text: s.text[lang] },
     ),
   ];
-  posts.sort((a, b) => b.iso.localeCompare(a.iso) || RANK[a.kind] - RANK[b.kind] || a.id.localeCompare(b.id));
+  posts.sort((a, b) => b.iso.localeCompare(a.iso) || RANK[a.kind] - RANK[b.kind]);
   return posts.map((p, i) => ({ ...p, n: posts.length - i }));
 }
 

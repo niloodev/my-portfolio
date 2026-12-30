@@ -87,6 +87,11 @@ describe("what the build refuses", () => {
     expect(problems({ ...ok, id: "page-2" })).toMatch(/cannot be top or page-N/);
     expect(problems({ ...ok, date: "2026-13-01" })).toMatch(/date needs a day/);
     expect(problems({ ...ok, text: { en: "x" } })).toMatch(/both languages/);
+    const ship = (version: string, date = "2026-01-01") => ({ ...ok, id: `v${version.replaceAll(".", "-")}`, kind: "ship", project: "/projects/vee", version, date });
+    expect(problems(ship("1.5.0"), ship("1.6.0"))).toMatch(/v1-6-0 is newer than v1-5-0 .* put it above/);
+    expect(problems(ship("1.9.0"), ship("1.10.0"))).toMatch(/v1-10-0 is newer/);
+    expect(problems(ship("1.6.0"), ship("1.5.0"))).toBe("");
+    expect(problems(ship("1.5.0"), ship("1.6.0", "2026-01-02"))).toBe(""); // on other days, the date decides
     expect(problems({ ...ok, kind: "ship", project: "/projects/nope" })).toMatch(/no version[\s\S]*has no page/);
   });
 });
@@ -99,7 +104,7 @@ describe("the timeline", () => {
     expect(en.map((e) => e.n)).toEqual(Array.from({ length: 30 }, (_, i) => 30 - i));
   });
   it("is the same in the two languages", () => expect(pt.map((e) => [e.id, e.n, e.kind])).toEqual(en.map((e) => [e.id, e.n, e.kind])));
-  it("on one day: the article, what shipped, the notes, and then the id", () => {
+  it("on one day: the article, what shipped, the notes, and each kind in the order of the file", () => {
     const text = { en: "x", pt: "x" }, date = "2026-12-22"; // the day of sample-full
     const added = [
       { id: "b-note", kind: "note" as const, date, text },
@@ -107,7 +112,7 @@ describe("the timeline", () => {
       { id: "a-ship", kind: "ship" as const, date, text, project: "/projects/vee", version: "1" },
     ];
     content.stream.push(...added);
-    expect(timeline("en").filter((e) => e.iso === date).map((e) => e.id)).toEqual(["sample-full", "a-ship", "a-note", "b-note"]);
+    expect(timeline("en").filter((e) => e.iso === date).map((e) => e.id)).toEqual(["sample-full", "a-ship", "b-note", "a-note"]);
     content.stream.splice(-added.length);
   });
   it("splits into screens named by their months, and a hash finds the screen of a post", () => {

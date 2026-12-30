@@ -212,5 +212,10 @@ export function readStream(data, pages) {
       if (!pages[it.project] || !pages[`/pt${it.project}`]) problems.push(`${where}: project ${it.project} has no page in both languages`);
     }
   }
+  // On the same day the order of the file is the order on the page: a newer version cannot be under an older one.
+  items.forEach((it, i) => {
+    const under = items.slice(i + 1).find((x) => it.kind === "ship" && x.kind === "ship" && x.project === it.project && x.date === it.date && it.version && x.version && it.version.localeCompare(x.version, "en", { numeric: true }) < 0);
+    if (under) problems.push(`_data/stream.json: ${under.id} is newer than ${it.id} and came out on the same day: put it above`);
+  });
   return { items, problems };
 }

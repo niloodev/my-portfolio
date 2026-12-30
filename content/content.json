@@ -5741,6 +5741,17 @@
  },
  "stream": [
   {
+   "id": "vee-1-7-0",
+   "kind": "ship",
+   "date": "2026-12-29",
+   "project": "/projects/vee",
+   "version": "1.7.0",
+   "text": {
+    "en": "Windows shortcuts for games, a daily backup in a folder and ratings by half stars.",
+    "pt": "Atalhos do Windows para os jogos, backup diário numa pasta e notas com meia estrela."
+   }
+  },
+  {
    "id": "frog-devland-1-4-0",
    "kind": "ship",
    "date": "2026-12-29",
@@ -5760,17 +5771,6 @@
    "text": {
     "en": "Half stars on Rating, menus inside menus and a context menu that changes with its target. Most of it came from what vee was missing.",
     "pt": "Meia estrela no Rating, menus dentro de menus e um menu de contexto que muda conforme o alvo. Quase tudo veio do que faltava no vee."
-   }
-  },
-  {
-   "id": "vee-1-7-0",
-   "kind": "ship",
-   "date": "2026-12-29",
-   "project": "/projects/vee",
-   "version": "1.7.0",
-   "text": {
-    "en": "Windows shortcuts for games, a daily backup in a folder and ratings by half stars.",
-    "pt": "Atalhos do Windows para os jogos, backup diário numa pasta e notas com meia estrela."
    }
   },
   {
