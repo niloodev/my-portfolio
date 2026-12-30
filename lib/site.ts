@@ -4,6 +4,8 @@ export const SITE = {
   name: "niloo.dev",
   person: "Ezequiel Nilo",
   handle: "niloodev",
+  /** In English in both languages: it is what the structured data says. */
+  job: "Senior Fullstack Software Developer",
   email: "niloodev@gmail.com",
   github: "https://github.com/niloodev",
   npm: "https://www.npmjs.com/~niloodev",

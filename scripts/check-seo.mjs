@@ -11,6 +11,7 @@ import { readFileSync } from "node:fs";
 import { createServer } from "node:net";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { isPost } from "./copy.mjs";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const content = JSON.parse(readFileSync(join(root, process.env.CONTENT === "fixtures" ? "content/content.fixtures.json" : "content/content.json"), "utf8"));
@@ -87,7 +88,6 @@ const plain = (s) => s.replace(/\[([^\]]+)\]\([^)]+\)/g, "$1").replace(/\*\*|`/g
 const unPt = (s) => s.replace(/^\/pt(?=\/|$)/, "") || "/";
 const abs = (p) => (p === "/" ? HOST : HOST + p);
 const isBlog = (slug) => unPt(slug) === "/notes";
-const isPost = (slug) => /^\/notes\/./.test(unPt(slug));
 /** Nothing leads to the blog before its first article: it is not in the sitemap, and search engines are told to wait. */
 const blogIsOpen = Object.keys(content.pages).some(isPost);
 const isListed = (slug) => !isBlog(slug) || blogIsOpen;

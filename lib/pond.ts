@@ -26,10 +26,35 @@ function random(seed: number) {
   return () => (s = (s * 16807) % 2147483647) / 2147483647;
 }
 
+/** Whether the eyes (16 x 7, from their top left corner) are on open water: clear of the lily pads, the flowers and the reeds. */
+export function isOpenWater(scene: Pick<Composition, "w" | "h" | "hz" | "pads" | "reeds">, [x, y]: [number, number]) {
+  const { w, h, hz } = scene;
+  if (x < 1 || x + 17 > w || y < hz + 2 || y + 7 > h) return false;
+  const hits = (left: number, up: number, right: number, down: number) => x < right && x + 16 > left && y < down && y + 7 > up;
+  return (
+    !scene.pads.some((p) => hits(p.x - p.r - 1, p.y - Math.max(2, Math.round(p.r * 0.5)) - (p.flower || p.bud ? 5 : 1), p.x + p.r + 2, p.y + Math.max(2, Math.round(p.r * 0.5)) + 3)) &&
+    !scene.reeds.some(([rx, base, height]) => hits(rx - 4, base - height - 8, rx + 6, base + 1))
+  );
+}
+/** The open water closest to a place, or null when the pads leave none. */
+export function openWater(scene: Pick<Composition, "w" | "h" | "hz" | "pads" | "reeds">, [x, y]: [number, number]): [number, number] | null {
+  let best: [number, number] | null = null, far = Infinity;
+  for (let v = scene.hz + 2; v + 7 <= scene.h; v++)
+    for (let u = 1; u + 17 <= scene.w; u++) {
+      const d = Math.hypot(u - x, (v - y) * 1.5);
+      if (d < far && isOpenWater(scene, [u, v])) {
+        best = [u, v];
+        far = d;
+      }
+    }
+  return best;
+}
+
 /** The pond beside the timeline, laid out for 134 x 110 and spread over the room it has. */
 export function wide(w: number, h: number): Composition {
   // On a short screen the water starts lower, so the line under the name of the blog stays on the sky.
-  const hz = Math.round(h * (h < 90 ? 0.72 : 0.545)), k = clamp(Math.min(w / 134, h / 110), 0.55, 1.6);
+  const short = h < 90;
+  const hz = Math.round(h * (short ? 0.68 : 0.545)), k = clamp(Math.min(w / 134, h / 110), 0.55, 1.6);
   const x = (v: number) => Math.round((v * w) / 134);
   const y = (v: number) => Math.round(hz + ((v - 60) / 50) * (h - hz));
   const pads: [number, number, number, number, Partial<Pad>?][] = [
@@ -41,7 +66,8 @@ export function wide(w: number, h: number): Composition {
     w, h, hz,
     // In a narrow window the name of the blog takes the top of the sky, so the moon is lower.
     moon: [x(106), Math.round(hz * (w < 100 ? 0.7 : 0.37)), Math.round(7 * k)],
-    pads: pads.map(([px, py, r, notch, more]) => ({ x: x(px), y: y(py), r: Math.max(3, Math.round(r * k)), notch, ...more })),
+    // And with less water there are fewer lily pads, or the eyes would have nowhere to come up.
+    pads: (short ? [pads[1], pads[2], pads[6]] : pads).map(([px, py, r, notch, more]) => ({ x: x(px), y: y(py), r: Math.max(3, Math.round(r * k)), notch, ...more })),
     reeds: reeds.map(([rx, ry, rh]) => [x(rx), y(ry), Math.round(rh * k)]),
     eyes: [x(20), y(86)],
     stars: Math.round((w * hz) / 310), flies: 9, seed: 8,
@@ -134,8 +160,9 @@ export function createPond(canvas: HTMLCanvasElement, scene: Composition, color:
   const rings: { x: number; y: number; t: number }[] = [];
   let time = 0, dive = 0, on = selected;
   let pointer: [number, number] | null = null;
-  const beside = (p: Pad): [number, number] => [clamp(p.x - 8, 1, W - 17), Math.min(H - 8, Math.round(p.y + p.r * 0.5 + 3))];
-  let eyes: [number, number] = scene.pads[selected] ? beside(scene.pads[selected]) : scene.eyes;
+  // The eyes only come up in open water, never through a lily pad.
+  const beside = (p: Pad) => openWater(scene, [p.x - 8, p.y + Math.round(p.r * 0.5) + 3]);
+  let eyes = scene.pads[selected] ? beside(scene.pads[selected]) : openWater(scene, scene.eyes);
 
   function pad(p: Pad, lit: boolean) {
     const rx = p.r, ry = Math.max(2, Math.round(p.r * 0.5));
@@ -207,7 +234,7 @@ export function createPond(canvas: HTMLCanvasElement, scene: Composition, color:
       if (age > 4) ring(rings[i].x, rings[i].y, 2 + (age - 4) * 1.3, c.cyan, 0.4 - age * 0.025);
     }
     scene.pads.map((p, i) => ({ p, i })).sort((a, b) => a.p.y - b.p.y).forEach(({ p, i }) => pad(p, i === on));
-    if (time >= dive) {
+    if (eyes && time >= dive) {
       const [x, y] = eyes;
       if (!still && time % 47 > 44) {
         px(x + 3, y + 2, 3, 1, mix(c.green, c.sunk, 0.4));
@@ -247,10 +274,10 @@ export function createPond(canvas: HTMLCanvasElement, scene: Composition, color:
     touch(x, y) {
       if (still || y <= hz) return;
       rings.push({ x, y, t: time });
-      if (Math.abs(x - eyes[0] - 8) < 14 && Math.abs(y - eyes[1]) < 10) {
+      if (eyes && time >= dive && Math.abs(x - eyes[0] - 8) < 14 && Math.abs(y - eyes[1]) < 10) {
         rings.push({ x: eyes[0] + 8, y: eyes[1] + 3, t: time });
         dive = time + 8;
-        eyes = [Math.floor(4 + Math.random() * Math.max(1, W - 24)), Math.floor(hz + 6 + Math.random() * Math.max(1, H - hz - 16))];
+        eyes = openWater(scene, [Math.floor(Math.random() * W), Math.floor(hz + Math.random() * (H - hz))]);
       }
     },
     point(at) {

@@ -121,6 +121,13 @@ export function webpSize(b) {
   return { width: b.readUInt16LE(26) & 0x3fff, height: b.readUInt16LE(28) & 0x3fff };
 }
 
+/** The same for a plain lossless WebP: the format of the pixel art of the brand kit (career-kb canais/marca/pixel-art). */
+export function losslessSize(b) {
+  if (b.toString("latin1", 8, 16) !== "WEBPVP8L" || b[20] !== 0x2f) return null;
+  const bits = b.readUInt32LE(21);
+  return { width: (bits & 0x3fff) + 1, height: ((bits >> 14) & 0x3fff) + 1 };
+}
+
 // ---------------------------------------------------------------- the blog
 /** An article: /notes/<slug> or /pt/notes/<slug>. */
 export const isPost = (slug = "") => /^(\/pt)?\/notes\/[^/]+$/.test(slug);
@@ -146,17 +153,19 @@ export function readingOf(page) {
 export function finishPosts(pages, read, base = "/notes") {
   const problems = [];
   const files = new Map();
-  const picture = (page, file, where) => {
+  // A lossless cover is pixel art: the page draws it at a whole scale, as it is. Anything else is a photo or a screenshot.
+  const picture = (page, file, where, cover = false) => {
     const name = page.slug.split("/").pop();
     const bytes = /^[\w.-]+\.webp$/.test(file || "") ? read(name, file) : null;
-    const size = bytes && webpSize(bytes);
+    const art = bytes && cover && losslessSize(bytes);
+    const size = art || (bytes && webpSize(bytes));
     if (!size) {
       problems.push(`${where}: ${file || "(no file)"} is missing in assets/notes/${name}/ or is not a plain lossy WebP`);
       return { src: "", width: 0, height: 0 };
     }
     const src = `${base}/${name}/${file.replace(/\.webp$/, "")}.${createHash("sha256").update(bytes).digest("hex").slice(0, 8)}.webp`;
     files.set(src, bytes);
-    return { src, ...size };
+    return { src, ...size, ...(art ? { art: true } : {}) };
   };
   for (const page of Object.values(pages).filter((p) => isPost(p.slug))) {
     const { meta } = page, where = page.slug;
@@ -171,7 +180,7 @@ export function finishPosts(pages, read, base = "/notes") {
       const facts = (p) => [p.meta.published, p.meta.updated, p.meta.project, p.sections.length].join(" ");
       if (facts(page) !== facts(mirror)) problems.push(`${where}: published, updated, project or the number of sections differ between EN and PT`);
     }
-    page.cover = { ...picture(page, meta.cover, `${where} cover`), alt: meta.cover_alt || "" };
+    page.cover = { ...picture(page, meta.cover, `${where} cover`, true), alt: meta.cover_alt || "" };
     for (const b of [page.intro, ...page.sections.map((s) => s.blocks)].flat()) {
       if (b.t !== "figure") continue;
       if (!b.alt || !b.caption) problems.push(`${where}: ${b.src} needs an alt text and a caption`);

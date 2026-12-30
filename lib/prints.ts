@@ -3,7 +3,7 @@ import type { Cover, Shot, ShotSet } from "@/components/desktop/data";
 import { content, getPage } from "@/lib/content";
 import type { Page, PrintData } from "@/lib/content/types";
 import { WITH_PRINTS } from "@/lib/desk/screens";
-import { plain } from "@/lib/markdown";
+import { afterName } from "@/lib/markdown";
 import { formatDate, inLang, unPt, type Lang } from "@/lib/site";
 
 const shot = (p: PrintData, lang: Lang): Shot => ({
@@ -32,6 +32,6 @@ export const coversOf = (lang: Lang): Record<string, Cover> =>
     WITH_PRINTS.map((slug) => {
       const { prints, cover } = content.prints[slug];
       const { src, width, height, alt } = shot(prints.find((p) => p.id === cover?.id) ?? prints[0], lang);
-      return [slug, { src, width, height, alt, from: cover?.from, href: inLang(slug, lang), about: plain(getPage(inLang(slug, lang)).h1).replace(/^[^:]*: /, "") }];
+      return [slug, { src, width, height, alt, from: cover?.from, href: inLang(slug, lang), about: afterName(getPage(inLang(slug, lang)).h1) }];
     }),
   );

@@ -6,17 +6,17 @@ vi.mock("@/content/content.json", async () => {
   return { default: fixtureContent().content };
 });
 
-import { finishPosts, parseBlocks, parsePage, readStream, readingOf } from "../../scripts/copy.mjs";
+import { isPost as isPostOfBuild, finishPosts, losslessSize, parseBlocks, parsePage, readStream, readingOf } from "../../scripts/copy.mjs";
 import { WIDTH, stripAnsi } from "@/lib/ansi";
 import { content, getPage } from "@/lib/content";
 import { blogIsOpen, listPosts, timeline, withTimeline } from "@/lib/content/notes";
 import { blogScreens, screenOfHash } from "@/lib/desk/screens";
 import { atom } from "@/lib/feed";
 import { TOOLS } from "@/lib/mcp/tools";
-import { PER_SCREEN, byMonth, dayLabel, monthLabel, notesScreens, number } from "@/lib/notes";
+import { PER_SCREEN, byMonth, dayLabel, isPost, monthLabel, notesScreens, number } from "@/lib/notes";
 import { ansiPage } from "@/lib/pages/ansi";
 import { desktopData } from "@/lib/pages/desktop";
-import { perSection, wide } from "@/lib/pond";
+import { isOpenWater, openWater, perSection, wide } from "@/lib/pond";
 import { alternates, isListed, jsonLd, markdownDoc, metadataFor } from "@/lib/seo";
 import sitemap from "@/app/sitemap";
 
@@ -65,6 +65,17 @@ describe("what the build refuses", () => {
     const alone = finishPosts({ "/notes/x": parsePage(article(), null) }, () => null).problems.join("\n");
     expect(alone).toMatch(/no version in the other language/);
     expect(check(article(), article().replace("/notes/x", "/pt/notes/x").replace("## A", "## A\n\n## B"))).toMatch(/differ between EN and PT/);
+  });
+  it("the build and the site agree on what an article is", () => {
+    for (const slug of [...Object.keys(content.pages), "/notes/x", "/pt/notes/x", "/notesx", "/pt/notes"]) expect(isPostOfBuild(slug), slug).toBe(isPost(slug));
+  });
+  it("only a cover can be lossless, and then it is pixel art", () => {
+    const bytes = Buffer.concat([Buffer.from("RIFF0000WEBPVP8L0000"), Buffer.from([0x2f, 0xaf, 0xc4, 0x9d, 0x00])]);
+    expect(losslessSize(bytes)).toEqual({ width: 1200, height: 632 });
+    expect(getPage("/notes/sample-full").cover).toMatchObject({ width: 1200, height: 632, art: true });
+    expect(getPage("/notes/sample-old").cover).not.toHaveProperty("art");
+    const pages = { "/notes/x": parsePage(article("", '## A\n\n![a](a.webp "b")'), null) };
+    expect(finishPosts(pages, () => bytes).problems.join("\n")).toMatch(/a\.webp is missing .* or is not a plain lossy WebP/);
   });
   it("a picture without words", () => expect(check(article("", "## A\n\n![](a.webp)"))).toMatch(/needs an alt text and a caption/));
   it("a short post with a repeated id, a wrong day, one language or an unknown project", () => {
@@ -226,6 +237,24 @@ describe("the desk", () => {
     expect(desktopData("/notes/sample-full").next).toMatchObject({ slug: "/notes/sample-short", kind: "notes" });
     expect(desktopData("/pt/notes/sample-old").next?.slug).toBe("/pt/notes/sample-full");
     expect(desktopData("/pt/notes/sample-full").post).toMatchObject({ project: { name: "frog-devland", href: "/pt/projects/frog-devland" }, updated: { iso: "2026-12-27" } });
+  });
+  it("the eyes only come up in open water, wherever they are asked for", () => {
+    const ponds = [[134, 118], [76, 160], [98, 140], [118, 72], [180, 170]].map(([w, h]) => wide(w, h));
+    for (const c of [...ponds, ...[1, 2, 5, 8, 12].map((n) => perSection(76, 58, n))]) {
+      // Enough open water for a dive to end somewhere else.
+      const open = Array.from({ length: c.w * c.h }, (_, i) => isOpenWater(c, [i % c.w, Math.floor(i / c.w)])).filter(Boolean).length;
+      expect(open, `${c.w}x${c.h} with ${c.pads.length} pads`).toBeGreaterThan(100);
+      const places: [number, number][] = [c.eyes, ...c.pads.map((p): [number, number] => [p.x - 8, p.y]), [0, 0], [c.w, c.h]];
+      for (const at of places) {
+        const eyes = openWater(c, at);
+        expect(eyes, `${c.w}x${c.h} with ${c.pads.length} pads`).not.toBeNull();
+        expect(isOpenWater(c, eyes!)).toBe(true);
+        for (const p of c.pads) {
+          const inside = Array.from({ length: 16 * 7 }, (_, i) => [eyes![0] + (i % 16), eyes![1] + Math.floor(i / 16)]).some(([x, y]) => ((x - p.x) / p.r) ** 2 + ((y - p.y) / (p.r * 0.5)) ** 2 <= 1);
+          expect(inside).toBe(false);
+        }
+      }
+    }
   });
   it("the pond fits the room it has, with one lily pad per section", () => {
     for (const [w, h] of [[134, 118], [76, 160], [98, 140], [300, 60]]) {

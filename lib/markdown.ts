@@ -4,6 +4,9 @@ import type { Block } from "@/lib/content/types";
 /** Text without Markdown marks: **bold**, `code`, [label](url) -> label. */
 export const plain = (s: string) => s.replace(/\*\*|`/g, "").replace(/\[([^\]]+)\]\([^)]+\)/g, "$1");
 
+/** What a project is, from the title of its page: "vee: a journal for Windows" -> "a journal for Windows". */
+export const afterName = (h1: string) => plain(h1).replace(/^[^:]*: /, "");
+
 /** Ids without accents, as in career-kb (#o-que-dizem, #formacao-e-idiomas). */
 export const slugify = (s: string) =>
   plain(s)

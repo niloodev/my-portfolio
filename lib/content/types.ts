@@ -12,6 +12,8 @@ export type Block =
   | { t: "code"; lang: string; file?: string; text: string }
   | ({ t: "figure"; caption: string } & Picture);
 export type Picture = { src: string; alt: string; width: number; height: number };
+/** The cover of an article. `art`: pixel art of the brand kit, shown at a whole scale and never compressed again. */
+export type Cover = Picture & { art?: true };
 
 export type Section = { id: string; title: string; blocks: Block[] };
 
@@ -52,7 +54,7 @@ export type Page = {
   /** The copy of the page as Markdown, without production notes. */
   md: string;
   /** Articles of the blog: the picture at the top, and the size of the text. */
-  cover?: Picture;
+  cover?: Cover;
   reading?: { words: number; minutes: number };
 };
 

@@ -53,6 +53,7 @@ export function Shell({ id, data, order, seed, className = "" }: Props) {
     if (v === "clear") return setLines([]);
     if (v === "help") return say(notes.length ? [ui.help, ui.helpNotes] : [ui.help]);
     if (v === "whoami") return say([whoami, ui.openAbout]);
+    if (v === "ls" && /^not/.test(arg) && !notes.length) return err(`${v}: ${arg}: ${ui.noFile}. ${ui.tryLs}`);
     if (v === "ls") return say((arg.startsWith("proj") ? projects : /^not/.test(arg) ? notes : work).map((x) => ({ ...lsLine(x), id: uid("l") })));
     if (v === "mcp") return say([ui.mcpIntro, <code key="c">{`claude mcp add --transport http niloo ${SITE.mcp}`}</code>, <Link key="l" href={`${base}/projects/niloo-mcp`}>{ui.mcpMore}</Link>]);
     if (v === "curl") return say([ui.curlHint, <code key="c">curl -L niloo.dev{unPt(page.slug) === "/" && lang === "en" ? "" : page.slug}</code>]);

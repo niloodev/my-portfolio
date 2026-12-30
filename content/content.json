@@ -5739,7 +5739,74 @@
    "md": "# Modernizing a payments app and its back office\n\nThrough [Prezensa](https://prezensa.com.br), an IT consultancy, I work on [Veloe](https://veloe.com.br), a Brazilian toll-tag and payments company with 3M+ tags. On the mobile app, I move native code to the Flutter module that lives inside the iOS and Android apps (Flutter add-to-app). On the internal back office, I build Angular micro-frontends and the Spring Boot BFF behind them, used by Veloe's tier-2, tier-3 and support teams.\n\n**By:** Ezequiel Nilo (niloodev) · **Company:** Prezensa @ Veloe · **Period:** 2025 to now · **Role:** Senior Fullstack Developer (promoted from Frontend to Fullstack in February 2025), about 200 commits across about 22 repositories · **Stack:** Flutter, Angular, Spring Boot, GraphQL, AWS\n\n## The problem\n\nThe [Veloe](https://veloe.com.br) app started as native iOS and Android code, later joined by a Flutter module embedded in both. Every feature that needed data still went through the native side: Flutter asked the native app, the native app called the API. That made each change slower and touched two codebases. On the operations side, managing tags and customer identifiers depended on slow internal processes.\n\n## What I did\n\n### Took the Flutter module's data off the native bridge\nThe Flutter module talked to the native apps through a shared platform channel. I moved **29 native calls in 8 data repositories** to call the GraphQL API directly from Flutter, with its own client, queries and null-safe mapping, and rewrote the repository tests, so those data features no longer need a native change.\n\n### Moved native screens into Flutter\nI migrated two native screens into the Flutter module, Services and Monthly usage, with their routes and their entry in the home menu. They are in production today. I also instrumented the plan change and payment screens with 42 analytics events (screen views and interactions).\n\n### Release hardening\nOn Android I enabled R8 code shrinking and obfuscation for the app and for Dart, and kept crash reports readable by uploading the mappings and Dart symbols to Crashlytics. On iOS I added jailbreak detection that blocks the app on a compromised device.\n\n### Built the back office as micro-frontends, end to end\nThe internal back office is a set of micro-frontends. In the operations one, I built the screens to search customers and tags, edit customers, activate or deactivate tags and import lists from spreadsheets: **4 pages and about 17 components** in **Angular 19 with Native Federation** and corporate sign-in, with access control per profile on every route.\n\nBehind it I'm the main author of the BFF, in **Java 21 and Spring Boot**: OAuth2 resource server, Feign clients to the domain services, and integration tests written as Gherkin scenarios against WireMock mock servers. I also added request auditing that puts the authenticated user in every log line and only lets allowlisted fields into the log, so auditing doesn't leak personal data.\n\nSome features go through every layer I own: an Angular screen, the BFF and a hexagonal Java service. In one change I carried a new field through 6 services, from the database migration to the Angular portal.\n\n### Kept the web funnels current\nI upgraded the purchase funnels for individuals and companies from Next.js 12 to 14 and React 16 to 18. I already knew these funnels: through [AMPFY](https://ampfy.com) in 2023, I worked on [Veloe](https://veloe.com.br)'s website and purchase funnel, where, with the marketing and CRO team, our performance work lifted conversions by 12.5% in two months.\n\n### Refunds and consistency, at the technical level\nI ran studies and proofs of concept for automatic and manual refunds and for debit and credit consistency across the payment stack.\n\n## Result\n\n- The back office is used by the tier-2, tier-3 and support teams of [Veloe](https://veloe.com.br). The tag screen I built is used widely and removed a lot of friction from their day.\n- The screens I migrated to Flutter are in production, and the Flutter module depends less on the native bridge for data.\n\n## Stack\n\nFlutter and Dart (BLoC, go_router, GraphQL) · Swift and Kotlin hosts · Angular 19 with Native Federation · Java 21, Spring Boot, OpenFeign · Cucumber, RestAssured, WireMock · Apollo GraphQL on AWS Lambda · DynamoDB · Next.js and React · Firebase, Dynatrace · Azure DevOps, SonarQube\n\n## Related\n\n- [Unblocking a micro-frontend migration at Alelo](/work/alelo-pede-pronto-micro-frontend), my first project through the same consultancy.\n- [About me](/about): how I went from PHP developer to Tech Lead to this."
   }
  },
- "stream": [],
+ "stream": [
+  {
+   "id": "frog-devland-1-4-0",
+   "kind": "ship",
+   "date": "2026-12-29",
+   "project": "/projects/frog-devland",
+   "version": "1.4.0",
+   "text": {
+    "en": "Sessions can be renamed right on their row, and in Claude Code the name goes along when you resume. The Wooglet's chat no longer freezes after he sleeps.",
+    "pt": "Dá para renomear a sessão na própria linha, e no Claude Code o nome vai junto ao retomar. O chat do Wooglet não trava mais depois que ele dorme."
+   }
+  },
+  {
+   "id": "frog-ui-0-5-0",
+   "kind": "ship",
+   "date": "2026-12-29",
+   "project": "/projects/frog-ui",
+   "version": "0.5.0",
+   "text": {
+    "en": "Half stars on Rating, menus inside menus and a context menu that changes with its target. Most of it came from what vee was missing.",
+    "pt": "Meia estrela no Rating, menus dentro de menus e um menu de contexto que muda conforme o alvo. Quase tudo veio do que faltava no vee."
+   }
+  },
+  {
+   "id": "vee-1-7-0",
+   "kind": "ship",
+   "date": "2026-12-29",
+   "project": "/projects/vee",
+   "version": "1.7.0",
+   "text": {
+    "en": "Windows shortcuts for games, a daily backup in a folder and ratings by half stars.",
+    "pt": "Atalhos do Windows para os jogos, backup diário numa pasta e notas com meia estrela."
+   }
+  },
+  {
+   "id": "vee-1-6-0",
+   "kind": "ship",
+   "date": "2026-12-27",
+   "project": "/projects/vee",
+   "version": "1.6.0",
+   "text": {
+    "en": "Brings in the games from RecompLauncher with one click and no login, only reading.",
+    "pt": "Traz os jogos do RecompLauncher com um clique e sem login, só lendo."
+   }
+  },
+  {
+   "id": "vee-1-5-0",
+   "kind": "ship",
+   "date": "2026-12-27",
+   "project": "/projects/vee",
+   "version": "1.5.0",
+   "text": {
+    "en": "Connects to Stremio and Steam and keeps progress and hours up to date, without writing to the accounts.",
+    "pt": "Conecta com Stremio e Steam e mantém progresso e horas em dia, sem escrever nada nas contas."
+   }
+  },
+  {
+   "id": "frog-devland-1-3-0",
+   "kind": "ship",
+   "date": "2026-12-23",
+   "project": "/projects/frog-devland",
+   "version": "1.3.0",
+   "text": {
+    "en": "The app can update itself (off by default) and goes back to the previous version if the new one doesn't open.",
+    "pt": "O app pode se atualizar sozinho (vem desligado) e volta para a versão anterior se a nova não abrir."
+   }
+  }
+ ],
  "visuals": {
   "/work/onofre-ai-sales-agent": [
    {

@@ -227,7 +227,7 @@ export function Blocks({ blocks, k = "b", ui, date, figure }: { blocks: Block[];
         <figure key={key} className="fig">
           <a href={b.src} onClick={(e) => figure?.open(b.src, e)}>
             <VisuallyHidden>{ui.openFigure}: </VisuallyHidden>
-            <Image src={b.src} width={b.width} height={b.height} alt={b.alt} sizes="(max-width: 700px) 100vw, 740px" />
+            <Image src={b.src} width={b.width} height={b.height} alt={b.alt} sizes="(max-width: 700px) 100vw, 740px" quality={90} />
           </a>
           <figcaption>
             {figure ? (

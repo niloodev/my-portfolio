@@ -151,7 +151,7 @@ function person(lang: Lang) {
     alternateName: [SITE.handle, "niloo"],
     url: SITE.url,
     image: abs(SITE.photo),
-    jobTitle: "Senior Fullstack Software Developer",
+    jobTitle: SITE.job,
     description: opening && opening.t === "p" ? plain(opening.text) : undefined,
     email: `mailto:${SITE.email}`,
     worksFor: [
@@ -296,7 +296,7 @@ export function jsonLd(page: Page) {
       image: cover && { "@type": "ImageObject", url: abs(cover.src), width: cover.width, height: cover.height, caption: cover.alt },
       datePublished: meta.published,
       dateModified: modified(page),
-      author: { ...personRef, jobTitle: "Senior Fullstack Software Developer" },
+      author: { ...personRef, jobTitle: SITE.job },
       publisher: personRef,
       isPartOf: { "@type": "Blog", "@id": `${abs(blog.slug)}#blog`, name: plain(blog.h1), url: abs(blog.slug) },
       wordCount: reading?.words,

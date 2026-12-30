@@ -157,6 +157,14 @@ test("a deep link opens its section on a smaller desk too", async ({ page }) => 
   }
 });
 
+test("ls notes always answers, with the articles or with where to look before the first one", async ({ page }) => {
+  await ready(page, "/");
+  const term = page.locator('.screen.is-on [data-win="shell"]');
+  await term.getByRole("textbox").fill("ls notes");
+  await term.getByRole("textbox").press("Enter");
+  await expect(term).toContainText(/ls: notes: no such file\. Try ls work|ls notes\d{4}-/);
+});
+
 test("the wheel scrolls the terminal's history before it changes screen", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 760 });
   await ready(page, "/");

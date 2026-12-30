@@ -67,7 +67,7 @@ function Figures({ figures, at, show, data }: { figures: Figure[]; at: number; s
         <figure className="figbig">
           <a className="figbig__stage" href={f.src} onClick={(e) => plainClick(e) && (e.preventDefault(), api.max("figures"))}>
             <VisuallyHidden>{ui.shrink}: </VisuallyHidden>
-            <Image key={f.src} src={f.src} width={f.width} height={f.height} alt={f.alt} sizes="100vw" loading="eager" />
+            <Image key={f.src} src={f.src} width={f.width} height={f.height} alt={f.alt} sizes="100vw" quality={90} loading="eager" />
           </a>
           <figcaption>{f.caption}</figcaption>
         </figure>
@@ -78,7 +78,7 @@ function Figures({ figures, at, show, data }: { figures: Figure[]; at: number; s
               <li key={i}>
                 <a className="figs__thumb" href={x.src} onClick={(e) => show(i, e)}>
                   <VisuallyHidden>{ui.openFigure}: </VisuallyHidden>
-                  <Image src={x.src} width={x.width} height={x.height} alt={x.alt} sizes="160px" />
+                  <Image src={x.src} width={x.width} height={x.height} alt={x.alt} sizes="160px" quality={90} />
                 </a>
               </li>
             ))}
@@ -224,8 +224,9 @@ export function ArticleDesk({ data, reader }: { data: DesktopData; reader: Reade
         <Win id="post" title={`${shortName(file)}.md`} order={0} lead flush className="win--post">
           <article className="read">
             {cover ? (
-              <div className="read__cover">
-                <Image src={cover.src} width={cover.width} height={cover.height} alt={cover.alt} sizes="(max-width: 700px) 100vw, (max-width: 1199px) 70vw, 55vw" preload fetchPriority="high" />
+              // Pixel art takes the first multiple of its own size that covers the window, so every pixel is a whole square.
+              <div className={"read__cover" + (cover.art ? " read__cover--art" : "")} style={cover.art ? { ["--art" as string]: `${cover.width / 4}px` } : undefined}>
+                <Image unoptimized={cover.art} quality={90} src={cover.src} width={cover.width} height={cover.height} alt={cover.alt} sizes="(max-width: 700px) 100vw, (max-width: 1199px) 70vw, 55vw" preload fetchPriority="high" />
               </div>
             ) : null}
             <div className="read__text">

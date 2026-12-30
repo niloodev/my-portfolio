@@ -7,7 +7,7 @@ import { scaleSvg } from "@/lib/brand";
 import { visualsFor } from "@/lib/desk/screens";
 import { datedOf, pageShortName } from "@/lib/seo";
 import { coversOf, galleryOf } from "@/lib/prints";
-import { plain } from "@/lib/markdown";
+import { afterName, plain } from "@/lib/markdown";
 import { isBlog, isPost } from "@/lib/notes";
 import { formatDate, inLang, unPt } from "@/lib/site";
 
@@ -20,7 +20,7 @@ function postData(page: Page): PostData {
     published: day(published!), // the build refuses an article without a day
     updated: updated ? day(updated) : undefined,
     next: all.length > 1 ? all[(all.findIndex((e) => e.href === page.slug) + 1) % all.length] : null,
-    project: about ? { name: pageShortName(about), about: plain(about.h1).replace(/^[^:]*: /, ""), href: about.slug } : null,
+    project: about ? { name: pageShortName(about), about: afterName(about.h1), href: about.slug } : null,
   };
 }
 

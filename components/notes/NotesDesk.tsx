@@ -35,7 +35,7 @@ function Post({ e, data, eager }: { e: Entry; data: DesktopData; eager: boolean 
       {e.kind === "article" ? (
         <article className="post__card post__card--article">
           {/* The title has the link, and covers the whole card. */}
-          <Image className="post__cover" src={e.cover.src} width={e.cover.width} height={e.cover.height} alt="" sizes="(max-width: 700px) 100vw, 240px" loading={eager ? "eager" : "lazy"} fetchPriority={eager ? "high" : undefined} />
+          <Image className="post__cover" src={e.cover.src} width={e.cover.width} height={e.cover.height} alt="" unoptimized={e.cover.art} quality={90} sizes="(max-width: 700px) 100vw, 240px" loading={eager ? "eager" : "lazy"} fetchPriority={eager ? "high" : undefined} />
           <div>
             <p className="post__kind">
               {ui.article} · {e.minutes} {ui.minRead}
@@ -83,7 +83,7 @@ function Filters({ data, filter, setFilter }: { data: DesktopData } & BlogState)
 }
 
 /** The post of the address (/notes#some-note), brought into view inside the timeline. */
-function useAnchor(id: string, entries: Entry[]) {
+function useAnchor(entries: Entry[]) {
   const { on } = useWm();
   useEffect(() => {
     if (!on) return undefined;
@@ -98,13 +98,13 @@ function useAnchor(id: string, entries: Entry[]) {
       cancelAnimationFrame(raf);
       removeEventListener("hashchange", go);
     };
-  }, [on, id, entries]);
+  }, [on, entries]);
 }
 
 export function NotesDesk({ screen, first, data, blog }: { screen: NotesScreen; first: boolean; data: DesktopData; blog: BlogState }) {
   const { page, ui, mirror, brandGrid } = data;
   const { id, entries, label } = screen;
-  useAnchor(id, entries);
+  useAnchor(entries);
   const [line, ...about] = page.intro.flatMap((b) => (b.t === "p" ? [b.text] : []));
   const base = page.slug;
   return (

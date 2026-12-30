@@ -1,13 +1,13 @@
 // The blog, Field Notes: the shapes of its timeline and how it splits into screens. Pure functions, shared by the
 // server and the desktop; the posts themselves come from lib/content/notes.ts.
-import type { Picture } from "@/lib/content/types";
+import type { Cover } from "@/lib/content/types";
 import { unPt, type Lang } from "@/lib/site";
 
 export type PostKind = "article" | "note" | "ship";
 export const KINDS: PostKind[] = ["article", "note", "ship"];
 /** One post of the timeline. `n` is its place in the order of publication: the first post ever is 1. */
 export type Entry = { id: string; n: number; iso: string; text: string } & (
-  | { kind: "article"; title: string; href: string; cover: Picture; minutes: number }
+  | { kind: "article"; title: string; href: string; cover: Cover; minutes: number }
   | { kind: "note" }
   | { kind: "ship"; title: string; href: string }
 );

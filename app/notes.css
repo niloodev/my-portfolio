@@ -70,7 +70,7 @@
 .post__when a:hover time { color: var(--kind); }
 .post__when a:focus-visible { outline: var(--frog-focus-ring); outline-offset: 2px; }
 .post__when time { display: block; font: 400 1.375rem / 1 var(--frog-font-pixel); color: var(--frog-text-strong); white-space: nowrap; }
-.post__n { font: 400 var(--frog-label-sm) / 1.4 var(--frog-font-label); color: var(--frog-text-dim); }
+.post__n { font-size: var(--frog-text-xs); font-variant-numeric: tabular-nums; color: var(--frog-text-dim); }
 .post__node { position: relative; display: grid; place-items: center; height: 30px; background: var(--frog-surface-card); }
 .kind-icon { display: block; }
 .px-kind { fill: var(--kind); }
@@ -143,8 +143,9 @@
 .win--post::after { content: ""; position: absolute; z-index: 1; left: 1px; right: 1px; bottom: 1px; height: 5px; flex: none; pointer-events: none; border-radius: 0 0 7px 7px; transform-origin: 0 50%; transform: scaleX(var(--read));
   background: linear-gradient(90deg, var(--frog-azure), var(--frog-magenta), var(--frog-amber)); }
 .win--post.is-shaded::after, .win--post[data-state="leaving"]::after, .win--post[data-state="hidden"]::after { display: none; }
-.read__cover { position: relative; height: clamp(180px, 33vh, 380px); background: var(--frog-surface-sunken); }
+.read__cover { position: relative; overflow: hidden; height: clamp(180px, 38vh, 440px); background: var(--frog-surface-sunken); }
 .read__cover img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.read__cover--art img { position: absolute; top: 50%; left: 50%; translate: -50% -50%; width: max(100%, 900px); width: round(up, 100cqi, var(--art)); height: auto; max-width: none; image-rendering: pixelated; }
 .read__cover::after { content: ""; position: absolute; inset: 0; background: linear-gradient(transparent 62%, var(--frog-surface-card)); }
 .read__text { position: relative; box-sizing: border-box; max-width: 660px; margin: 0 auto; padding: var(--frog-space-5) var(--frog-space-5) var(--frog-space-8); font-size: .9375rem; line-height: 1.75; }
 .read__cover + .read__text { margin-top: -40px; padding-top: 0; }

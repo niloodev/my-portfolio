@@ -90,6 +90,30 @@ test.describe("the timeline", () => {
     await page.waitForTimeout(500);
     expect(await picture()).toBe(still);
   });
+
+  test("a tap on the eyes sends them under, and they come up somewhere else, over and over", async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 720 });
+    await ready(page, "/notes");
+    const canvas = page.locator(".screen.is-on canvas");
+    // The eyes are the only thing in the pure green of the tokens on this pond.
+    const eyes = () =>
+      canvas.evaluate((c: HTMLCanvasElement) => {
+        const { data } = c.getContext("2d")!.getImageData(0, 0, c.width, c.height);
+        const at = [];
+        for (let i = 0; i < data.length; i += 4) if (data[i] === 0x4e && data[i + 1] === 0xe9 && data[i + 2] === 0x8a) at.push([(i / 4) % c.width, Math.floor(i / 4 / c.width)]);
+        return at.length > 8 ? [Math.min(...at.map((p) => p[0])), Math.min(...at.map((p) => p[1]))] : null;
+      });
+    const seen = new Set<string>();
+    for (let dive = 0; dive < 4; dive++) {
+      await expect.poll(eyes).not.toBeNull();
+      const [x, y] = (await eyes())!;
+      seen.add(`${x},${y}`);
+      const box = (await canvas.boundingBox())!;
+      await page.mouse.click(box.x + (x + 6) * 4, box.y + (y + 2) * 4);
+      await expect.poll(eyes).toBeNull();
+    }
+    expect(seen.size).toBeGreaterThan(2);
+  });
 });
 
 test.describe("reading an article", () => {
@@ -183,6 +207,19 @@ test.describe("reading an article", () => {
       }
     }
   });
+});
+
+test("the cover of an article is drawn at a whole scale, from the file as it is", async ({ page }) => {
+  for (const [width, height] of [[1440, 900], [1920, 1080], [820, 1100], [390, 844]]) {
+    await page.setViewportSize({ width, height });
+    await ready(page, POST);
+    const img = page.locator(".read__cover img");
+    const { shown, room, natural, src } = await img.evaluate((i: HTMLImageElement) => ({ shown: i.clientWidth, room: i.parentElement!.clientWidth, natural: i.naturalWidth, src: i.currentSrc }));
+    expect(natural).toBe(1200);
+    expect(src).not.toContain("/_next/image");
+    expect(shown % 300, `${shown} px at ${width}`).toBe(0); // 300 pixels of art
+    expect(shown).toBeGreaterThanOrEqual(room);
+  }
 });
 
 test.describe("on a phone", () => {
