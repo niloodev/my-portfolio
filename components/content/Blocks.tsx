@@ -47,9 +47,10 @@ export function inline(text: string, key = "i", nt?: string): ReactNode[] {
 
 export function Actions({ text, ui }: { text: string; ui: Ui }) {
   const all = links(text);
-  const internal = all.filter((l) => l.url.startsWith("/"));
+  const here = (l: { url: string }) => /^[/#]/.test(l.url);
+  const internal = all.filter(here);
   const mail = all.find((l) => l.url.startsWith("mailto:"));
-  const rest = all.filter((l) => !l.url.startsWith("/") && l !== mail);
+  const rest = all.filter((l) => !here(l) && l !== mail);
   const first = !internal.length && !mail ? rest.shift() : null;
   return (
     <div className="actions">

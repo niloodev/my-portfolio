@@ -83,6 +83,13 @@ describe("screens", () => {
       }
     }
   });
+  it("gives the tadpole-kit page the same screens in both languages on a small laptop", () => {
+    const [en, pt] = ["", "/pt"].map((l) => {
+      const p = content.pages[`${l}/projects/tadpole-kit`];
+      return buildScreens(p, false, 0.7, visualsFor(p, content.pages[unPt(p.slug)], content.visuals[unPt(p.slug)]), true).map((s) => s.secs.length);
+    });
+    expect(pt).toEqual(en);
+  });
   it("names every screen with a non-empty tab", () => {
     for (const p of pages) {
       const named = nameScreens(buildScreens(p, false, 1, [], /^\/(work|projects)\/./.test(unPt(p.slug))), "Overview");

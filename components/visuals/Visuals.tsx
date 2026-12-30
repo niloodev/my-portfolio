@@ -1,11 +1,14 @@
 // Visuals of the cases and projects (design/VISUALS-STUDY.md): every figure comes from the copy.
 // Ported from design/prototype/app.js (Flow, Report, Meters, Split, Bars, Trajectory).
+import Image from "next/image";
 import { Fragment } from "react";
-import { BarChart, ChevronRightIcon, ProgressBar, Timeline, TimelineItem, UserIcon } from "@niloodev/frog-ui";
+import { BarChart, Button, ChevronRightIcon, ProgressBar, Terminal, Timeline, TimelineItem, UserIcon, VisuallyHidden } from "@niloodev/frog-ui";
 import { inline } from "@/components/content/Blocks";
+import type { ArticleLink } from "@/components/desktop/data";
+import { Explorer } from "@/components/visuals/Explorer";
 import type { FlowNode, ReportRow, Section, SplitData, T, Ui, Visual } from "@/lib/content/types";
 import { plain } from "@/lib/markdown";
-import type { Lang } from "@/lib/site";
+import { formatDate, type Lang } from "@/lib/site";
 
 const L = (x: T | undefined, lang: Lang) => (x ? x[lang] ?? x.en : "");
 
@@ -157,8 +160,143 @@ export function Trajectory({ s, nt }: { s: Section; nt?: string }) {
   );
 }
 
+/** A recorded terminal session: the print of a project that has no screen. Like a print, it says its version and its day. */
+export function Session({ v, lang, ui }: { v: Extract<Visual, { kind: "session" }>; lang: Lang; ui: Ui }) {
+  return (
+    <figure className="session">
+      <div lang="en">
+        <Terminal className="session__log" lines={v.lines.map((l, i) => ({ id: i, kind: l.kind, content: l.text }))} prompt=">" label={v.file} />
+      </div>
+      <figcaption className="vis__caption">
+        {L(v.caption, lang)}
+        <span className="session__meta">
+          <span>{v.version}</span>{" "}
+          <span>
+            {ui.captured} <time dateTime={v.captured}>{formatDate(v.captured, lang)}</time>
+          </span>
+        </span>
+      </figcaption>
+    </figure>
+  );
+}
+
+/** Lines of text that one tick of the ladder stands for. */
+const TICK = 10;
+/** The code has no ceiling: its ticks fill the column and fade out. */
+const OPEN_TICKS = 32;
+/** What the agent reads, from the first file to the code: each step goes further in, and the ticks of a file are the most lines it may have. */
+export function Ladder({ v, lang }: { v: Extract<Visual, { kind: "ladder" }>; lang: Lang }) {
+  return (
+    <figure className="ladder">
+      <ol className="ladder__steps">
+        {v.rungs.map((r, i) => (
+          <li key={i} className={"ladder__rung" + (r.lit ? " is-lit" : "") + (r.cap ? "" : " is-open") + (i && v.rungs[i - 1].step === r.step ? " is-sibling" : "")} style={{ ["--n" as string]: r.step }}>
+            <strong className="ladder__label">{L(r.label, lang)}</strong>
+            <span className="ladder__sub">{L(r.sub, lang)}</span>
+            <span className="ladder__size">
+              <span className="ladder__ticks" aria-hidden="true">
+                {Array.from({ length: r.cap ? Math.round(r.cap / TICK) : OPEN_TICKS }, (_, j) => (
+                  <i key={j} />
+                ))}
+              </span>
+              {r.cap ? <span className="ladder__cap">{L(v.unit, lang).replace("{n}", String(r.cap))}</span> : null}
+            </span>
+            <span className="ladder__when">{L(r.when, lang)}</span>
+          </li>
+        ))}
+      </ol>
+      {v.caption ? <figcaption className="vis__caption">{L(v.caption, lang)}</figcaption> : null}
+    </figure>
+  );
+}
+
+/** An upgrade as a map of blocks, one per file of the project, and what happens to each group. Only the files a person decides on are lit. */
+export function Plan({ v, lang }: { v: Extract<Visual, { kind: "plan" }>; lang: Lang }) {
+  return (
+    <figure className="plan">
+      <p className="vis__lead">{L(v.lead, lang)}</p>
+      <div className="plan__map" aria-hidden="true">
+        {v.rows.flatMap((r) => Array.from({ length: r.count }, (_, i) => <i key={`${r.action}${i}`} className={"plan__block is-" + r.action + (r.lit ? " is-lit" : "")} />))}
+      </div>
+      <ul className="plan__rows" role="list">
+        {v.rows.map((r) => (
+          <li key={r.action} className={"plan__row" + (r.lit ? " is-lit" : "")}>
+            <span className={"plan__block is-" + r.action + (r.lit ? " is-lit" : "")} aria-hidden="true" />
+            <span className="plan__what">
+              <strong className="plan__action">
+                <span lang="en">{r.action}</span> {r.lit ? <UserIcon size={14} className="flow__icon" /> : null}
+              </strong>
+              <span className="plan__text">{L(r.text, lang)}</span>
+              {r.files ? <span className="plan__files">{r.files.join(", ")}</span> : null}
+            </span>
+            <span className="plan__count">{r.count}</span>
+          </li>
+        ))}
+      </ul>
+      {v.caption ? <figcaption className="vis__caption">{L(v.caption, lang)}</figcaption> : null}
+    </figure>
+  );
+}
+
+/** Who does each step of a stage: two lanes and one line of time between them. What happens at the same time sits side by side. */
+export function Lanes({ v, lang }: { v: Extract<Visual, { kind: "lanes" }>; lang: Lang }) {
+  return (
+    <figure className="lanes">
+      <div className="lanes__heads" aria-hidden="true">
+        {v.lanes.map((l, i) => (
+          <span key={i}>{L(l, lang)}</span>
+        ))}
+      </div>
+      <ol className="lanes__steps">
+        {v.steps.map((s, i) => (
+          <li key={i} className={"lanes__step" + (s.who ? " is-right" : "")}>
+            <div className={"flow__box" + (s.gate ? " is-gate" : "")}>
+              <strong className="flow__label">
+                <VisuallyHidden>{L(v.lanes[s.who], lang)}: </VisuallyHidden>
+                {s.who === 0 ? <UserIcon size={14} className="flow__icon" /> : null}
+                {L(s.label, lang)}
+              </strong>
+              {s.sub ? <span className="flow__sub">{L(s.sub, lang)}</span> : null}
+              {s.fan ? (
+                <ul className="lanes__fan" role="list">
+                  {s.fan.map((f, j) => (
+                    <li key={j}>{L(f, lang)}</li>
+                  ))}
+                </ul>
+              ) : null}
+            </div>
+          </li>
+        ))}
+      </ol>
+      {v.caption ? <figcaption className="vis__caption">{L(v.caption, lang)}</figcaption> : null}
+    </figure>
+  );
+}
+
+/** The article about this project, in its own words: title, summary and the way in. */
+export function ArticleCard({ a, ui }: { a: ArticleLink; ui: Ui }) {
+  return (
+    <div className="artcard">
+      {a.cover ? (
+        // The pixel art keeps whole pixels, as at the top of the article.
+        <div className={"artcard__cover" + (a.cover.art ? " artcard__cover--art" : "")} style={a.cover.art ? { ["--art" as string]: `${a.cover.width / 4}px` } : undefined}>
+          <Image unoptimized={a.cover.art} src={a.cover.src} width={a.cover.width} height={a.cover.height} alt={a.cover.alt} sizes="(max-width: 700px) 100vw, 40vw" />
+        </div>
+      ) : null}
+      <p className="artcard__title">{a.title}</p>
+      <p className="artcard__dek">{a.dek}</p>
+      <p className="artcard__meta">
+        <time dateTime={a.published.iso}>{a.published.text}</time> · {a.minutes} {ui.minRead}
+      </p>
+      <Button variant="primary" href={a.href}>
+        {ui.readArticle} <ChevronRightIcon size={14} />
+      </Button>
+    </div>
+  );
+}
+
 /** The body of a visual's window. */
-export function VisualBody({ v, s, lang, ui }: { v: Visual; s: Section; lang: Lang; ui: Ui }) {
+export function VisualBody({ v, s, article, lang, ui }: { article?: ArticleLink | null; v: Visual; /** Only a timeline reads it. */ s?: Section; lang: Lang; ui: Ui }) {
   switch (v.kind) {
     case "flow":
       return <Flow v={v} lang={lang} />;
@@ -188,7 +326,19 @@ export function VisualBody({ v, s, lang, ui }: { v: Visual; s: Section; lang: La
     case "bars":
       return <Bars v={v} lang={lang} ui={ui} />;
     case "timeline":
-      return <Trajectory s={s} nt={ui.newTab} />;
+      return s ? <Trajectory s={s} nt={ui.newTab} /> : null;
+    case "session":
+      return <Session v={v} lang={lang} ui={ui} />;
+    case "ladder":
+      return <Ladder v={v} lang={lang} />;
+    case "lanes":
+      return <Lanes v={v} lang={lang} />;
+    case "tree":
+      return <Explorer v={v} lang={lang} />;
+    case "article":
+      return article ? <ArticleCard a={article} ui={ui} /> : null;
+    case "plan":
+      return <Plan v={v} lang={lang} />;
     case "sim":
     case "scene":
       return null; // windows of their own (Sim.tsx, Scene.tsx)

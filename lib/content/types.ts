@@ -66,6 +66,18 @@ export type T = { en: string; pt: string };
 
 export type FlowNode = { label: T; sub?: T; gate?: boolean; fork?: FlowNode[] };
 export type ReportRow = { label: T; value: T; lit?: boolean };
+/** A line of a recorded terminal session. The text is what the tool printed, so it has no translation. */
+export type SessionLine = { kind: "command" | "output" | "dim" | "success"; text: string };
+/** A file on the ladder of context. `step`: how far in it is (two files read together share one). `cap`: the most lines it may have (none for the code itself). `lit`: the one read first. */
+export type Rung = { step: number; when: T; label: T; sub: T; cap?: number; lit?: boolean };
+/** Files of a project that get the same action in an upgrade. `lit`: where a person decides. */
+export type PlanRow = { action: string; count: number; files?: string[]; text: T; lit?: boolean };
+/** A folder (with `children`, or one that stays closed) or a file, as an editor lists them. `layer`: the folder is a layer of the architecture. */
+export type TreeNode = { name: string; layer?: true; note?: T; children?: TreeNode[] };
+/** Something asked of the agent, and the files of the tree it would change. `more`: what it also touches and the tree does not show. `open`: real code of one of them, from line `from`, with the lines that would change (`mark`, from 0). */
+export type Ask = { text: T; files: string[]; more?: T; open: { file: string; from: number; code: string[]; mark: number[] } };
+/** A step of a stage in the lane of who does it. `fan`: what happens at the same time inside it. */
+export type LaneStep = { who: 0 | 1; label: T; sub?: T; fan?: T[]; gate?: boolean };
 type VisualBase = { at: string; file: string; source: string; part?: number; caption?: T };
 export type Visual =
   | (VisualBase & { kind: "flow"; nodes: FlowNode[] })
@@ -74,6 +86,12 @@ export type Visual =
   | (VisualBase & SplitData & { kind: "split"; rows?: ReportRow[] })
   | (VisualBase & { kind: "bars"; title: T; categories: T[]; values: number[] })
   | (VisualBase & { kind: "timeline" })
+  | (VisualBase & { kind: "session"; version: string; captured: string; lines: SessionLine[] })
+  | (VisualBase & { kind: "ladder"; unit: T; rungs: Rung[] })
+  | (VisualBase & { kind: "tree"; tree: TreeNode[]; asksTitle: T; /** What the lit lines of the open file are. */ marked: T; asks: Ask[] })
+  | (VisualBase & { kind: "lanes"; lanes: [T, T]; steps: LaneStep[] })
+  | (VisualBase & { kind: "article" })
+  | (VisualBase & { kind: "plan"; lead: T; rows: PlanRow[] })
   | (VisualBase & SimData & { kind: "sim" })
   | (VisualBase & SceneData & { kind: "scene" });
 export type SplitData = { label: T; parts: { label: T; value: number }[] };

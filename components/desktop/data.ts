@@ -1,7 +1,7 @@
 // What the server hands to the desktop: only this page and the few facts of other pages it shows
 // (menus, ls, next case, the mirror's section ids). Plain JSON, never the whole copy.
 import type { Dated } from "@/components/content/Blocks";
-import type { Page, Ui } from "@/lib/content/types";
+import type { Cover as ArticleCover, Page, Ui } from "@/lib/content/types";
 import type { Entry } from "@/lib/notes";
 import type { PageVisual } from "@/lib/desk/screens";
 
@@ -24,6 +24,9 @@ export type PostData = {
   next: Extract<Entry, { kind: "article" }> | null;
   project: { name: string; about: string; href: string } | null;
 };
+
+/** The article of the blog about a project. */
+export type ArticleLink = { title: string; dek: string; href: string; minutes: number; published: Dated; cover?: ArticleCover };
 
 export type DesktopData = {
   page: Page;
@@ -48,6 +51,8 @@ export type DesktopData = {
   blog: Entry[] | null;
   /** Only on an article. */
   post: PostData | null;
+  /** On a project: the newest article about it. */
+  article: ArticleLink | null;
   /** The screenshots of this project. */
   gallery: ShotSet | null;
   /** The cover of each project by EN slug, only on the pages that list projects. */

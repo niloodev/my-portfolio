@@ -83,6 +83,46 @@ test("a folder of decisions shows one at a time, with its visual", async ({ page
   await expect(page.locator('.screen.is-on [data-win$="vis0"]')).toHaveCount(0); // approval.svg belongs to the first decision
 });
 
+test("a project without screens opens with a recorded session, that says its version and its day", async ({ page }) => {
+  await ready(page, "/projects/tadpole-kit");
+  const log = page.locator(".screen.is-on .win--vis-session");
+  await expect(log).toContainText("verify: OK");
+  await expect(log).toContainText("tadpole-kit 1.0.0");
+  await expect(log.locator("time")).toHaveAttribute("datetime", "2026-12-30");
+});
+
+test("a request lights its files in the explorer and opens the code that would change", async ({ page }) => {
+  await ready(page, "/projects/tadpole-kit#the-architecture-it-teaches");
+  const x = page.locator(".screen.is-on .explorer");
+  await expect(x.locator(".explorer__row.is-lit")).toHaveText(/PublishButton\.tsx/);
+  await x.locator(".explorer__ask").nth(1).click();
+  await expect(x.locator(".explorer__row.is-lit")).toHaveCount(2);
+  await expect(x.locator(".explorer__tab")).toHaveText("PublishButton.hook.ts");
+  await x.locator(".explorer__ask").nth(2).click();
+  await expect(x.locator("mark")).toContainText(".max(300");
+  await expect(page.locator(".screen.is-on .artcard a")).toHaveAttribute("href", "/notes/tadpole-kit");
+});
+
+test("install: the opening leads to it, every command is whole and copies itself", async ({ page, context }) => {
+  await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+  await ready(page, "/projects/tadpole-kit");
+  await page.locator('.screen.is-on .actions a[href="#install"]').click();
+  const inst = page.locator(".screen.is-on .inst");
+  await expect(inst).toBeVisible();
+  for (const c of await inst.locator(".inst__cmd code").all()) expect(await c.evaluate((e) => e.scrollWidth - e.clientWidth)).toBeLessThanOrEqual(1);
+  await inst.locator(".inst__cmd button").nth(1).click();
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toBe("/plugin install tadpole-kit@niloodev");
+  await inst.getByRole("radio", { name: "Other agents" }).check();
+  await expect(inst.locator(".inst__cmd code").first()).toHaveText("npx skills add niloodev/tadpole-kit");
+});
+
+test("on a small desk the opening keeps its window whole, and the next section goes to the next screen", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 720 });
+  await ready(page, "/projects/tadpole-kit");
+  const cut = await page.locator(".screen.is-on .win__body").evaluateAll((els) => els.map((x) => x.scrollHeight - x.clientHeight).filter((x) => x > 1));
+  expect(cut).toEqual([]);
+});
+
 test("the language link keeps the screen", async ({ page }) => {
   await ready(page, "/work/onofre-ai-sales-agent#result");
   await expect(page.locator("a.lang")).toHaveAttribute("href", "/pt/work/onofre-ai-sales-agent#resultado");
@@ -132,7 +172,7 @@ test("no Content-Security-Policy violation or console error on load and on a scr
   expect(errors).toEqual([]);
 });
 
-for (const url of ["/", "/about", "/work/onofre-ai-sales-agent", "/pt/projects/frog-devland"]) {
+for (const url of ["/", "/about", "/work/onofre-ai-sales-agent", "/pt/projects/frog-devland", "/projects/tadpole-kit", "/projects/tadpole-kit#technical-decisions", "/projects/tadpole-kit#the-architecture-it-teaches", "/projects/tadpole-kit#install", "/pt/projects/tadpole-kit#quando-o-kit-muda"]) {
   test(`axe: no serious or critical violations on ${url}`, async ({ page }) => {
     await ready(page, url);
     const { violations } = await new AxeBuilder({ page }).include(".screen.is-on").include(".menubar").include(".taskbar").analyze();

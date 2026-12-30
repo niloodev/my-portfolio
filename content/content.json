@@ -1961,11 +1961,11 @@
    "intro": [
     {
      "t": "p",
-     "text": "tadpole-kit is the way I build software with AI coding agents, every day, written down as a stack-agnostic handbook. The rule underneath is simple: **I decide and validate, agents build and review.** Every stage of a project closes the same way: checks green, my validation in the running app, then specialist reviewers in parallel before anything is committed. It ships with ready-to-copy templates for Claude Code or any agent that reads `AGENTS.md`. MIT license."
+     "text": "tadpole-kit is the way I build software with AI coding agents, written down as a stack-agnostic handbook that installs as three skills. The rule: **I decide and validate, agents build and review.** A bootstrap starts with an interview and ends with the checks green and the first commit made. It works with Claude Code or any agent that reads `AGENTS.md`. MIT license."
     },
     {
      "t": "p",
-     "text": "[GitHub](https://github.com/niloodev/tadpole-kit)"
+     "text": "[Install](#install) · [Read the article](/notes/tadpole-kit) · [GitHub](https://github.com/niloodev/tadpole-kit)"
     },
     {
      "t": "p",
@@ -1979,7 +1979,68 @@
      "blocks": [
       {
        "t": "p",
-       "text": "Agents write code fast, and that is the risk: a fast agent with no process ships fast mistakes. Through 2026 I kept adding the same guardrails to every project: a short root file for the agent, a map of the architecture, a gate that waits for me before review, reviewer agents with a fixed report. Each time one project got better, the others fell behind. So I wrote the process down once, and new projects start from it. [frog-ui](/projects/frog-ui) adopted its setup and adapted its architecture guide."
+       "text": "A fast agent with no process ships fast mistakes. Through 2026 I kept adding the same guardrails to every project, and each time one got better, the others fell behind. So I wrote the process down once, and new projects start from it. [frog-ui](/projects/frog-ui) adopted its setup and adapted its architecture guide."
+      }
+     ]
+    },
+    {
+     "id": "the-architecture-it-teaches",
+     "title": "The architecture it teaches",
+     "blocks": [
+      {
+       "t": "p",
+       "text": "A mix of MVC, Atomic Design and some ideas from Angular, drawn here with [blocari-cms](/projects/blocari-cms), where it took shape."
+      },
+      {
+       "t": "ul",
+       "items": [
+        "**Folders are layers.** Each one has a role, and a folder only imports from the ones below it. The linter enforces it.",
+        "**The file name says the role,** so the agent knows which file to open when I ask for a change.",
+        "**Layers are roles, not mandatory folders.** In a small project, one file can do more than one job."
+       ]
+      },
+      {
+       "t": "p",
+       "text": "The bootstrap writes this map in `docs/ARCH.md`. What blocari-cms calls a controller, the kit calls a service."
+      }
+     ]
+    },
+    {
+     "id": "what-a-project-gets",
+     "title": "What a project gets",
+     "blocks": [
+      {
+       "t": "p",
+       "text": "The setup follows the size of the project. The interview settles whether it is S, M or L and which conditions apply, such as having a user interface, handling sensitive data or going to GitHub. A manifest of 44 rows then decides which of the kit's files the project receives, and no others."
+      },
+      {
+       "t": "table",
+       "head": [
+        "Size",
+        "Made for",
+        "Files before the conditions"
+       ],
+       "rows": [
+        [
+         "S",
+         "A solo tool, script, library or CLI",
+         "12"
+        ],
+        [
+         "M",
+         "A product with users",
+         "21"
+        ],
+        [
+         "L",
+         "A monorepo with several apps, or a team",
+         "24"
+        ]
+       ]
+      },
+      {
+       "t": "p",
+       "text": "The conditions bring more: a user interface, for example, adds the design doc and, at M and L, the accessibility and visual reviewers. The example on this page is an M: 21 files, plus 10 from its seven conditions."
       }
      ]
     },
@@ -1989,28 +2050,18 @@
      "blocks": [
       {
        "t": "p",
-       "text": "Work is cut into stages, each with a scope and an acceptance criterion. Every stage ends the same way:"
+       "text": "Work is cut into stages, each with a scope and an acceptance criterion. Every stage ends the same way: the agent plans and builds with the checks green, I try the result in the running app, the reviewers read the diff in parallel, the agent fixes and records, and I approve the commit; nothing is pushed unless I ask. Anything out of scope, or against a recorded decision, stops and asks me."
       },
       {
        "t": "ul",
        "items": [
-        "**Plan.** The agent reads the stage's docs and lists what it will touch. Anything out of scope, or against a recorded decision, stops and asks me.",
-        "**Build and check.** Layer by layer, with lint, types, tests and build green before the next layer.",
-        "**I validate.** Anything visual, I try in the running app first. Agents are weak at judging visual fidelity and I am weak at spotting an authorization hole in a diff, so each does the part it is good at.",
-        "**Reviewers in parallel.** Read-only specialists run over the diff at the same time, one lens each: security, performance, accessibility, docs, domain, visuals. They report; they never edit.",
-        "**Fix and record.** The agent fixes the confirmed findings, reruns the checks and records the verdicts, decisions and changelog in the same change.",
-        "**I approve the commit.** Nothing is pushed or merged unless I ask."
+        "**I validate first.** Agents are weak at judging visual fidelity and I am weak at spotting an authorization hole in a diff, so each does the part it is good at.",
+        "**Then the reviewers, all at once.** The kit has seven, read-only, one lens each: quality, security, performance, accessibility, docs, domain and visuals. A project gets the ones it needs. They report and never edit. Together they take about as long as the slowest one."
        ]
-      }
-     ]
-    },
-    {
-     "id": "the-same-loop-on-this-site",
-     "title": "The same loop, on this site",
-     "blocks": [
+      },
       {
        "t": "p",
-       "text": "This portfolio was redesigned this way. I chose the direction from a few drawn options. Each prototype round went to four critics in parallel (design, motion, a blind portfolio reviewer and my own design system's rubric), and every round came back to me before the next one. The copy went through the same kind of pipeline, checked against facts I had locked before a word reached the page."
+       "text": "This portfolio was redesigned in the same loop: prototype rounds went to three or four critics in parallel and came back to me before the next one."
       }
      ]
     },
@@ -2024,31 +2075,27 @@
       },
       {
        "t": "p",
-       "text": "A small root file points to the architecture map, which points to docs per area, which point to the code. The agent reads only the step it needs, instead of loading everything into context."
-      },
-      {
-       "t": "h3",
-       "text": "Specialists in parallel beat one generalist"
+       "text": "A small root file points to the architecture map, which points to docs per area, which point to the code. The first steps load in every session, and the agent goes down to an area doc or to the code only when the task needs it."
       },
       {
        "t": "p",
-       "text": "A focused reviewer with its own checklist finds more than one \"review everything\" prompt, and running them together costs the same wall time as one. Each has a fixed report contract, so the findings can be triaged the same way every time."
+       "text": "Most docs have a ceiling. Every session loads the root file (60 lines at most), the architecture (about 150) and the rules (40), and a project with a user interface also loads the design doc (150). All of it has to fit in about 30 KB. A doc per area, about 150 lines, loads only when the agent opens files of that area. The code comes last."
       },
       {
        "t": "h3",
-       "text": "One source of truth per fact"
+       "text": "One source of truth, measured"
       },
       {
        "t": "p",
-       "text": "Every fact lives in one place, and docs change in the same commit as the code they describe. A docs check runs in CI."
+       "text": "Every fact lives in one place, and docs change in the same commit as the code they describe. The same goes for budgets: each target sits next to its measured value and gets measured again at every stage. [frog-ui](/projects/frog-ui) and [frog-devland](/projects/frog-devland) follow this, with size and memory checked against real numbers."
       },
       {
        "t": "h3",
-       "text": "Budgets that are measured, not wished for"
+       "text": "Fixed rules run as shell tools"
       },
       {
        "t": "p",
-       "text": "Each target sits next to its measured value and gets measured again at every stage. [frog-ui](/projects/frog-ui) and [frog-devland](/projects/frog-devland) follow this, with size and memory budgets checked against real numbers."
+       "text": "What needs no judgment is a shell script, so the result does not depend on the agent's judgment. `make-settings.sh` generates the agent's permissions from the exact commands it may run, and refuses the ones that deploy, push, commit or delete. `verify.sh` checks the finished project and fails on a leftover placeholder, a hook that does not exist or a root file over 60 lines. `stamp.sh` and `upgrade-plan.sh` take care of versions."
       },
       {
        "t": "h3",
@@ -2061,12 +2108,16 @@
      ]
     },
     {
-     "id": "install",
-     "title": "Install",
+     "id": "when-the-kit-changes",
+     "title": "When the kit changes",
      "blocks": [
       {
        "t": "p",
-       "text": "In Claude Code, run `/plugin marketplace add niloodev/tadpole-kit` and then `/plugin install tadpole-kit@niloodev`. In other agents, `npx skills add niloodev/tadpole-kit`."
+       "text": "A project should be able to move to a newer kit without losing its own edits. So each one keeps a stamp, `.tadpole-kit.stamp`, with the kit version and a hash of what every generated file was when it was written. The upgrade compares that stamp with the installed kit and prints a plan, one action per file, before anything changes."
+      },
+      {
+       "t": "p",
+       "text": "When a template did not change, its file stays as it is. When it did, a file nobody edited is refreshed, and a file the project edited changes only after I see the diff and agree. A file the project deleted does not come back. A file the project created on its own is never overwritten. The work happens on a branch, and the project's checks run again before the commit."
       }
      ]
     },
@@ -2080,21 +2131,8 @@
         "**2022: no agent at all.** Early repos, where the README template and the \"one sentence, then the stack\" description I still use were born.",
         "**June 2026: the first agent file.** blocari-cms, vee and this portfolio: ad hoc permissions, then a committed `AGENTS.md`.",
         "**November 2026: the human gate.** Three reviewers and agent memory, and \"I validate, then the agents\" became an explicit rule.",
-        "**December 2026: gates in code.** magista-rpg got a hook that blocks until review; frog-devland, four parallel reviewers, measured budgets and releases cut from tags."
-       ]
-      }
-     ]
-    },
-    {
-     "id": "by-the-numbers",
-     "title": "By the numbers",
-     "blocks": [
-      {
-       "t": "ul",
-       "items": [
-        "**15 chapters**, about 4,500 lines.",
-        "**43 template files**, including **7 reviewer subagents**, 5 skills, 2 hooks and 2 CI workflows.",
-        "**5 one-page checklists**."
+        "**December 2026: gates in code.** magista-rpg got a hook that blocks until review; frog-devland, four parallel reviewers, measured budgets and releases cut from tags.",
+        "**December 30, 2026: version 1.0.0.** The handbook became installable, as three skills."
        ]
       }
      ]
@@ -2105,7 +2143,44 @@
      "blocks": [
       {
        "t": "p",
-       "text": "Markdown · templates for `AGENTS.md`, `CLAUDE.md`, subagents, skills, hooks and `settings.json` · shell · GitHub Actions"
+       "text": "Markdown · Claude Code plugin · templates for `AGENTS.md`, `CLAUDE.md`, subagents, skills and hooks · shell tools · GitHub Actions"
+      }
+     ]
+    },
+    {
+     "id": "install",
+     "title": "Install",
+     "blocks": [
+      {
+       "t": "p",
+       "text": "Install the kit"
+      },
+      {
+       "t": "code",
+       "lang": "text",
+       "file": "Claude Code",
+       "text": "/plugin marketplace add niloodev/tadpole-kit\n/plugin install tadpole-kit@niloodev"
+      },
+      {
+       "t": "code",
+       "lang": "text",
+       "file": "Other agents",
+       "text": "npx skills add niloodev/tadpole-kit"
+      },
+      {
+       "t": "p",
+       "text": "Open the project folder and ask"
+      },
+      {
+       "t": "ul",
+       "items": [
+        "**New project:** `bootstrap this project`",
+        "**Project that already exists:** `retrofit this project with tadpole-kit`"
+       ]
+      },
+      {
+       "t": "p",
+       "text": "3 skills, 15 chapters, 43 templates and 4 shell tools, in a manifest of 44 rows and 19 conditions."
       }
      ]
     },
@@ -2126,7 +2201,7 @@
     }
    ],
    "lastmod": "2026-12-30",
-   "md": "# tadpole-kit: how I work with AI agents, written down\n\ntadpole-kit is the way I build software with AI coding agents, every day, written down as a stack-agnostic handbook. The rule underneath is simple: **I decide and validate, agents build and review.** Every stage of a project closes the same way: checks green, my validation in the running app, then specialist reviewers in parallel before anything is committed. It ships with ready-to-copy templates for Claude Code or any agent that reads `AGENTS.md`. MIT license.\n\n[GitHub](https://github.com/niloodev/tadpole-kit)\n\nBy Ezequiel Nilo (niloodev). Formerly bootstrap-architecture-atomic.\n\n## Why it exists\n\nAgents write code fast, and that is the risk: a fast agent with no process ships fast mistakes. Through 2026 I kept adding the same guardrails to every project: a short root file for the agent, a map of the architecture, a gate that waits for me before review, reviewer agents with a fixed report. Each time one project got better, the others fell behind. So I wrote the process down once, and new projects start from it. [frog-ui](/projects/frog-ui) adopted its setup and adapted its architecture guide.\n\n## How a stage closes\n\nWork is cut into stages, each with a scope and an acceptance criterion. Every stage ends the same way:\n\n- **Plan.** The agent reads the stage's docs and lists what it will touch. Anything out of scope, or against a recorded decision, stops and asks me.\n- **Build and check.** Layer by layer, with lint, types, tests and build green before the next layer.\n- **I validate.** Anything visual, I try in the running app first. Agents are weak at judging visual fidelity and I am weak at spotting an authorization hole in a diff, so each does the part it is good at.\n- **Reviewers in parallel.** Read-only specialists run over the diff at the same time, one lens each: security, performance, accessibility, docs, domain, visuals. They report; they never edit.\n- **Fix and record.** The agent fixes the confirmed findings, reruns the checks and records the verdicts, decisions and changelog in the same change.\n- **I approve the commit.** Nothing is pushed or merged unless I ask.\n\n## The same loop, on this site\n\nThis portfolio was redesigned this way. I chose the direction from a few drawn options. Each prototype round went to four critics in parallel (design, motion, a blind portfolio reviewer and my own design system's rubric), and every round came back to me before the next one. The copy went through the same kind of pipeline, checked against facts I had locked before a word reached the page.\n\n## Technical decisions\n\n### Docs as a ladder of context\nA small root file points to the architecture map, which points to docs per area, which point to the code. The agent reads only the step it needs, instead of loading everything into context.\n\n### Specialists in parallel beat one generalist\nA focused reviewer with its own checklist finds more than one \"review everything\" prompt, and running them together costs the same wall time as one. Each has a fixed report contract, so the findings can be triaged the same way every time.\n\n### One source of truth per fact\nEvery fact lives in one place, and docs change in the same commit as the code they describe. A docs check runs in CI.\n\n### Budgets that are measured, not wished for\nEach target sits next to its measured value and gets measured again at every stage. [frog-ui](/projects/frog-ui) and [frog-devland](/projects/frog-devland) follow this, with size and memory budgets checked against real numbers.\n\n### Three skills, one install\nSince version 1.0.0 the kit installs as a Claude Code plugin, or with `npx skills add` in other agents. `bootstrap-project` runs the whole thing as an interview, then adapts, generates and verifies, with a retrofit mode for projects that already exist. `tadpole-handbook` looks up a single practice, and `upgrade-project` moves a project to a newer version of the kit.\n\n## Install\n\nIn Claude Code, run `/plugin marketplace add niloodev/tadpole-kit` and then `/plugin install tadpole-kit@niloodev`. In other agents, `npx skills add niloodev/tadpole-kit`.\n\n## How it matured\n\n- **2022: no agent at all.** Early repos, where the README template and the \"one sentence, then the stack\" description I still use were born.\n- **June 2026: the first agent file.** blocari-cms, vee and this portfolio: ad hoc permissions, then a committed `AGENTS.md`.\n- **November 2026: the human gate.** Three reviewers and agent memory, and \"I validate, then the agents\" became an explicit rule.\n- **December 2026: gates in code.** magista-rpg got a hook that blocks until review; frog-devland, four parallel reviewers, measured budgets and releases cut from tags.\n\n## By the numbers\n\n- **15 chapters**, about 4,500 lines.\n- **43 template files**, including **7 reviewer subagents**, 5 skills, 2 hooks and 2 CI workflows.\n- **5 one-page checklists**.\n\n## Stack\n\nMarkdown · templates for `AGENTS.md`, `CLAUDE.md`, subagents, skills, hooks and `settings.json` · shell · GitHub Actions\n\n## Related\n\n- [How I teach my code architecture to AI agents](/notes/tadpole-kit): the article about where the kit came from.\n- [Onofre: an AI sales agent with human approval](/work/onofre-ai-sales-agent): the same idea in production, where a person approves every action that matters.\n- [frog-ui](/projects/frog-ui): a design system built with this setup.\n- [blocari-cms](/projects/blocari-cms): where the Atomic Design file pattern came from."
+   "md": "# tadpole-kit: how I work with AI agents, written down\n\ntadpole-kit is the way I build software with AI coding agents, written down as a stack-agnostic handbook that installs as three skills. The rule: **I decide and validate, agents build and review.** A bootstrap starts with an interview and ends with the checks green and the first commit made. It works with Claude Code or any agent that reads `AGENTS.md`. MIT license.\n\n[Install](#install) · [Read the article](/notes/tadpole-kit) · [GitHub](https://github.com/niloodev/tadpole-kit)\n\nBy Ezequiel Nilo (niloodev). Formerly bootstrap-architecture-atomic.\n\n## Why it exists\n\nA fast agent with no process ships fast mistakes. Through 2026 I kept adding the same guardrails to every project, and each time one got better, the others fell behind. So I wrote the process down once, and new projects start from it. [frog-ui](/projects/frog-ui) adopted its setup and adapted its architecture guide.\n\n## The architecture it teaches\n\nA mix of MVC, Atomic Design and some ideas from Angular, drawn here with [blocari-cms](/projects/blocari-cms), where it took shape.\n\n- **Folders are layers.** Each one has a role, and a folder only imports from the ones below it. The linter enforces it.\n- **The file name says the role,** so the agent knows which file to open when I ask for a change.\n- **Layers are roles, not mandatory folders.** In a small project, one file can do more than one job.\n\nThe bootstrap writes this map in `docs/ARCH.md`. What blocari-cms calls a controller, the kit calls a service.\n\n## What a project gets\n\nThe setup follows the size of the project. The interview settles whether it is S, M or L and which conditions apply, such as having a user interface, handling sensitive data or going to GitHub. A manifest of 44 rows then decides which of the kit's files the project receives, and no others.\n\n| Size | Made for | Files before the conditions |\n|---|---|---|\n| S | A solo tool, script, library or CLI | 12 |\n| M | A product with users | 21 |\n| L | A monorepo with several apps, or a team | 24 |\n\nThe conditions bring more: a user interface, for example, adds the design doc and, at M and L, the accessibility and visual reviewers. The example on this page is an M: 21 files, plus 10 from its seven conditions.\n\n## How a stage closes\n\nWork is cut into stages, each with a scope and an acceptance criterion. Every stage ends the same way: the agent plans and builds with the checks green, I try the result in the running app, the reviewers read the diff in parallel, the agent fixes and records, and I approve the commit; nothing is pushed unless I ask. Anything out of scope, or against a recorded decision, stops and asks me.\n\n- **I validate first.** Agents are weak at judging visual fidelity and I am weak at spotting an authorization hole in a diff, so each does the part it is good at.\n- **Then the reviewers, all at once.** The kit has seven, read-only, one lens each: quality, security, performance, accessibility, docs, domain and visuals. A project gets the ones it needs. They report and never edit. Together they take about as long as the slowest one.\n\nThis portfolio was redesigned in the same loop: prototype rounds went to three or four critics in parallel and came back to me before the next one.\n\n## Technical decisions\n\n### Docs as a ladder of context\nA small root file points to the architecture map, which points to docs per area, which point to the code. The first steps load in every session, and the agent goes down to an area doc or to the code only when the task needs it.\n\nMost docs have a ceiling. Every session loads the root file (60 lines at most), the architecture (about 150) and the rules (40), and a project with a user interface also loads the design doc (150). All of it has to fit in about 30 KB. A doc per area, about 150 lines, loads only when the agent opens files of that area. The code comes last.\n\n### One source of truth, measured\nEvery fact lives in one place, and docs change in the same commit as the code they describe. The same goes for budgets: each target sits next to its measured value and gets measured again at every stage. [frog-ui](/projects/frog-ui) and [frog-devland](/projects/frog-devland) follow this, with size and memory checked against real numbers.\n\n### Fixed rules run as shell tools\nWhat needs no judgment is a shell script, so the result does not depend on the agent's judgment. `make-settings.sh` generates the agent's permissions from the exact commands it may run, and refuses the ones that deploy, push, commit or delete. `verify.sh` checks the finished project and fails on a leftover placeholder, a hook that does not exist or a root file over 60 lines. `stamp.sh` and `upgrade-plan.sh` take care of versions.\n\n### Three skills, one install\nSince version 1.0.0 the kit installs as a Claude Code plugin, or with `npx skills add` in other agents. `bootstrap-project` runs the whole thing as an interview, then adapts, generates and verifies, with a retrofit mode for projects that already exist. `tadpole-handbook` looks up a single practice, and `upgrade-project` moves a project to a newer version of the kit.\n\n## When the kit changes\n\nA project should be able to move to a newer kit without losing its own edits. So each one keeps a stamp, `.tadpole-kit.stamp`, with the kit version and a hash of what every generated file was when it was written. The upgrade compares that stamp with the installed kit and prints a plan, one action per file, before anything changes.\n\nWhen a template did not change, its file stays as it is. When it did, a file nobody edited is refreshed, and a file the project edited changes only after I see the diff and agree. A file the project deleted does not come back. A file the project created on its own is never overwritten. The work happens on a branch, and the project's checks run again before the commit.\n\n## How it matured\n\n- **2022: no agent at all.** Early repos, where the README template and the \"one sentence, then the stack\" description I still use were born.\n- **June 2026: the first agent file.** blocari-cms, vee and this portfolio: ad hoc permissions, then a committed `AGENTS.md`.\n- **November 2026: the human gate.** Three reviewers and agent memory, and \"I validate, then the agents\" became an explicit rule.\n- **December 2026: gates in code.** magista-rpg got a hook that blocks until review; frog-devland, four parallel reviewers, measured budgets and releases cut from tags.\n- **December 30, 2026: version 1.0.0.** The handbook became installable, as three skills.\n\n## Stack\n\nMarkdown · Claude Code plugin · templates for `AGENTS.md`, `CLAUDE.md`, subagents, skills and hooks · shell tools · GitHub Actions\n\n## Install\n\nInstall the kit\n\n```text Claude Code\n/plugin marketplace add niloodev/tadpole-kit\n/plugin install tadpole-kit@niloodev\n```\n\n```text Other agents\nnpx skills add niloodev/tadpole-kit\n```\n\nOpen the project folder and ask\n\n- **New project:** `bootstrap this project`\n- **Project that already exists:** `retrofit this project with tadpole-kit`\n\n3 skills, 15 chapters, 43 templates and 4 shell tools, in a manifest of 44 rows and 19 conditions.\n\n## Related\n\n- [How I teach my code architecture to AI agents](/notes/tadpole-kit): the article about where the kit came from.\n- [Onofre: an AI sales agent with human approval](/work/onofre-ai-sales-agent): the same idea in production, where a person approves every action that matters.\n- [frog-ui](/projects/frog-ui): a design system built with this setup.\n- [blocari-cms](/projects/blocari-cms): where the Atomic Design file pattern came from."
   },
   "/projects/vee": {
    "slug": "/projects/vee",
@@ -4315,11 +4390,11 @@
    "intro": [
     {
      "t": "p",
-     "text": "O tadpole-kit é o jeito como eu construo software com agentes de IA de programação, todo dia, escrito como um handbook independente de stack. A regra por baixo é simples: **eu decido e valido, os agentes constroem e revisam.** Toda etapa de um projeto fecha do mesmo jeito: checagens verdes, a minha validação no app rodando e, depois, revisores especialistas em paralelo antes de qualquer commit. Vem com templates prontos para copiar, para o Claude Code ou qualquer agente que leia `AGENTS.md`. Licença MIT."
+     "text": "O tadpole-kit é o meu jeito de construir software com agentes de IA, reunido em um handbook independente de stack que se instala como três skills. A regra: **eu decido e valido, os agentes constroem e revisam.** Um bootstrap começa com uma entrevista e termina com as checagens verdes e o primeiro commit feito. Funciona com o Claude Code ou qualquer agente que leia `AGENTS.md`. Licença MIT."
     },
     {
      "t": "p",
-     "text": "[GitHub](https://github.com/niloodev/tadpole-kit)"
+     "text": "[Instalar](#instalar) · [Ler o artigo](/pt/notes/tadpole-kit) · [GitHub](https://github.com/niloodev/tadpole-kit)"
     },
     {
      "t": "p",
@@ -4333,7 +4408,68 @@
      "blocks": [
       {
        "t": "p",
-       "text": "Agentes escrevem código rápido, e esse é o risco: um agente rápido sem processo entrega erros rápido. Ao longo de 2026 eu fui colocando as mesmas proteções em todo projeto: um arquivo raiz curto para o agente, um mapa da arquitetura, um portão que espera por mim antes da revisão, agentes revisores com um relatório fixo. Toda vez que um projeto melhorava, os outros ficavam para trás. Então escrevi o processo uma vez só, e os projetos novos começam dele. O [frog-ui](/pt/projects/frog-ui) adotou o setup e adaptou o guia de arquitetura."
+       "text": "Um agente rápido sem processo entrega erros rápido. Ao longo de 2026 eu fui colocando as mesmas proteções em todo projeto e, toda vez que um melhorava, os outros ficavam para trás. Então escrevi o processo uma vez só, e os projetos novos começam dele. O [frog-ui](/pt/projects/frog-ui) adotou o setup e adaptou o guia de arquitetura."
+      }
+     ]
+    },
+    {
+     "id": "a-arquitetura-que-ele-ensina",
+     "title": "A arquitetura que ele ensina",
+     "blocks": [
+      {
+       "t": "p",
+       "text": "Uma mistura de MVC, Atomic Design e algumas ideias do Angular, mostrada aqui no [blocari-cms](/pt/projects/blocari-cms), onde ela tomou forma."
+      },
+      {
+       "t": "ul",
+       "items": [
+        "**Pastas são camadas.** Cada uma tem um papel, e uma pasta só importa das que estão abaixo dela. O linter garante isso.",
+        "**O nome do arquivo diz o papel,** então o agente sabe qual abrir quando eu peço uma mudança.",
+        "**Camada é papel, não pasta obrigatória.** Num projeto pequeno, um arquivo pode fazer mais de uma função."
+       ]
+      },
+      {
+       "t": "p",
+       "text": "O bootstrap escreve esse mapa em `docs/ARCH.md`. O que no blocari-cms é controller, no kit é service."
+      }
+     ]
+    },
+    {
+     "id": "o-que-um-projeto-ganha",
+     "title": "O que um projeto ganha",
+     "blocks": [
+      {
+       "t": "p",
+       "text": "O setup acompanha o tamanho do projeto. A entrevista define se ele é S, M ou L e quais condições valem, como ter interface, lidar com dados sensíveis ou ir para o GitHub. Um manifest de 44 linhas decide quais arquivos do kit o projeto recebe, e nenhum a mais."
+      },
+      {
+       "t": "table",
+       "head": [
+        "Tamanho",
+        "Para quê",
+        "Arquivos antes das condições"
+       ],
+       "rows": [
+        [
+         "S",
+         "Ferramenta solo, script, biblioteca ou CLI",
+         "12"
+        ],
+        [
+         "M",
+         "Produto com usuários",
+         "21"
+        ],
+        [
+         "L",
+         "Monorepo com vários apps, ou um time",
+         "24"
+        ]
+       ]
+      },
+      {
+       "t": "p",
+       "text": "As condições trazem mais: uma interface, por exemplo, acrescenta a doc de design e, em M e L, os revisores de acessibilidade e visual. O exemplo desta página é um M: 21 arquivos, mais 10 de sete condições."
       }
      ]
     },
@@ -4343,28 +4479,18 @@
      "blocks": [
       {
        "t": "p",
-       "text": "O trabalho é dividido em etapas, cada uma com escopo e critério de aceite. Toda etapa termina do mesmo jeito:"
+       "text": "O trabalho é dividido em etapas, cada uma com escopo e critério de aceite. Toda etapa termina do mesmo jeito: o agente planeja e constrói com as checagens verdes, eu testo o resultado no app rodando, os revisores leem o diff em paralelo, o agente corrige e registra, e eu aprovo o commit; nada vai para push sem eu pedir. Se algo foge do escopo ou contraria uma decisão registrada, ele para e me pergunta."
       },
       {
        "t": "ul",
        "items": [
-        "**Planejar.** O agente lê as docs da etapa e lista o que vai mexer. Qualquer coisa fora do escopo, ou contra uma decisão registrada, para e me pergunta.",
-        "**Construir e checar.** Camada por camada, com lint, tipos, testes e build verdes antes da próxima.",
-        "**Eu valido.** Tudo que é visual, eu testo primeiro no app rodando. Agentes são fracos para julgar fidelidade visual e eu sou fraco para achar uma falha de autorização num diff, então cada um faz a parte em que é bom.",
-        "**Revisores em paralelo.** Especialistas só de leitura rodam sobre o diff ao mesmo tempo, cada um com uma lente: segurança, performance, acessibilidade, docs, domínio, visual. Eles relatam; nunca editam.",
-        "**Corrigir e registrar.** O agente corrige os achados confirmados, roda as checagens de novo e registra os veredictos, as decisões e o changelog na mesma mudança.",
-        "**Eu aprovo o commit.** Nada vai para push ou merge sem eu pedir."
+        "**Eu valido primeiro.** Agentes são ruins em julgar fidelidade visual e eu sou ruim em achar uma falha de autorização num diff, então cada um faz a parte em que é bom.",
+        "**Depois os revisores, todos juntos.** O kit tem sete, só de leitura, cada um com uma lente: qualidade, segurança, performance, acessibilidade, docs, domínio e visual. O projeto recebe os que precisa. Eles relatam e nunca editam. Juntos, levam mais ou menos o tempo do mais lento."
        ]
-      }
-     ]
-    },
-    {
-     "id": "o-mesmo-ciclo-neste-site",
-     "title": "O mesmo ciclo, neste site",
-     "blocks": [
+      },
       {
        "t": "p",
-       "text": "Este portfólio foi redesenhado assim. Eu escolhi a direção entre algumas opções desenhadas. Cada rodada do protótipo passou por quatro críticos em paralelo (design, movimento, um revisor de portfólio às cegas e a régua do meu próprio design system), e toda rodada voltou para mim antes da próxima. O texto passou pelo mesmo tipo de pipeline, conferido contra fatos que eu tinha travado antes de qualquer palavra chegar à página."
+       "text": "Este portfólio foi redesenhado no mesmo ciclo: as rodadas do protótipo passaram por três ou quatro críticos em paralelo e voltaram para mim antes da próxima."
       }
      ]
     },
@@ -4378,31 +4504,27 @@
       },
       {
        "t": "p",
-       "text": "Um arquivo raiz pequeno aponta para o mapa de arquitetura, que aponta para docs por área, que apontam para o código. O agente lê só o degrau de que precisa, em vez de carregar tudo no contexto."
-      },
-      {
-       "t": "h3",
-       "text": "Especialistas em paralelo rendem mais que um generalista"
+       "text": "Um arquivo raiz pequeno aponta para o mapa de arquitetura, que aponta para docs por área, que apontam para o código. Os primeiros degraus carregam em toda sessão, e o agente só desce até a doc de uma área ou até o código quando a tarefa pede."
       },
       {
        "t": "p",
-       "text": "Um revisor focado, com o próprio checklist, acha mais do que um único prompt de \"revise tudo\", e rodar todos juntos custa o mesmo tempo que um. Cada um tem um contrato fixo de relatório, então os achados são triados do mesmo jeito toda vez."
+       "text": "Quase toda doc tem um teto. Toda sessão carrega o arquivo raiz (no máximo 60 linhas), a arquitetura (cerca de 150) e as regras (40), e um projeto com interface carrega também a doc de design (150). Tudo isso precisa caber em cerca de 30 KB. A doc de uma área (cerca de 150) só carrega quando o agente abre arquivos dela. O código vem por último."
       },
       {
        "t": "h3",
-       "text": "Uma fonte de verdade por fato"
+       "text": "Uma fonte de verdade, e medida"
       },
       {
        "t": "p",
-       "text": "Cada fato mora num lugar só, e a doc muda no mesmo commit do código que ela descreve. Uma checagem de docs roda no CI."
+       "text": "Cada fato mora num lugar só, e a doc muda no mesmo commit do código que ela descreve. Com os limites é igual: cada meta fica ao lado do valor medido e é medida de novo a cada etapa. O [frog-ui](/pt/projects/frog-ui) e o [frog-devland](/pt/projects/frog-devland) seguem isso, com tamanho e memória conferidos contra números reais."
       },
       {
        "t": "h3",
-       "text": "Limites medidos, não só desejados"
+       "text": "Regra fixa roda em ferramenta de shell"
       },
       {
        "t": "p",
-       "text": "Cada meta fica ao lado do valor medido e é medida de novo a cada etapa. O [frog-ui](/pt/projects/frog-ui) e o [frog-devland](/pt/projects/frog-devland) seguem isso, com limites de tamanho e de memória conferidos contra números reais."
+       "text": "O que não pede julgamento é um script em shell, então o resultado não depende do julgamento do agente. O `make-settings.sh` gera as permissões do agente a partir dos comandos exatos que ele pode rodar, e recusa os que fazem deploy, push, commit ou exclusão. O `verify.sh` confere o projeto pronto e reprova um placeholder esquecido, um hook que não existe ou um arquivo raiz com mais de 60 linhas. O `stamp.sh` e o `upgrade-plan.sh` cuidam das versões."
       },
       {
        "t": "h3",
@@ -4415,12 +4537,16 @@
      ]
     },
     {
-     "id": "instalar",
-     "title": "Instalar",
+     "id": "quando-o-kit-muda",
+     "title": "Quando o kit muda",
      "blocks": [
       {
        "t": "p",
-       "text": "No Claude Code, rode `/plugin marketplace add niloodev/tadpole-kit` e depois `/plugin install tadpole-kit@niloodev`. Em outros agentes, `npx skills add niloodev/tadpole-kit`."
+       "text": "Um projeto precisa conseguir migrar para um kit mais novo sem perder o que foi editado nele. Por isso cada um guarda um carimbo, o `.tadpole-kit.stamp`, com a versão do kit e o hash original de cada arquivo gerado. O upgrade compara esse carimbo com o kit instalado e mostra um plano, com uma ação por arquivo, antes de mudar qualquer coisa."
+      },
+      {
+       "t": "p",
+       "text": "Quando o template não mudou, o arquivo fica como está. Quando mudou, um arquivo que ninguém editou é atualizado, e um arquivo que o projeto editou só muda depois que eu vejo o diff e concordo. Um arquivo que o projeto apagou não volta. Um arquivo que o projeto criou por conta própria nunca é sobrescrito. O trabalho acontece numa branch, e as checagens do projeto rodam de novo antes do commit."
       }
      ]
     },
@@ -4434,21 +4560,8 @@
         "**2022: nenhum agente.** Os primeiros repositórios, onde nasceram o template de README e a descrição \"uma frase, depois a stack\" que eu uso até hoje.",
         "**Junho de 2026: o primeiro arquivo de agente.** blocari-cms, vee e este portfólio: permissões avulsas, depois um `AGENTS.md` versionado.",
         "**Novembro de 2026: o portão humano.** Três revisores e memória do agente, e \"eu valido, depois os agentes\" virou regra explícita.",
-        "**Dezembro de 2026: portões no código.** O magista-rpg ganhou um hook que bloqueia até a revisão; o frog-devland, quatro revisores em paralelo, limites medidos e releases saindo de tags."
-       ]
-      }
-     ]
-    },
-    {
-     "id": "em-numeros",
-     "title": "Em números",
-     "blocks": [
-      {
-       "t": "ul",
-       "items": [
-        "**15 capítulos**, cerca de 4.500 linhas.",
-        "**43 arquivos de template**, incluindo **7 subagentes revisores**, 5 skills, 2 hooks e 2 workflows de CI.",
-        "**5 checklists** de uma página."
+        "**Dezembro de 2026: portões no código.** O magista-rpg ganhou um hook que bloqueia até a revisão; o frog-devland, quatro revisores, limites medidos e releases por tag.",
+        "**30 de dezembro de 2026: versão 1.0.0.** O handbook virou instalável, em três skills."
        ]
       }
      ]
@@ -4459,7 +4572,44 @@
      "blocks": [
       {
        "t": "p",
-       "text": "Markdown · templates de `AGENTS.md`, `CLAUDE.md`, subagentes, skills, hooks e `settings.json` · shell · GitHub Actions"
+       "text": "Markdown · plugin do Claude Code · templates de `AGENTS.md`, `CLAUDE.md`, subagentes, skills e hooks · ferramentas em shell · GitHub Actions"
+      }
+     ]
+    },
+    {
+     "id": "instalar",
+     "title": "Instalar",
+     "blocks": [
+      {
+       "t": "p",
+       "text": "Instale o kit"
+      },
+      {
+       "t": "code",
+       "lang": "text",
+       "file": "Claude Code",
+       "text": "/plugin marketplace add niloodev/tadpole-kit\n/plugin install tadpole-kit@niloodev"
+      },
+      {
+       "t": "code",
+       "lang": "text",
+       "file": "Outros agentes",
+       "text": "npx skills add niloodev/tadpole-kit"
+      },
+      {
+       "t": "p",
+       "text": "Abra a pasta do projeto e peça"
+      },
+      {
+       "t": "ul",
+       "items": [
+        "**Projeto novo:** `bootstrap this project`",
+        "**Projeto que já existe:** `retrofit this project with tadpole-kit`"
+       ]
+      },
+      {
+       "t": "p",
+       "text": "3 skills, 15 capítulos, 43 templates e 4 ferramentas em shell, num manifest de 44 linhas e 19 condições."
       }
      ]
     },
@@ -4480,7 +4630,7 @@
     }
    ],
    "lastmod": "2026-12-30",
-   "md": "# tadpole-kit: como eu trabalho com agentes de IA, escrito\n\nO tadpole-kit é o jeito como eu construo software com agentes de IA de programação, todo dia, escrito como um handbook independente de stack. A regra por baixo é simples: **eu decido e valido, os agentes constroem e revisam.** Toda etapa de um projeto fecha do mesmo jeito: checagens verdes, a minha validação no app rodando e, depois, revisores especialistas em paralelo antes de qualquer commit. Vem com templates prontos para copiar, para o Claude Code ou qualquer agente que leia `AGENTS.md`. Licença MIT.\n\n[GitHub](https://github.com/niloodev/tadpole-kit)\n\nPor Ezequiel Nilo (niloodev). Antes se chamava bootstrap-architecture-atomic.\n\n## Por que existe\n\nAgentes escrevem código rápido, e esse é o risco: um agente rápido sem processo entrega erros rápido. Ao longo de 2026 eu fui colocando as mesmas proteções em todo projeto: um arquivo raiz curto para o agente, um mapa da arquitetura, um portão que espera por mim antes da revisão, agentes revisores com um relatório fixo. Toda vez que um projeto melhorava, os outros ficavam para trás. Então escrevi o processo uma vez só, e os projetos novos começam dele. O [frog-ui](/pt/projects/frog-ui) adotou o setup e adaptou o guia de arquitetura.\n\n## Como uma etapa fecha\n\nO trabalho é dividido em etapas, cada uma com escopo e critério de aceite. Toda etapa termina do mesmo jeito:\n\n- **Planejar.** O agente lê as docs da etapa e lista o que vai mexer. Qualquer coisa fora do escopo, ou contra uma decisão registrada, para e me pergunta.\n- **Construir e checar.** Camada por camada, com lint, tipos, testes e build verdes antes da próxima.\n- **Eu valido.** Tudo que é visual, eu testo primeiro no app rodando. Agentes são fracos para julgar fidelidade visual e eu sou fraco para achar uma falha de autorização num diff, então cada um faz a parte em que é bom.\n- **Revisores em paralelo.** Especialistas só de leitura rodam sobre o diff ao mesmo tempo, cada um com uma lente: segurança, performance, acessibilidade, docs, domínio, visual. Eles relatam; nunca editam.\n- **Corrigir e registrar.** O agente corrige os achados confirmados, roda as checagens de novo e registra os veredictos, as decisões e o changelog na mesma mudança.\n- **Eu aprovo o commit.** Nada vai para push ou merge sem eu pedir.\n\n## O mesmo ciclo, neste site\n\nEste portfólio foi redesenhado assim. Eu escolhi a direção entre algumas opções desenhadas. Cada rodada do protótipo passou por quatro críticos em paralelo (design, movimento, um revisor de portfólio às cegas e a régua do meu próprio design system), e toda rodada voltou para mim antes da próxima. O texto passou pelo mesmo tipo de pipeline, conferido contra fatos que eu tinha travado antes de qualquer palavra chegar à página.\n\n## Decisões técnicas\n\n### Docs como uma escada de contexto\nUm arquivo raiz pequeno aponta para o mapa de arquitetura, que aponta para docs por área, que apontam para o código. O agente lê só o degrau de que precisa, em vez de carregar tudo no contexto.\n\n### Especialistas em paralelo rendem mais que um generalista\nUm revisor focado, com o próprio checklist, acha mais do que um único prompt de \"revise tudo\", e rodar todos juntos custa o mesmo tempo que um. Cada um tem um contrato fixo de relatório, então os achados são triados do mesmo jeito toda vez.\n\n### Uma fonte de verdade por fato\nCada fato mora num lugar só, e a doc muda no mesmo commit do código que ela descreve. Uma checagem de docs roda no CI.\n\n### Limites medidos, não só desejados\nCada meta fica ao lado do valor medido e é medida de novo a cada etapa. O [frog-ui](/pt/projects/frog-ui) e o [frog-devland](/pt/projects/frog-devland) seguem isso, com limites de tamanho e de memória conferidos contra números reais.\n\n### Três skills, uma instalação\nDesde a versão 1.0.0 o kit se instala como plugin do Claude Code, ou com `npx skills add` em outros agentes. A `bootstrap-project` conduz tudo como entrevista, depois adapta, gera e verifica, com um modo de retrofit para projetos que já existem. A `tadpole-handbook` consulta uma prática só, e a `upgrade-project` leva um projeto para uma versão mais nova do kit.\n\n## Instalar\n\nNo Claude Code, rode `/plugin marketplace add niloodev/tadpole-kit` e depois `/plugin install tadpole-kit@niloodev`. Em outros agentes, `npx skills add niloodev/tadpole-kit`.\n\n## Como amadureceu\n\n- **2022: nenhum agente.** Os primeiros repositórios, onde nasceram o template de README e a descrição \"uma frase, depois a stack\" que eu uso até hoje.\n- **Junho de 2026: o primeiro arquivo de agente.** blocari-cms, vee e este portfólio: permissões avulsas, depois um `AGENTS.md` versionado.\n- **Novembro de 2026: o portão humano.** Três revisores e memória do agente, e \"eu valido, depois os agentes\" virou regra explícita.\n- **Dezembro de 2026: portões no código.** O magista-rpg ganhou um hook que bloqueia até a revisão; o frog-devland, quatro revisores em paralelo, limites medidos e releases saindo de tags.\n\n## Em números\n\n- **15 capítulos**, cerca de 4.500 linhas.\n- **43 arquivos de template**, incluindo **7 subagentes revisores**, 5 skills, 2 hooks e 2 workflows de CI.\n- **5 checklists** de uma página.\n\n## Stack\n\nMarkdown · templates de `AGENTS.md`, `CLAUDE.md`, subagentes, skills, hooks e `settings.json` · shell · GitHub Actions\n\n## Relacionados\n\n- [Como ensino minha arquitetura de código para agentes de IA](/pt/notes/tadpole-kit): o artigo sobre de onde o kit veio.\n- [Onofre: um agente de vendas com aprovação humana](/pt/work/onofre-ai-sales-agent): a mesma ideia em produção, onde uma pessoa aprova toda ação que importa.\n- [frog-ui](/pt/projects/frog-ui): um design system construído com este setup.\n- [blocari-cms](/pt/projects/blocari-cms): de onde veio o padrão de arquivos do Atomic Design."
+   "md": "# tadpole-kit: como eu trabalho com agentes de IA, escrito\n\nO tadpole-kit é o meu jeito de construir software com agentes de IA, reunido em um handbook independente de stack que se instala como três skills. A regra: **eu decido e valido, os agentes constroem e revisam.** Um bootstrap começa com uma entrevista e termina com as checagens verdes e o primeiro commit feito. Funciona com o Claude Code ou qualquer agente que leia `AGENTS.md`. Licença MIT.\n\n[Instalar](#instalar) · [Ler o artigo](/pt/notes/tadpole-kit) · [GitHub](https://github.com/niloodev/tadpole-kit)\n\nPor Ezequiel Nilo (niloodev). Antes se chamava bootstrap-architecture-atomic.\n\n## Por que existe\n\nUm agente rápido sem processo entrega erros rápido. Ao longo de 2026 eu fui colocando as mesmas proteções em todo projeto e, toda vez que um melhorava, os outros ficavam para trás. Então escrevi o processo uma vez só, e os projetos novos começam dele. O [frog-ui](/pt/projects/frog-ui) adotou o setup e adaptou o guia de arquitetura.\n\n## A arquitetura que ele ensina\n\nUma mistura de MVC, Atomic Design e algumas ideias do Angular, mostrada aqui no [blocari-cms](/pt/projects/blocari-cms), onde ela tomou forma.\n\n- **Pastas são camadas.** Cada uma tem um papel, e uma pasta só importa das que estão abaixo dela. O linter garante isso.\n- **O nome do arquivo diz o papel,** então o agente sabe qual abrir quando eu peço uma mudança.\n- **Camada é papel, não pasta obrigatória.** Num projeto pequeno, um arquivo pode fazer mais de uma função.\n\nO bootstrap escreve esse mapa em `docs/ARCH.md`. O que no blocari-cms é controller, no kit é service.\n\n## O que um projeto ganha\n\nO setup acompanha o tamanho do projeto. A entrevista define se ele é S, M ou L e quais condições valem, como ter interface, lidar com dados sensíveis ou ir para o GitHub. Um manifest de 44 linhas decide quais arquivos do kit o projeto recebe, e nenhum a mais.\n\n| Tamanho | Para quê | Arquivos antes das condições |\n|---|---|---|\n| S | Ferramenta solo, script, biblioteca ou CLI | 12 |\n| M | Produto com usuários | 21 |\n| L | Monorepo com vários apps, ou um time | 24 |\n\nAs condições trazem mais: uma interface, por exemplo, acrescenta a doc de design e, em M e L, os revisores de acessibilidade e visual. O exemplo desta página é um M: 21 arquivos, mais 10 de sete condições.\n\n## Como uma etapa fecha\n\nO trabalho é dividido em etapas, cada uma com escopo e critério de aceite. Toda etapa termina do mesmo jeito: o agente planeja e constrói com as checagens verdes, eu testo o resultado no app rodando, os revisores leem o diff em paralelo, o agente corrige e registra, e eu aprovo o commit; nada vai para push sem eu pedir. Se algo foge do escopo ou contraria uma decisão registrada, ele para e me pergunta.\n\n- **Eu valido primeiro.** Agentes são ruins em julgar fidelidade visual e eu sou ruim em achar uma falha de autorização num diff, então cada um faz a parte em que é bom.\n- **Depois os revisores, todos juntos.** O kit tem sete, só de leitura, cada um com uma lente: qualidade, segurança, performance, acessibilidade, docs, domínio e visual. O projeto recebe os que precisa. Eles relatam e nunca editam. Juntos, levam mais ou menos o tempo do mais lento.\n\nEste portfólio foi redesenhado no mesmo ciclo: as rodadas do protótipo passaram por três ou quatro críticos em paralelo e voltaram para mim antes da próxima.\n\n## Decisões técnicas\n\n### Docs como uma escada de contexto\nUm arquivo raiz pequeno aponta para o mapa de arquitetura, que aponta para docs por área, que apontam para o código. Os primeiros degraus carregam em toda sessão, e o agente só desce até a doc de uma área ou até o código quando a tarefa pede.\n\nQuase toda doc tem um teto. Toda sessão carrega o arquivo raiz (no máximo 60 linhas), a arquitetura (cerca de 150) e as regras (40), e um projeto com interface carrega também a doc de design (150). Tudo isso precisa caber em cerca de 30 KB. A doc de uma área (cerca de 150) só carrega quando o agente abre arquivos dela. O código vem por último.\n\n### Uma fonte de verdade, e medida\nCada fato mora num lugar só, e a doc muda no mesmo commit do código que ela descreve. Com os limites é igual: cada meta fica ao lado do valor medido e é medida de novo a cada etapa. O [frog-ui](/pt/projects/frog-ui) e o [frog-devland](/pt/projects/frog-devland) seguem isso, com tamanho e memória conferidos contra números reais.\n\n### Regra fixa roda em ferramenta de shell\nO que não pede julgamento é um script em shell, então o resultado não depende do julgamento do agente. O `make-settings.sh` gera as permissões do agente a partir dos comandos exatos que ele pode rodar, e recusa os que fazem deploy, push, commit ou exclusão. O `verify.sh` confere o projeto pronto e reprova um placeholder esquecido, um hook que não existe ou um arquivo raiz com mais de 60 linhas. O `stamp.sh` e o `upgrade-plan.sh` cuidam das versões.\n\n### Três skills, uma instalação\nDesde a versão 1.0.0 o kit se instala como plugin do Claude Code, ou com `npx skills add` em outros agentes. A `bootstrap-project` conduz tudo como entrevista, depois adapta, gera e verifica, com um modo de retrofit para projetos que já existem. A `tadpole-handbook` consulta uma prática só, e a `upgrade-project` leva um projeto para uma versão mais nova do kit.\n\n## Quando o kit muda\n\nUm projeto precisa conseguir migrar para um kit mais novo sem perder o que foi editado nele. Por isso cada um guarda um carimbo, o `.tadpole-kit.stamp`, com a versão do kit e o hash original de cada arquivo gerado. O upgrade compara esse carimbo com o kit instalado e mostra um plano, com uma ação por arquivo, antes de mudar qualquer coisa.\n\nQuando o template não mudou, o arquivo fica como está. Quando mudou, um arquivo que ninguém editou é atualizado, e um arquivo que o projeto editou só muda depois que eu vejo o diff e concordo. Um arquivo que o projeto apagou não volta. Um arquivo que o projeto criou por conta própria nunca é sobrescrito. O trabalho acontece numa branch, e as checagens do projeto rodam de novo antes do commit.\n\n## Como amadureceu\n\n- **2022: nenhum agente.** Os primeiros repositórios, onde nasceram o template de README e a descrição \"uma frase, depois a stack\" que eu uso até hoje.\n- **Junho de 2026: o primeiro arquivo de agente.** blocari-cms, vee e este portfólio: permissões avulsas, depois um `AGENTS.md` versionado.\n- **Novembro de 2026: o portão humano.** Três revisores e memória do agente, e \"eu valido, depois os agentes\" virou regra explícita.\n- **Dezembro de 2026: portões no código.** O magista-rpg ganhou um hook que bloqueia até a revisão; o frog-devland, quatro revisores, limites medidos e releases por tag.\n- **30 de dezembro de 2026: versão 1.0.0.** O handbook virou instalável, em três skills.\n\n## Stack\n\nMarkdown · plugin do Claude Code · templates de `AGENTS.md`, `CLAUDE.md`, subagentes, skills e hooks · ferramentas em shell · GitHub Actions\n\n## Instalar\n\nInstale o kit\n\n```text Claude Code\n/plugin marketplace add niloodev/tadpole-kit\n/plugin install tadpole-kit@niloodev\n```\n\n```text Outros agentes\nnpx skills add niloodev/tadpole-kit\n```\n\nAbra a pasta do projeto e peça\n\n- **Projeto novo:** `bootstrap this project`\n- **Projeto que já existe:** `retrofit this project with tadpole-kit`\n\n3 skills, 15 capítulos, 43 templates e 4 ferramentas em shell, num manifest de 44 linhas e 19 condições.\n\n## Relacionados\n\n- [Como ensino minha arquitetura de código para agentes de IA](/pt/notes/tadpole-kit): o artigo sobre de onde o kit veio.\n- [Onofre: um agente de vendas com aprovação humana](/pt/work/onofre-ai-sales-agent): a mesma ideia em produção, onde uma pessoa aprova toda ação que importa.\n- [frog-ui](/pt/projects/frog-ui): um design system construído com este setup.\n- [blocari-cms](/pt/projects/blocari-cms): de onde veio o padrão de arquivos do Atomic Design."
   },
   "/pt/projects/vee": {
    "slug": "/pt/projects/vee",
@@ -8798,29 +8948,399 @@
   ],
   "/projects/tadpole-kit": [
    {
-    "at": "how-a-stage-closes",
-    "kind": "flow",
-    "file": "stage.svg",
-    "source": "Every stage ends the same way: Plan... Build and check... I validate... Reviewers in parallel... Fix and record... I approve the commit.",
+    "at": "top",
+    "kind": "session",
+    "file": "bootstrap.log",
+    "source": "A bootstrap starts with an interview and ends with the checks green and the first commit made.",
+    "version": "tadpole-kit 1.0.0",
+    "captured": "2026-12-30",
     "caption": {
-     "en": "I decide and validate; agents build and review. Two gates are mine.",
-     "pt": "Eu decido e valido; os agentes constroem e revisam. Dois portões são meus."
+     "en": "Excerpt of a real session on an example project, a reading list for a book club. The interview was answered in the request. 31 of the 52 files came from the kit.",
+     "pt": "Trecho de uma sessão real num projeto de exemplo, a lista de leitura de um clube do livro. A entrevista foi respondida no pedido. 31 dos 52 arquivos vieram do kit."
+    },
+    "lines": [
+     {
+      "kind": "command",
+      "text": "Bootstrap this empty folder as a new project."
+     },
+     {
+      "kind": "dim",
+      "text": "$ npm test"
+     },
+     {
+      "kind": "output",
+      "text": "Tests  1 passed (1)"
+     },
+     {
+      "kind": "dim",
+      "text": "$ bash kit/tools/stamp.sh seal ."
+     },
+     {
+      "kind": "output",
+      "text": "stamp: sealed 31 file(s) at kit 1.0.0"
+     },
+     {
+      "kind": "dim",
+      "text": "$ bash kit/tools/verify.sh ."
+     },
+     {
+      "kind": "output",
+      "text": "| Placeholders | PASS | none left |"
+     },
+     {
+      "kind": "output",
+      "text": "| Settings | PASS | valid JSON, hooks exist |"
+     },
+     {
+      "kind": "output",
+      "text": "| Size caps | PASS | all within caps |"
+     },
+     {
+      "kind": "success",
+      "text": "verify: OK"
+     },
+     {
+      "kind": "dim",
+      "text": "$ git show --stat --oneline"
+     },
+     {
+      "kind": "output",
+      "text": "ac9b5d2 chore: bootstrap repository"
+     },
+     {
+      "kind": "output",
+      "text": "52 files changed, 7297 insertions(+)"
+     }
+    ]
+   },
+   {
+    "at": "the-architecture-it-teaches",
+    "kind": "article",
+    "file": "article.md",
+    "source": "[Read the article](/notes/tadpole-kit)"
+   },
+   {
+    "at": "the-architecture-it-teaches",
+    "kind": "tree",
+    "file": "explorer",
+    "source": "Each one has a role, and a folder only imports from the ones below it... The file name says the role, so the agent knows which file to open when I ask for a change.",
+    "tree": [
+     {
+      "name": "src",
+      "children": [
+       {
+        "name": "app",
+        "layer": true,
+        "note": {
+         "en": "routes",
+         "pt": "rotas"
+        },
+        "children": [
+         {
+          "name": "admin/editor/page.tsx"
+         }
+        ]
+       },
+       {
+        "name": "modules",
+        "layer": true,
+        "note": {
+         "en": "screens and state",
+         "pt": "telas e estado"
+        },
+        "children": [
+         {
+          "name": "editor/components/molecules",
+          "children": [
+           {
+            "name": "PublishButton",
+            "children": [
+             {
+              "name": "PublishButton.tsx",
+              "note": {
+               "en": "only the UI",
+               "pt": "só a UI"
+              }
+             },
+             {
+              "name": "PublishButton.hook.ts",
+              "note": {
+               "en": "the behavior",
+               "pt": "o comportamento"
+              }
+             },
+             {
+              "name": "PublishButton.test.tsx",
+              "note": {
+               "en": "the tests",
+               "pt": "os testes"
+              }
+             },
+             {
+              "name": "index.ts",
+              "note": {
+               "en": "what the others import",
+               "pt": "o que os outros importam"
+              }
+             }
+            ]
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "name": "core/controllers",
+        "layer": true,
+        "note": {
+         "en": "rules and permission",
+         "pt": "regras e permissão"
+        },
+        "children": [
+         {
+          "name": "pages/pages.ts",
+          "note": {
+           "en": "validates and decides",
+           "pt": "valida e decide"
+          }
+         }
+        ]
+       },
+       {
+        "name": "core/models",
+        "layer": true,
+        "note": {
+         "en": "database",
+         "pt": "banco"
+        },
+        "children": [
+         {
+          "name": "pages",
+          "children": [
+           {
+            "name": "pages.schemas.ts",
+            "note": {
+             "en": "the rules of the data",
+             "pt": "as regras dos dados"
+            }
+           },
+           {
+            "name": "pages.ts"
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "name": "shared",
+        "layer": true,
+        "note": {
+         "en": "shared UI and helpers",
+         "pt": "UI e helpers em comum"
+        }
+       }
+      ],
+      "note": {
+       "en": "imports only point down",
+       "pt": "imports só para baixo"
+      }
+     },
+     {
+      "name": "docs",
+      "children": [
+       {
+        "name": "ARCH.md",
+        "note": {
+         "en": "this map, for the agent to read",
+         "pt": "este mapa, para o agente ler"
+        }
+       }
+      ]
+     }
+    ],
+    "asksTitle": {
+     "en": "Pick a request and see what changes",
+     "pt": "Escolha um pedido e veja o que muda"
+    },
+    "asks": [
+     {
+      "text": {
+       "en": "Change the color of the publish button",
+       "pt": "Muda a cor do botão de publicar"
+      },
+      "files": [
+       "PublishButton.tsx"
+      ],
+      "open": {
+       "file": "PublishButton.tsx",
+       "from": 11,
+       "code": [
+        "<Button",
+        "    isLoading={isLoading}",
+        "    onPress={handlePublish}",
+        "    size=\"sm\"",
+        "    className=\"bg-primary-700 text-background ml-2 h-full\"",
+        "    startContent={!isLoading && <CloudUpload width={20} height={20} />}",
+        ">",
+        "    {pageId ? 'Atualizar' : 'Publicar'}",
+        "</Button>"
+       ],
+       "mark": [
+        4
+       ]
+      }
+     },
+     {
+      "text": {
+       "en": "Ask for confirmation before publishing",
+       "pt": "Pede confirmação antes de publicar"
+      },
+      "files": [
+       "PublishButton.hook.ts",
+       "PublishButton.tsx"
+      ],
+      "more": {
+       "en": "and the modal",
+       "pt": "e o modal"
+      },
+      "open": {
+       "file": "PublishButton.hook.ts",
+       "from": 16,
+       "code": [
+        "const handlePublish = useCallback(async () => {",
+        "    await mutate({",
+        "        id: pageId,",
+        "        data: appState.data,",
+        "    })",
+        "}, [mutate, pageId, appState.data])"
+       ],
+       "mark": [
+        0,
+        1
+       ]
+      }
+     },
+     {
+      "text": {
+       "en": "Title with at most 100 characters",
+       "pt": "Título com no máximo 100 caracteres"
+      },
+      "files": [
+       "pages.schemas.ts"
+      ],
+      "open": {
+       "file": "pages.schemas.ts",
+       "from": 13,
+       "code": [
+        "export const titleSchema = z",
+        "    .string()",
+        "    .nonempty('Título da página é obrigatório')",
+        "    .max(300, 'Título deve ter até 300 caracteres')",
+        "export const slugSchema = z",
+        "    .string()",
+        "    .nonempty('Slug da página é obrigatório')",
+        "    .max(300, 'Slug deve ter até 300 caracteres')"
+       ],
+       "mark": [
+        3
+       ]
+      }
+     }
+    ],
+    "caption": {
+     "en": "Real folders and code of blocari-cms, cut to an excerpt.",
+     "pt": "Pastas e código reais do blocari-cms, em trecho."
+    },
+    "marked": {
+     "en": "in green, where it changes",
+     "pt": "em verde, onde muda"
+    }
+   },
+   {
+    "at": "what-a-project-gets",
+    "kind": "flow",
+    "file": "manifest.svg",
+    "source": "The interview settles whether it is S, M or L and which conditions apply... A manifest of 44 rows then decides which of the kit's files the project receives, and no others. ... The example on this page is an M: 21 files, plus 10 from its seven conditions.",
+    "caption": {
+     "en": "The numbers of the example project, the same of bootstrap.log.",
+     "pt": "Os números do projeto de exemplo, o mesmo do bootstrap.log."
     },
     "nodes": [
      {
+      "label": {
+       "en": "Interview",
+       "pt": "Entrevista"
+      },
+      "sub": {
+       "en": "a person answers",
+       "pt": "uma pessoa responde"
+      },
+      "gate": true
+     },
+     {
+      "label": {
+       "en": "Size and conditions",
+       "pt": "Tamanho e condições"
+      },
+      "sub": {
+       "en": "size M, and 7 conditions apply",
+       "pt": "tamanho M, e 7 condições valem"
+      }
+     },
+     {
+      "label": {
+       "en": "Manifest",
+       "pt": "Manifest"
+      },
+      "sub": {
+       "en": "44 rows, one per file a project can receive",
+       "pt": "44 linhas, uma por arquivo que um projeto pode receber"
+      }
+     },
+     {
+      "label": {
+       "en": "The project's files",
+       "pt": "Os arquivos do projeto"
+      },
+      "sub": {
+       "en": "21 of size M + 10 from the conditions = 31",
+       "pt": "21 do tamanho M + 10 das condições = 31"
+      }
+     }
+    ]
+   },
+   {
+    "at": "how-a-stage-closes",
+    "kind": "lanes",
+    "file": "stage.svg",
+    "source": "Every stage ends the same way: the agent plans and builds with the checks green, I try the result in the running app, the reviewers read the diff in parallel, the agent fixes and records, and I approve the commit; nothing is pushed unless I ask. The kit has seven, read-only, one lens each: quality, security, performance, accessibility, docs, domain and visuals.",
+    "lanes": [
+     {
+      "en": "Me",
+      "pt": "Eu"
+     },
+     {
+      "en": "Agents",
+      "pt": "Agentes"
+     }
+    ],
+    "steps": [
+     {
+      "who": 1,
       "label": {
        "en": "Plan",
        "pt": "Planejar"
       },
       "sub": {
-       "en": "out of scope? stop and ask",
-       "pt": "fora do escopo? para e pergunta"
+       "en": "reads the docs of the stage; out of scope, it asks",
+       "pt": "lê as docs da etapa; fora do escopo, pergunta"
       }
      },
      {
+      "who": 1,
       "label": {
-       "en": "Build + checks",
-       "pt": "Construir + checar"
+       "en": "Build and check",
+       "pt": "Construir e checar"
       },
       "sub": {
        "en": "lint, types, tests, build",
@@ -8828,9 +9348,10 @@
       }
      },
      {
+      "who": 0,
       "label": {
-       "en": "I validate",
-       "pt": "Eu valido"
+       "en": "Validate",
+       "pt": "Validar"
       },
       "sub": {
        "en": "in the running app",
@@ -8839,19 +9360,47 @@
       "gate": true
      },
      {
+      "who": 1,
       "label": {
-       "en": "Reviewers",
-       "pt": "Revisores"
+       "en": "Review, all at once",
+       "pt": "Revisar, todos juntos"
       },
-      "sub": {
-       "en": "read-only, in parallel",
-       "pt": "só leitura, em paralelo"
-      }
+      "fan": [
+       {
+        "en": "quality",
+        "pt": "qualidade"
+       },
+       {
+        "en": "security",
+        "pt": "segurança"
+       },
+       {
+        "en": "performance",
+        "pt": "performance"
+       },
+       {
+        "en": "accessibility",
+        "pt": "acessibilidade"
+       },
+       {
+        "en": "docs",
+        "pt": "docs"
+       },
+       {
+        "en": "domain",
+        "pt": "domínio"
+       },
+       {
+        "en": "visuals",
+        "pt": "visual"
+       }
+      ]
      },
      {
+      "who": 1,
       "label": {
-       "en": "Fix + record",
-       "pt": "Corrigir + registrar"
+       "en": "Fix and record",
+       "pt": "Corrigir e registrar"
       },
       "sub": {
        "en": "verdicts, decisions, changelog",
@@ -8859,15 +9408,172 @@
       }
      },
      {
+      "who": 0,
       "label": {
-       "en": "I approve",
-       "pt": "Eu aprovo"
+       "en": "Approve the commit",
+       "pt": "Aprovar o commit"
       },
       "sub": {
-       "en": "the commit; no push unless asked",
-       "pt": "o commit; sem push sem pedir"
+       "en": "push only if I ask",
+       "pt": "push só se eu pedir"
+      }
+     }
+    ]
+   },
+   {
+    "at": "technical-decisions",
+    "kind": "ladder",
+    "file": "context.svg",
+    "part": 1,
+    "source": "Every session loads the root file (60 lines at most), the architecture (about 150) and the rules (40), and a project with a user interface also loads the design doc (150)... A doc per area, about 150 lines, loads only when the agent opens files of that area. The code comes last.",
+    "caption": {
+     "en": "Each tick is ten lines, up to the ceiling of the file; the code has none. Every session loads about 250 lines at most, or 400 when a user interface adds the design doc.",
+     "pt": "Cada traço são dez linhas, até o teto do arquivo; o código não tem teto. Toda sessão carrega no máximo umas 250 linhas, ou 400 quando a interface traz a doc de design."
+    },
+    "unit": {
+     "en": "{n} lines",
+     "pt": "{n} linhas"
+    },
+    "rungs": [
+     {
+      "when": {
+       "en": "every session",
+       "pt": "toda sessão"
       },
-      "gate": true
+      "label": {
+       "en": "AGENTS.md",
+       "pt": "AGENTS.md"
+      },
+      "sub": {
+       "en": "how to work here, and where to read more",
+       "pt": "como trabalhar aqui, e onde ler mais"
+      },
+      "cap": 60,
+      "lit": true,
+      "step": 0
+     },
+     {
+      "when": {
+       "en": "every session",
+       "pt": "toda sessão"
+      },
+      "label": {
+       "en": "docs/ARCH.md",
+       "pt": "docs/ARCH.md"
+      },
+      "sub": {
+       "en": "the map of the architecture",
+       "pt": "o mapa da arquitetura"
+      },
+      "cap": 150,
+      "step": 1
+     },
+     {
+      "when": {
+       "en": "every session",
+       "pt": "toda sessão"
+      },
+      "label": {
+       "en": "docs/RULES.md",
+       "pt": "docs/RULES.md"
+      },
+      "sub": {
+       "en": "the rules of the code",
+       "pt": "as regras do código"
+      },
+      "cap": 40,
+      "step": 1
+     },
+     {
+      "when": {
+       "en": "by area",
+       "pt": "por área"
+      },
+      "label": {
+       "en": "docs/concepts/*.md",
+       "pt": "docs/concepts/*.md"
+      },
+      "sub": {
+       "en": "loads with the files of its area",
+       "pt": "carrega com os arquivos da área"
+      },
+      "cap": 150,
+      "step": 2
+     },
+     {
+      "when": {
+       "en": "last",
+       "pt": "por último"
+      },
+      "label": {
+       "en": "the code",
+       "pt": "o código"
+      },
+      "sub": {
+       "en": "only the files of the task",
+       "pt": "só os arquivos da tarefa"
+      },
+      "step": 3
+     }
+    ]
+   },
+   {
+    "at": "when-the-kit-changes",
+    "kind": "plan",
+    "file": "upgrade.plan",
+    "source": "When a template did not change, its file stays as it is. When it did, a file nobody edited is refreshed, and a file the project edited changes only after I see the diff and agree. A file the project deleted does not come back.",
+    "lead": {
+     "en": "The 31 generated files of an example project, one block each.",
+     "pt": "Os 31 arquivos gerados de um projeto de exemplo, um bloco cada."
+    },
+    "caption": {
+     "en": "Real run of upgrade-plan.sh 1.0.0 in a rehearsal, with two files edited, one deleted and the stamp completed by hand.",
+     "pt": "Execução real do upgrade-plan.sh 1.0.0 num ensaio, com dois arquivos editados, um apagado e o carimbo completado à mão."
+    },
+    "rows": [
+     {
+      "action": "merge",
+      "count": 1,
+      "files": [
+       "AGENTS.md"
+      ],
+      "text": {
+       "en": "The kit changed this file and so did the project. A person sees the diff and decides.",
+       "pt": "O kit mudou este arquivo e o projeto também. Uma pessoa vê o diff e decide."
+      },
+      "lit": true
+     },
+     {
+      "action": "refresh",
+      "count": 3,
+      "files": [
+       "quality-reviewer.md",
+       "performance-reviewer.md",
+       "ci.yml"
+      ],
+      "text": {
+       "en": "The kit changed them and nobody here did. Written again.",
+       "pt": "O kit mudou estes arquivos e ninguém aqui tinha editado. São atualizados."
+      }
+     },
+     {
+      "action": "deleted",
+      "count": 1,
+      "files": [
+       "visual-reviewer.md"
+      ],
+      "text": {
+       "en": "The project deleted it. It does not come back.",
+       "pt": "O projeto apagou. Não volta."
+      }
+     },
+     {
+      "action": "keep",
+      "count": 26,
+      "text": {
+       "en": "The template did not change, so the file stays, even docs/RULES.md, edited here.",
+       "pt": "O template não mudou, então o arquivo fica, até o docs/RULES.md, editado aqui."
+      }
      }
     ]
    }
@@ -9929,6 +10635,7 @@
    "prevFigure": "Previous figure",
    "nextFigure": "Next figure",
    "nextArticle": "Next article",
+   "readArticle": "Read the article",
    "relatedProject": "Related project",
    "copyLink": "Copy link",
    "feed": "feed.xml",
@@ -10046,6 +10753,7 @@
    "prevFigure": "Figura anterior",
    "nextFigure": "Próxima figura",
    "nextArticle": "Próximo artigo",
+   "readArticle": "Ler o artigo",
    "relatedProject": "Projeto relacionado",
    "copyLink": "Copiar link",
    "feed": "feed.xml",

@@ -122,7 +122,21 @@ for (const slug of Object.keys(visuals)) if (!pages[slug]) problems.push(`_data/
 for (const [slug, list] of Object.entries(visuals)) {
   const ids = new Set(pages[slug]?.sections.map((s) => s.id));
   for (const v of list) {
-    if (!ids.has(v.at)) problems.push(`_data/visuals.json: ${slug} has no section #${v.at}`);
+    // A session is the print of a project without screens: it opens the page, and like a print it says what ran and when.
+    if (v.kind === "session" && (v.at !== "top" || !v.version || !/^\d{4}-\d{2}-\d{2}$/.test(v.captured || ""))) problems.push(`_data/visuals.json: ${slug} ${v.file} needs at "top", a version and a capture date`);
+    if (v.kind !== "session" && !ids.has(v.at)) problems.push(`_data/visuals.json: ${slug} has no section #${v.at}`);
+    // One lit thing per figure (The One Phosphor Rule).
+    const lit = (v.kind === "ladder" ? v.rungs : v.kind === "plan" ? v.rows : v.kind === "session" ? v.lines : v.kind === "lanes" ? v.steps : null)?.filter((x) => x.lit || x.gate || x.kind === "success").length;
+    if (lit !== undefined && lit !== 1) problems.push(`_data/visuals.json: ${slug} ${v.file} lights ${lit} rows, and it must light one`);
+    if (v.kind === "session" && list.find((x) => x.kind === "session") !== v) problems.push(`_data/visuals.json: ${slug} has more than one session`);
+    // Every file that a request names is in the tree, once.
+    if (v.kind === "tree") {
+      const names = (nodes) => nodes.flatMap((n) => [n.name, ...names(n.children || [])]);
+      const all = names(v.tree);
+      for (const f of v.asks.flatMap((a) => a.files)) if (all.filter((n) => n === f).length !== 1) problems.push(`_data/visuals.json: ${slug} ${v.file} asks for ${f}, that is not in the tree once`);
+      for (const a of v.asks) if (!a.files.includes(a.open.file) || !a.open.mark.length || a.open.mark.some((i) => !a.open.code[i])) problems.push(`_data/visuals.json: ${slug} ${v.file} opens ${a.open.file} without a line of it that changes`);
+    }
+    if (v.kind === "article" && !Object.values(pages).some((p) => p.meta.project === slug)) problems.push(`_data/visuals.json: ${slug} ${v.file} has no article about this project`);
     // What takes the whole desk opens a section of the same page at its end.
     if ((v.kind === "scene" || v.kind === "sim") && !ids.has(v.to)) problems.push(`_data/visuals.json: ${slug} ${v.file} has no section #${v.to} to open`);
   }

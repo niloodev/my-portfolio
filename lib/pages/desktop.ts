@@ -1,5 +1,5 @@
 // Builds the desktop's data for one page on the server (see components/desktop/data.ts).
-import type { DesktopData, PostData } from "@/components/desktop/data";
+import type { ArticleLink, DesktopData, PostData } from "@/components/desktop/data";
 import { content, getPage, listing, mirrorOf } from "@/lib/content";
 import { blogIsOpen, listPosts, timeline } from "@/lib/content/notes";
 import type { Page } from "@/lib/content/types";
@@ -22,6 +22,15 @@ function postData(page: Page): PostData {
     next: all.length > 1 ? all[(all.findIndex((e) => e.href === page.slug) + 1) % all.length] : null,
     project: about ? { name: pageShortName(about), about: afterName(about.h1), href: about.slug } : null,
   };
+}
+
+function articleAbout(page: Page): ArticleLink | null {
+  const about = Object.values(content.pages)
+    .filter((p) => p.lang === page.lang && p.meta.project === unPt(page.slug) && p.meta.published)
+    .sort((a, b) => b.meta.published!.localeCompare(a.meta.published!))[0];
+  if (!about) return null;
+  const { published, dek } = about.meta;
+  return { title: about.h1, dek: dek!, href: about.slug, minutes: about.reading!.minutes, cover: about.cover, published: { iso: published!, text: formatDate(published!, page.lang) } };
 }
 
 export function desktopData(slug: string): DesktopData {
@@ -50,6 +59,7 @@ export function desktopData(slug: string): DesktopData {
     brandGrid: isBlog(en) || isPost(en) ? content.marca.simbolo : [],
     blog: isBlog(en) ? timeline(page.lang) : null,
     post: isPost(en) ? postData(page) : null,
+    article: articleAbout(page),
     gallery: galleryOf(page),
     covers: en === "/" || en === "/projects" ? coversOf(page.lang) : {},
   };

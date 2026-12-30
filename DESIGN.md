@@ -265,13 +265,21 @@ Each visual is a window on the desk of the section it proves, tied to one decisi
 - **Segmented bar**: one whole in up to 6 parts, one hue (see The One Hue Split Rule), the amount printed on parts of 8% or more, a legend with every amount.
 - **Bars** (`BarChart` in rows): comparing magnitudes, with values and the data table.
 - **Timeline** (`Timeline`): built from the bold lead-ins of the copy itself.
+- **Session** (`bootstrap.log`): a recorded terminal session in the package `Terminal`, without a field. It opens the page of a project that has no screen, in the place of the gallery, and carries the version and the capture date like a print. Every line is what the tool printed; it can be an excerpt, never a rewrite, and the one lit line is the result of the checks. English in both languages.
+- **Ladder** (`context.svg`): what is read first to last, each step further in; files read together share a step. A tick is ten lines, up to the ceiling of the file, all the ticks start at the same place, and the code fades out because it has none. The step read first is the lit one.
+- **Explorer** (`explorer`): the folders of a real project as an editor lists them, in the order of the layers, so an import only goes down. Beside them, what someone could ask for: a request lights its files in the tree and opens one of them, with real code and the lines that would change. The suffix of a file stands out from its name, because it is the role. On a phone the requests come first and the tree opens only the way to the lit files.
+- **Lanes** (`stage.svg` of tadpole-kit): who does each step, on one line of time; what happens at the same time sits side by side inside its step. One gate, like a flow.
+- **Article** (`article.md`): the way to the article about the project, with its cover, title, summary and the button. It is filled from the article itself.
+- **Plan** (`upgrade.plan`): a map of blocks, one per file, like a disk tool of the time, then one row per action with its count. Only the files that a person decides on are lit, with the person icon; a deleted file is a dashed block. The map is decoration for the list below it.
 - **Simulator** (`onofre.exe`): the start of the story and a button that opens the map, which takes the desk (`design/STAGE.md`). The visitor is the agent: its box is the only window of the map and the only one with the green edge. What travels over the lines is a train of bytes, amber on the way out, green when it brings something, red when it is refused; its name is written in the box of the code, never on the line. A note says that it is a made-up story. Without JS the same story is text.
 - **Scene** (`devland.3d`): a picture and a permission card; after a yes it takes the desk (`design/STAGE.md`). After a no, on failure or without JS, the same story is text.
 
 ### Named Rules
 **The One Layer One Role Rule.** Pages, screens and shortcuts never share a component: the menu bar is the only page navigation that is always visible, the task bar only ever lists screens of this page, and icons only appear on the home.
 
-**The Real Print Rule.** A project is shown by the app running, never by its logo or a banner. Every print carries its capture date and version, and the caption says so when the data is a sample, the scene was staged or the image is a montage. Lycaria no longer runs: its logo stays on its own page only, and no list shows it.
+**The Real Print Rule.** A project is shown by the app running, never by its logo or a banner. Every print carries its capture date and version, and the caption says so when the data is a sample, the scene was staged or the image is a montage. For a project that has no screen, a recorded terminal session is the app running (Ezequiel, 2026-12-30). Lycaria no longer runs: its logo stays on its own page only, and no list shows it.
+
+**The Install Rule.** A section with two or more blocks of commands is the action of its page: a screen of its own at the end, one command per line, each with its own copy button, and what to do next as step 2. Only the first command has the primary button, and `next.md` goes quiet beside it.
 
 **The Proof Window Rule.** A visual exists only for a figure or decision already in the copy, cites its source sentence, and is readable as text (ordered list, values as text, bars with a table).
 
@@ -378,6 +386,13 @@ At 700px and below, one window at a time: the front window fills the desk and th
 - **Símbolo:** os olhos de um sapo saindo do rio, em pixel art 16 × 16. Os olhos são o "oo" de niloo; a barra embaixo é o `_` do cursor e a linha d'água do Nilo (no Egito antigo o sapo era o símbolo da cheia do Nilo). **Nome:** NILoo, `NIL` em Silkscreen com o símbolo no lugar do "oo".
 - **Fonte única:** `career-kb/canais/marca/simbolo/simbolo.txt`, com o estudo e as rodadas de crítica. `npm run content` traz a grade e os SVG gerados pelo kit para `content/content.json` e escreve `app/icon.svg`.
 - **Onde aparece:** barra de menu (2x), favicon (o ladrilho escuro, 16 × 16), apple-icon (10x), imagem OG (4x). Sempre em escala inteira, sem suavizar.
+
+### Página do tadpole-kit (2026-12-30, decisões do Ezequiel)
+- A página explica **o que um projeto ganha**, seguindo um projeto só: nasce (`bootstrap.log`), recebe o que é do tamanho dele (`manifest.svg` e, na segunda parte, `sizer.exe`), trabalha lendo pouco (`context.svg`) e se atualiza sem perder o que foi editado (`upgrade.plan`).
+- Três figuras novas no vocabulário: **Session**, **Ladder** e **Plan**. A sessão de terminal vale como print de um projeto sem interface, com data e versão.
+- **A arquitetura entra desenhada, como pastas de um editor** (pedido do Ezequiel depois da primeira versão, que a tinha deixado só no artigo), e a página aponta para o artigo com a capa. A cor da capa sai de `/notes` só nessa janela, porque é a imagem do próprio artigo.
+- Depois da crítica (23/40), o texto caiu quase pela metade, o Instalar virou a última tela e o `stage.svg`, duas raias.
+- O `sizer.exe` será o único app interativo da página (um app de mesa por página).
 
 ### Field Notes, o blog (2026-12-29)
 Decisões do Ezequiel, tomadas em três rodadas de protótipo. Valem **só dentro de `/notes`**:

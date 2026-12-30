@@ -40,6 +40,12 @@
 | blocari-cms | Technical decisions | Uma variável `TYPE`: standalone (app + MongoDB) ou api (só front, API externa) | Fluxo (bifurcação) | "Two modes from one variable" |
 | blocari-cms | By the numbers | 9 blocos · 395 testes · 2 modos | Números | By the numbers |
 | bootstrap-architecture-atomic | By the numbers | 42 arquivos-modelo: 7 revisores, 4 skills, 2 hooks, 2 CI, 27 outros · 15 capítulos, ~4.300 linhas · 5 checklists | Barra segmentada + números | By the numbers |
+| tadpole-kit (nome atual do anterior) | Abertura | `bootstrap.log`: trecho de uma sessão real da versão 1.0.0 num projeto de exemplo | Sessão | "A bootstrap starts with an interview and ends with the checks green" |
+| tadpole-kit | The architecture it teaches | `explorer`: pastas e código reais do blocari-cms, com três pedidos que acendem os arquivos | Explorador | "a folder only imports from the ones below it" |
+| tadpole-kit | How a stage closes | `stage.svg`: quem faz cada passo, em duas raias | Raias | "Every stage ends the same way" |
+| tadpole-kit | What a project gets | `manifest.svg`: entrevista > tamanho e condições > manifest de 44 linhas > arquivos do projeto | Fluxo | "A manifest of 44 rows then decides" |
+| tadpole-kit | Technical decisions | `context.svg`: o que o agente lê, do arquivo raiz ao código, com o teto de linhas | Escada | "Each doc has a ceiling" |
+| tadpole-kit | When the kit changes | `upgrade.plan`: 31 arquivos, 1 merge, 3 refresh, 1 deleted, 26 keep | Plano | "A file whose template did not change stays as it is" |
 | Lycaria | Technical decisions | Launcher Electron (login, lobby) > servidor Colyseus decide > cliente Unity só pede | Fluxo | "The server decides", "A launcher separate" |
 | Lycaria | What it took | 3 tecnologias · 7 personagens (1 jogável) · 39 scripts C# · time de 4 | Números | What it took |
 | About | How I got here | 2019 a 2021 · 2022 a 2024 · 2023 · 2024 até hoje · 2025 até hoje (os próprios títulos em negrito do copy) | `Timeline` | How I got here |

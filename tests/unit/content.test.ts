@@ -12,6 +12,16 @@ describe("content build", () => {
     const lines = ["# Title", "> 🛠 a note", "> that goes on", "", "> A real quote", "text"];
     expect(dropNotes(lines)).toEqual(["# Title", "", "> A real quote", "text"]);
   });
+  it("the ladder and the plan light one thing, and the blocks of a plan add up to the number in its lead", () => {
+    for (const v of Object.values(content.visuals).flat()) {
+      if (v.kind === "ladder") expect(v.rungs.filter((r) => r.lit), v.file).toHaveLength(1);
+      if (v.kind !== "plan") continue;
+      expect(v.rows.filter((r) => r.lit), v.file).toHaveLength(1);
+      const total = String(v.rows.reduce((a, r) => a + r.count, 0));
+      for (const lead of [v.lead.en, v.lead.pt]) expect(lead.match(/\d+/)?.[0], v.file).toBe(total);
+      for (const r of v.rows) if (r.files) expect(r.files, r.action).toHaveLength(r.count);
+    }
+  });
   it("no production note reaches a page or llms.txt", () => {
     expect(JSON.stringify(content)).not.toContain("🛠");
   });

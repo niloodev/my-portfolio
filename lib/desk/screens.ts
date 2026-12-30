@@ -17,7 +17,7 @@ export const fileName = (slug: string) => unPt(slug).split("/").pop() || "home";
 const STOP = new Set([
   "a", "an", "the", "and", "of", "to", "from", "in", "on", "it", "its", "i", "my", "for", "with", "e", "o", "os", "as",
   "de", "do", "da", "dos", "das", "em", "no", "na", "um", "uma", "que", "eu", "meu", "minha", "para", "com", "this",
-  "these", "este", "esta", "neste", "nesta", "how", "como",
+  "these", "este", "esta", "neste", "nesta", "ele", "how", "como",
 ]);
 export function shortName(slug: string) {
   if (slug.length <= 16) return slug;
@@ -55,29 +55,32 @@ export const projItems = (blocks: Block[]) =>
       b.t === "ul" && b.items.filter((it) => links(it).some((l) => WITH_PRINTS.includes(unPt(l.url)))).length >= 3,
   );
 
-export type SecKind = "reviews" | "showcase" | "parts" | "folder" | "doc";
+export type SecKind = "reviews" | "showcase" | "parts" | "install" | "folder" | "doc";
 export function kindOf(s: { blocks: Block[] }): SecKind {
   if (s.blocks.filter((b) => b.t === "quote").length > 1) return "reviews";
   if (projItems(s.blocks)) return "showcase";
   if (parts(s.blocks).filter((p) => p.title).length >= 3) return "parts";
+  if (s.blocks.filter((b) => b.t === "code").length > 1) return "install";
   if (hasEntries(s.blocks)) return "folder";
   return "doc";
 }
 
 /** A visual resolved to its own page: `sec` is the section id in this language, `key` its window key. */
 export type PageVisual = Visual & { key: string; sec: string };
+/** The opening of a page, for the one visual that belongs beside it instead of a section (a session, where a project has no screen to print). */
+export const OPENING = "top";
 /** The EN page's visuals placed in this page (the PT page uses the section at the same position). */
 export function visualsFor(page: Page, enPage: Page | undefined, visuals: Visual[] = []): PageVisual[] {
   return visuals
     .map((v, i) => {
       const at = enPage ? enPage.sections.findIndex((x) => x.id === v.at) : -1;
-      return { ...v, key: `vis${i}`, sec: at >= 0 ? page.sections[at]?.id : "" } as PageVisual;
+      return { ...v, key: `vis${i}`, sec: v.at === OPENING ? OPENING : at >= 0 ? page.sections[at]?.id : "" } as PageVisual;
     })
     .filter((v) => v.sec);
 }
 
 /** Desk weight of each kind of visual (a 1440x900 desk holds about LIMIT). */
-export const VW: Record<Visual["kind"], number> = { flow: 800, report: 450, meters: 500, split: 700, bars: 700, timeline: 700, sim: 800, scene: 800 };
+export const VW: Record<Visual["kind"], number> = { flow: 800, report: 450, meters: 500, split: 700, bars: 700, timeline: 700, sim: 800, scene: 800, session: 660, ladder: 800, plan: 900, tree: 1600, article: 300, lanes: 800 };
 
 export type DeskSection = Section & { kind: SecKind; vis: PageVisual[]; w: number; part?: 1 | 2; intoNext?: boolean };
 export type Screen = {
@@ -93,7 +96,7 @@ export type Screen = {
 };
 
 // Budgets are for a 1440x900 desk; a smaller screen gets proportionally less per desk (f).
-const LIMIT = 2400, HERO_LIMIT = 2400, LONELY = 900, JOIN_MAX = 3300, BIG = 2000;
+const LIMIT = 2400, HERO_LIMIT = 2400, LONELY = 900, JOIN_MAX = 3400, BIG = 2000;
 export const deskFactor = (w: number, h: number) => Math.round(clamp((w * h) / (1440 * 900), 0.6, 1.3) * 10) / 10;
 const RELATED = /^(related|relacionados)$/;
 const winsOf = (sc: Screen) => sc.secs.reduce((a, x) => a + 1 + x.vis.length, 0);
@@ -120,8 +123,10 @@ export function buildScreens(page: Page, heroSolo: boolean, f = 1, vis: PageVisu
   }
   const all = split;
   const solo = (s: DeskSection) =>
-    !!s.part || s.kind === "parts" || s.kind === "showcase" || s.w > BIG * f || (s.kind === "reviews" && s.blocks.filter((b) => b.t === "quote").length > 3);
-  const list: Screen[] = [{ id: "top", hero: true, secs: [], w: weight(page.intro), solo: heroSolo }];
+    !!s.part || s.kind === "parts" || s.kind === "showcase" || s.kind === "install" || s.w > BIG * f || (s.kind === "reviews" && s.blocks.filter((b) => b.t === "quote").length > 3);
+  // What sits beside the opening takes room from it: on a small desk the first section then goes to the next screen.
+  const beside = vis.filter((v) => v.sec === OPENING).reduce((a, v) => a + VW[v.kind], 0);
+  const list: Screen[] = [{ id: "top", hero: true, secs: [], w: weight(page.intro) + beside, solo: heroSolo }];
   for (const s of all) {
     const cur = list[list.length - 1];
     const lim = (cur.hero ? HERO_LIMIT : LIMIT) * f;

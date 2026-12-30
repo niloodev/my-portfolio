@@ -11,16 +11,22 @@ import { VisualBody } from "@/components/visuals/Visuals";
 import { useHydrated, usePhone } from "@/hooks/env";
 import type { Ui } from "@/lib/content/types";
 import {
-  LOGO, VW, baseTitle, colsStyle, fileName, packColumns, projItems, shortName, visualHash,
+  LOGO, OPENING, VW, baseTitle, colsStyle, fileName, packColumns, projItems, shortName, visualHash,
   type DeskSection, type PageVisual, type Screen,
 } from "@/lib/desk/screens";
 import { factItems, hasEntries, hasMail, isEntry, links, metaFields, parts, plain, slugify, weight } from "@/lib/markdown";
 import { SITE, unPt } from "@/lib/site";
 import type { DesktopData } from "./data";
 import { Gallery } from "./Gallery";
+import { Install } from "./Install";
 import { Shell } from "./Shell";
 import { Viewer, Win } from "./Win";
 import { useWm } from "./wm";
+
+/** Below this part of the average weight, a third column is too narrow to read. */
+const SLIVER = 0.4;
+/** The commands need the width that their few words do not ask for. */
+const INSTALL_W = 1500;
 
 const sectionHead = (s: DeskSection) => (
   <Heading level={2} size="md" className="h2" id={`${s.id}-h`} tabIndex={-1}>
@@ -33,7 +39,7 @@ function VisualWin({ v, s, data, order }: { v: PageVisual; s: DeskSection; data:
   if (v.kind === "scene") return <SceneWin v={v} id={`${s.id}-${v.key}`} order={order} lang={data.page.lang} />;
   return (
     <Win id={`${s.id}-${v.key}`} title={v.file} order={order} className={"win--vis win--vis-" + v.kind}>
-      <VisualBody v={v} s={s} lang={data.page.lang} ui={data.ui} />
+      <VisualBody v={v} s={s} article={data.article} lang={data.page.lang} ui={data.ui} />
     </Win>
   );
 }
@@ -43,7 +49,7 @@ function DocWin({ s, ui, order, folder, wide, lead }: { s: DeskSection; ui: Ui; 
   return (
     <Win id={s.id} title={title} order={order} lead={lead ?? order === 0} className={wide ? "win--wide" : ""}>
       {sectionHead(s)}
-      <Blocks blocks={s.blocks} k={s.id} ui={ui} />
+      {s.kind === "install" ? <Install blocks={s.blocks} k={s.id} ui={ui} /> : <Blocks blocks={s.blocks} k={s.id} ui={ui} />}
     </Win>
   );
 }
@@ -193,7 +199,7 @@ function ShowcaseCols({ s, data, lead, head }: { s: DeskSection; data: DesktopDa
 }
 
 /** The last screen of a case or project ends with a way out: the related pages, the next one and the email. */
-function NextWin({ data, order, related }: { data: DesktopData; order: number; related?: DeskSection }) {
+function NextWin({ data, order, related, quiet }: { data: DesktopData; order: number; related?: DeskSection; /** Another window of the desk has the main button. */ quiet?: boolean }) {
   const { ui, next } = data;
   if (!next) return null;
   return (
@@ -205,7 +211,7 @@ function NextWin({ data, order, related }: { data: DesktopData; order: number; r
         </>
       ) : null}
       <p className="next__label">{next.kind === "projects" ? ui.nextProject : ui.nextCase}</p>
-      <Button variant="primary" href={next.slug} className="next__go">
+      <Button variant={quiet ? "outline" : "primary"} href={next.slug} className="next__go">
         {next.short} <ChevronRightIcon size={14} />
       </Button>
       <p className="next__label next__label--talk">{ui.talk}</p>
@@ -221,7 +227,7 @@ export function SectionDesk({ sc: screen, data, last }: { sc: Screen; data: Desk
   const related = next ? sc.secs.find((x) => x.intoNext) : undefined;
   const nextCol = next ? (
     <div className="col col--next" style={{ ["--i" as string]: 2 }}>
-      <NextWin data={data} order={sc.secs.length} related={related} />
+      <NextWin data={data} order={sc.secs.length} related={related} quiet={sc.secs.some((x) => x.kind === "install")} />
     </div>
   ) : null;
   if (related) sc = { ...sc, secs: sc.secs.filter((x) => x !== related) };
@@ -257,10 +263,13 @@ export function SectionDesk({ sc: screen, data, last }: { sc: Screen; data: Desk
   // Sections and their visuals are laid out together; a visual sits right after the section it proves.
   type Item = { id: string; s: DeskSection; v?: PageVisual; w: number };
   const items: Item[] = sc.secs.flatMap((s) => [
-    { id: s.id, s, w: s.w - s.vis.reduce((a, v) => a + VW[v.kind], 0) },
+    { id: s.id, s, w: s.kind === "install" ? INSTALL_W : s.w - s.vis.reduce((a, v) => a + VW[v.kind], 0) },
     ...s.vis.map((v) => ({ id: `${s.id}-${v.key}`, s, v, w: VW[v.kind] })),
   ]);
-  const cols = packColumns(items, next ? 2 : 3);
+  // A short section beside two heavy windows would be a sliver with a cut title: it goes under one of them.
+  const avg = items.reduce((a, x) => a + x.w, 0) / items.length;
+  const sliver = items.length === 3 && Math.min(...items.map((x) => x.w)) < SLIVER * avg;
+  const cols = packColumns(items, next || sliver ? 2 : 3);
   const ws = cols.map((c) => c.reduce((a, x) => a + x.w, 0));
   return (
     <div className="desk desk--cols" style={colsStyle(next ? [...ws, 700] : ws)}>
@@ -272,7 +281,8 @@ export function SectionDesk({ sc: screen, data, last }: { sc: Screen; data: Desk
             {c.map((x) => {
               const i = sc.secs.indexOf(x.s);
               return x.v ? (
-                <VisualWin key={x.id} v={x.v} s={x.s} data={data} order={i + 1} />
+                // On a phone the windows are tabs in this order: the figure comes before the way out to the article.
+                <VisualWin key={x.id} v={x.v} s={x.s} data={data} order={i + (x.v.kind === "article" ? 2 : 1)} />
               ) : (
                 <DocWin key={x.id} s={x.s} ui={ui} order={i} lead={mailAt >= 0 ? i === mailAt : i === 0} folder={x.s.kind === "folder"} />
               );
@@ -369,6 +379,16 @@ export function HeroDesk({ sc, data, seed }: { sc: Screen; data: DesktopData; se
     const action = scene ? <Link href={`#${visualHash(scene)}`}>{scene.labels.open[page.lang]}</Link> : null;
     side.push(<Gallery key="shots" id="shots" set={data.gallery} order={1} action={action} />);
     sideW += 1000;
+  }
+  // A project without screens opens with a recorded session in the place of the prints.
+  const opening = data.visuals.find((v) => v.sec === OPENING);
+  if (opening) {
+    side.push(
+      <Win key="opening" id={opening.key} title={opening.file} order={1} className={"win--vis win--vis-" + opening.kind}>
+        <VisualBody v={opening} lang={page.lang} ui={ui} />
+      </Win>,
+    );
+    sideW += VW[opening.kind];
   }
   if (en === LOGO.slug) {
     side.push(<Viewer key="img" id="img" src={LOGO.src} width={LOGO.width} height={LOGO.height} alt={ui.logoOf.replace("{name}", LOGO.name)} fit="contain" name={`${fileName(page.slug)}.png`} order={1} />);

@@ -43,6 +43,9 @@ function Clock({ lang, ui }: { lang: Lang; ui: Ui }) {
   );
 }
 
+/** With more screens than this, a tab carries only the first title of its screen; the tooltip has them all. */
+const MANY = 5;
+
 export function MenuBar({ data, mirrorHref }: { data: DesktopData; mirrorHref: string }) {
   const { page, ui } = data;
   const where = whereOf(page.slug);
@@ -143,7 +146,7 @@ export function TaskBar({ data, screens, target, goTo, app }: TaskBarProps) {
               goTo(i);
             }}
           >
-            <span className="task__label">{s.label}</span>
+            <span className="task__label">{screens.length > MANY ? s.label.split(" · ")[0] : s.label}</span>
           </a>
         ))}
       </nav>

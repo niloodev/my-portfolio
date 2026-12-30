@@ -90,16 +90,16 @@ const weight = (blocks) => JSON.stringify(blocks).length;
 const hasMail = (s) => JSON.stringify(s.blocks).includes("mailto:");
 const L = (x, lang) => (x == null || typeof x !== "object" ? x : x[lang] ?? x.en);
 // Visuals of a page, resolved to its own section ids (the PT page uses the section at the same position).
-const VW = { flow: 800, report: 450, meters: 500, split: 700, bars: 700, timeline: 700, sim: 800, scene: 800 };
+const VW = { flow: 800, report: 450, meters: 500, split: 700, bars: 700, timeline: 700, sim: 800, scene: 800, session: 660, ladder: 800, plan: 900, tree: 1600, article: 300, lanes: 800 };
 function visualsFor(page, content) {
   const en = content.pages[unPt(page.slug)];
   return (VISUALS[unPt(page.slug)] || []).map((v, i) => {
     const at = en ? en.sections.findIndex((x) => x.id === v.at) : -1;
-    return { ...v, key: `vis${i}`, sec: at >= 0 ? page.sections[at]?.id : null };
+    return { ...v, key: `vis${i}`, sec: v.at === "top" ? "top" : at >= 0 ? page.sections[at]?.id : null };
   }).filter((v) => v.sec);
 }
 // Window titles are labels (frog-ui: Silkscreen for one to three words): a slug cut to three meaningful words.
-const STOP = new Set(["a", "an", "the", "and", "of", "to", "from", "in", "on", "it", "its", "i", "my", "for", "with", "e", "o", "os", "as", "de", "do", "da", "dos", "das", "em", "no", "na", "um", "uma", "que", "eu", "meu", "minha", "para", "com", "this", "these", "este", "esta", "neste", "nesta", "how", "como"]);
+const STOP = new Set(["a", "an", "the", "and", "of", "to", "from", "in", "on", "it", "its", "i", "my", "for", "with", "e", "o", "os", "as", "de", "do", "da", "dos", "das", "em", "no", "na", "um", "uma", "que", "eu", "meu", "minha", "para", "com", "this", "these", "este", "esta", "neste", "nesta", "ele", "how", "como"]);
 const shortName = (slug) => {
   let words = slug.split("-").filter(Boolean);
   if (slug.length <= 16) return slug;
@@ -191,12 +191,13 @@ function listing(content, lang, kind) {
 
 // ---------------------------------------------------------------- screens: which sections share a desktop
 // Budgets are for a 1440x900 desk; a smaller screen gets proportionally less per desk (f).
-const LIMIT = 2400, HERO_LIMIT = 2400, LONELY = 900, JOIN_MAX = 3300, BIG = 2000;
+const LIMIT = 2400, HERO_LIMIT = 2400, LONELY = 900, JOIN_MAX = 3400, BIG = 2000;
 const deskFactor = () => Math.round(clamp((innerWidth * innerHeight) / (1440 * 900), 0.6, 1.3) * 10) / 10;
 function kindOf(s) {
   if (s.blocks.filter((b) => b.t === "quote").length > 1) return "reviews";
   if (projItems(s.blocks)) return "showcase";
   if (parts(s.blocks).filter((p) => p.title).length >= 3) return "parts";
+  if (s.blocks.filter((b) => b.t === "code").length > 1) return "install";
   if (hasEntries(s.blocks)) return "folder";
   return "doc";
 }
@@ -215,8 +216,8 @@ function buildScreens(page, heroSolo, f = 1, vis = [], hasNext = false) {
       { ...s, id: `${s.id}-2`, title: `${s.title} (2/2)`, blocks: s.blocks.slice(cut), w: weight(s.blocks.slice(cut)), part: 2, vis: [] });
   }
   secs.splice(0, secs.length, ...split);
-  const solo = (s) => s.part || s.kind === "parts" || s.kind === "showcase" || s.w > BIG * f || (s.kind === "reviews" && s.blocks.filter((b) => b.t === "quote").length > 3);
-  const list = [{ id: "top", hero: true, secs: [], w: weight(page.intro), solo: heroSolo }];
+  const solo = (s) => s.part || s.kind === "parts" || s.kind === "showcase" || s.kind === "install" || s.w > BIG * f || (s.kind === "reviews" && s.blocks.filter((b) => b.t === "quote").length > 3);
+  const list = [{ id: "top", hero: true, secs: [], w: weight(page.intro) + vis.filter((v) => v.sec === "top").reduce((a, v) => a + VW[v.kind], 0), solo: heroSolo }];
   for (const s of secs) {
     const cur = list[list.length - 1];
     const lim = (cur.hero ? HERO_LIMIT : LIMIT) * f;
