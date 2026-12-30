@@ -78,7 +78,6 @@ const blockTexts = (b) =>
   : b.t === "ul" ? b.items
   : b.t === "quote" ? b.lines
   : b.t === "table" ? [...(b.head.length === 2 ? [] : b.head), ...b.rows.flat()]
-  : b.t === "code" ? b.text.split("\n").map((l) => l.trim())
   : b.t === "figure" ? [b.caption]
   : [];
 
@@ -105,6 +104,9 @@ async function checkPage(base, page) {
   const missing = [];
   const all = [page.h1, ...page.intro.flatMap(blockTexts), ...page.sections.flatMap((s) => [s.title, ...s.blocks.flatMap(blockTexts)])];
   for (const t of all) for (const f of fragments(t)) if (!text.includes(f)) missing.push(f);
+  // Code is shown as it is written: a glob or a backtick in it is not Markdown.
+  const code = [page.intro, ...page.sections.map((s) => s.blocks)].flat().filter((b) => b.t === "code");
+  for (const l of code.flatMap((b) => b.text.split("\n")).map(norm)) if (!text.includes(l)) missing.push(l);
   if (missing.length) fail(where, `${missing.length} phrase(s) of the copy missing from the HTML: ${missing.map((m) => `"${m.slice(0, 70)}"`).join(", ")}`);
 
   // Head.

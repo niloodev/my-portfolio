@@ -33,7 +33,10 @@ describe("a page in the terminal", () => {
         const url = m[1].startsWith("/") ? `https://www.niloo.dev${m[1]}`.replace(/\/$/, "") : m[1].startsWith("#") ? m[1] : m[1];
         expect(text, `${p.slug} ${url}`).toContain(url);
       }
-      expect(text, p.slug).not.toMatch(/\*\*|\]\(|📫/);
+      // Code is printed as it is, and a glob like `src/**` is not Markdown.
+      const code = [p.intro, ...p.sections.map((x) => x.blocks)].flat().flatMap((b) => (b.t === "code" ? b.text.split("\n") : []));
+      const prose = code.filter((l) => l.trim()).reduce((rest, l) => rest.replace(l.trim(), ""), text);
+      expect(prose, p.slug).not.toMatch(/\*\*|\]\(|📫/);
     }
   });
   it("the home points to every page, a case to the next one", () => {
