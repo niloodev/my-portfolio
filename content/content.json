@@ -475,6 +475,513 @@
    "lastmod": "2026-12-29",
    "md": "# Field notes\n\nWhat I shipped, what I learned building it and the short thoughts in between.\n\nWritten by **Ezequiel Nilo (niloodev)**, in English and Portuguese. Everything here is my own work and my own words."
   },
+  "/notes/tadpole-kit": {
+   "slug": "/notes/tadpole-kit",
+   "lang": "en",
+   "meta": {
+    "slug": "/notes/tadpole-kit",
+    "title": "How I teach my code architecture to AI agents",
+    "description": "Where my code architecture came from, from MVC to Atomic Design and Angular, and how it became the Tadpole Kit, the instruction book for my AI agents.",
+    "og_title": "How I teach my code architecture to AI agents",
+    "og_description": "From Nextpress to the Tadpole Kit: where my way of seeing architecture came from, how it turned out in the code and how it became instructions.",
+    "og_image_text": "How I teach my code architecture to AI agents",
+    "schema_type": "BlogPosting",
+    "published": "2026-12-30",
+    "dek": "Where my way of seeing architecture came from, how it turned out in the code and how it became the Tadpole Kit.",
+    "cover": "cover.webp",
+    "cover_alt": "Pixel art of a green tadpole swimming in a glass jar with water and pebbles, under a starry night sky.",
+    "project": "/projects/tadpole-kit",
+    "tags": "architecture, AI agents, React"
+   },
+   "h1": "How I teach my code architecture to AI agents",
+   "intro": [
+    {
+     "t": "p",
+     "text": "I created the [Tadpole Kit](https://github.com/niloodev/tadpole-kit) as a way to make it clear to AI agents how I see a code architecture, based on my experience at work and on personal projects. In practice, it's a handbook you install as a plugin in Claude Code: it interviews you about the project and writes the docs the agent is going to follow."
+    },
+    {
+     "t": "p",
+     "text": "Before that, I was coding all paranoid. On [vee](/projects/vee), my media and games library app, the agent got things wrong A LOT. It didn't really understand the role of each place. I remember it creating the media part and the games part in the same module, even though they have completely different business rules in the app."
+    },
+    {
+     "t": "p",
+     "text": "I fixed it before committing and asked it to write the decision down. I kept doing that step by step, explaining how I see an architecture and noting the decisions, and that's how the first version of the guide was born, which today is the kit. Here I'll tell you where this way of seeing things came from, how it turned out in the code and how it became instructions for the agent."
+    }
+   ],
+   "sections": [
+    {
+     "id": "the-problems-that-showed-up-in-nextpress",
+     "title": "The problems that showed up in Nextpress",
+     "blocks": [
+      {
+       "t": "p",
+       "text": "It all started way back, when I was still working at [OKN](https://grupookn.com.br); as soon as I began developing [Nextpress](/work/nextpress-headless-wordpress) (Next + WordPress), I kept asking myself what the ideal way to split responsibilities inside the application would be. Even more so because, after presenting a working prototype of the project, I still had to worry about producing a functional boilerplate for the team."
+      },
+      {
+       "t": "p",
+       "text": "It worked out: I trained 5 interns in React to use Nextpress and it reached 10+ projects. But there were a lot of challenges. One of them was how to organize the components and avoid the main problems of building SPAs on the front end."
+      },
+      {
+       "t": "h3",
+       "text": "Grouping by technical type"
+      },
+      {
+       "t": "p",
+       "text": "This is separating files purely by their technical nature, like `/components`, `/hooks`, `/utils`. The problem is that, as the application scales or gains more than one business rule, the folders turn into a dump where any component (whether it's exclusive to one screen, to one rule, or shared between several contexts) gets thrown."
+      },
+      {
+       "t": "p",
+       "text": "To maintain one screen, you need to keep going back and forth between several folders:"
+      },
+      {
+       "t": "code",
+       "lang": "text",
+       "file": "by technical type",
+       "text": "src/\n  pages/Login.tsx\n  components/LoginModal.tsx\n  components/Button.tsx\n  hooks/useLogin.ts\n  services/loginApi.ts"
+      },
+      {
+       "t": "p",
+       "text": "If you want to remove a feature, you'll have to hunt down several orphan files hidden in your project."
+      },
+      {
+       "t": "p",
+       "text": "That's why I group by feature. Everything that is exclusive to the login stays in the same folder, and what is shared goes to `shared`:"
+      },
+      {
+       "t": "code",
+       "lang": "text",
+       "file": "by feature",
+       "text": "src/\n  modules/auth/\n    components/Login/\n    components/LoginModal/\n    hooks/useLogin.ts\n    services/loginApi.ts\n  shared/components/atoms/Button/"
+      },
+      {
+       "t": "h3",
+       "text": "Coupling and a web of imports"
+      },
+      {
+       "t": "p",
+       "text": "The project doesn't set clear boundaries between components, so all the imports become a total mess; you can end up with circular dependencies or with gigantic relative paths:"
+      },
+      {
+       "t": "code",
+       "lang": "ts",
+       "file": "before",
+       "text": "import { Button } from\n  '../../../../oneDayYouGetThere/components/Almost/Button'"
+      },
+      {
+       "t": "p",
+       "text": "For the paths, I use an alias for the root and an `index.ts` per folder. The import becomes `@/shared/components/atoms/Button`, and whatever is not in the `index.ts` nobody outside should import. This doesn't solve circular dependencies, for those I use another rule that I show further on."
+      },
+      {
+       "t": "h3",
+       "text": "Business rules, middle layer and UI in the same place"
+      },
+      {
+       "t": "p",
+       "text": "Some components have a zillion responsibilities (it fetches, it takes care of business rules, it has infinite subcomponents), and testing them is hell too. Like this one:"
+      },
+      {
+       "t": "code",
+       "lang": "tsx",
+       "file": "PublishButton.tsx (what to avoid)",
+       "text": "export function PublishButton({ page }) {\n  const [isLoading, setIsLoading] = useState(false)\n\n  async function publish() {\n    if (!page.title) return alert('Title is required')\n    if (page.slug.startsWith('/admin'))\n      return alert('Reserved route')\n\n    setIsLoading(true)\n    await fetch('/api/pages', {\n      method: page._id ? 'PUT' : 'POST',\n      body: JSON.stringify(page),\n    })\n    setIsLoading(false)\n  }\n\n  return (\n    <button onClick={publish}>\n      {isLoading ? '...' : 'Publish'}\n    </button>\n  )\n}"
+      },
+      {
+       "t": "p",
+       "text": "Just to test whether `/admin` is a reserved route, you have to render the button and click it. And if another screen also publishes pages, the rule is going to be copied over there."
+      }
+     ]
+    },
+    {
+     "id": "what-i-went-to-study-mvc-mvcsr-and-atomic-design",
+     "title": "What I went to study: MVC, MVCSR and Atomic Design",
+     "blocks": [
+      {
+       "t": "p",
+       "text": "I took quite a beating from these and other problems, and that's how I started picking up good coding practices and getting to know existing architectures."
+      },
+      {
+       "t": "h3",
+       "text": "MVC and MVCSR"
+      },
+      {
+       "t": "p",
+       "text": "I studied MVC (a market standard and very good for most applications) and even used MVCSR in an [OKN](https://grupookn.com.br) project for [Banco Arbi](https://www.bancoarbi.com.br): it was part of a gigantic network of Java APIs, where I did maintenance a few times."
+      },
+      {
+       "t": "p",
+       "text": "MVCSR is MVC with two more layers, Service and Repository. Some people put the business rules in the Model; the way I use MVC they live in the Controller, and the split is this:"
+      },
+      {
+       "t": "table",
+       "head": [
+        "",
+        "MVC",
+        "MVCSR"
+       ],
+       "rows": [
+        [
+         "Controller",
+         "Validates, decides and calls the Model",
+         "Receives, validates the format and delegates"
+        ],
+        [
+         "Service",
+         "Doesn't exist",
+         "Holds the business rules"
+        ],
+        [
+         "Repository",
+         "Doesn't exist, the Model reads and writes",
+         "Reads and writes, one per data source"
+        ],
+        [
+         "Model",
+         "Holds, reads and writes the data",
+         "Only the shape of the data"
+        ]
+       ]
+      },
+      {
+       "t": "p",
+       "text": "In fact I always do this: small application = MVC, complex application with multiple databases = MVCSR."
+      },
+      {
+       "t": "p",
+       "text": "I love MVC, but it only works if there isn't much raw or complex business logic. If there is a lot, then it's good to go for the Service and the Repository to lend a hand and take some weight off the Controller. But of course, every project is its own project."
+      },
+      {
+       "t": "h3",
+       "text": "Atomic Design"
+      },
+      {
+       "t": "p",
+       "text": "I also learned about [Atomic Design](https://atomicdesign.bradfrost.com/), created by Brad Frost: a way to organize the front end (used mainly in SPAs with React, Vue and Angular) where the layers of the layout are read through an analogy with chemistry. It gives names to the different levels of granularity an application asks for: atoms > molecules > organisms > templates (for me, optional) > pages."
+      },
+      {
+       "t": "p",
+       "text": "In the editor of [blocari-cms](/projects/blocari-cms), my open source CMS, I adapted it like this:"
+      },
+      {
+       "t": "table",
+       "head": [
+        "Level",
+        "Example",
+        "What it has"
+       ],
+       "rows": [
+        [
+         "Atom",
+         "`MenuTitle`",
+         "Only takes props and shows them on screen"
+        ],
+        [
+         "Molecule",
+         "`PublishButton`",
+         "Can already have its own hook"
+        ],
+        [
+         "Organism",
+         "`Header`",
+         "Puts the molecules together in one region of the screen"
+        ],
+        [
+         "Page",
+         "`EditorPage`",
+         "Fetches the data and sets up the providers"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "id": "the-mix-mvc-atomic-design-angular",
+     "title": "The mix: MVC + Atomic Design + Angular",
+     "blocks": [
+      {
+       "t": "p",
+       "text": "My idea was to join the two with some conventions I like: MVC + Atomic Design."
+      },
+      {
+       "t": "p",
+       "text": "I also took some ideas from Angular's opinionated architecture, which uses a split of responsibilities very similar to MVC, and threw it all in together. Angular is very well organized: the files are easier to maintain, and they are smaller precisely because there is this need to separate. But what really convinced me were the unit tests; they made a lot more sense there, because the dependencies arrive as parameters (the famous dependency injection)."
+      },
+      {
+       "t": "p",
+       "text": "What I brought over from there was the feature as a module and the role written in the file name, which for a long time was the Angular standard with `x.service.ts` and `x.component.ts`. In blocari-cms, the mix turned out like this:"
+      },
+      {
+       "t": "code",
+       "lang": "text",
+       "file": "blocari-cms/src (excerpt)",
+       "text": "app/              Next routes\nmodules/\n  editor/         the editor feature\n    components/   atoms, molecules, organisms, pages\n    hooks/\n    store/\ncore/\n  controllers/    validate and decide\n  models/         read and write\nshared/           used by everyone"
+      },
+      {
+       "t": "p",
+       "text": "I do split `core` by layer, because it doesn't belong to a single feature; the public pages also read through the models. The cost is that, to remove the editor, you still have to take a look in there."
+      },
+      {
+       "t": "h3",
+       "text": "How I split the files of a component"
+      },
+      {
+       "t": "p",
+       "text": "Remember the button with a zillion responsibilities? This is the one in blocari-cms:"
+      },
+      {
+       "t": "code",
+       "lang": "text",
+       "file": "PublishButton/",
+       "text": "PublishButton.tsx        only the UI\nPublishButton.hook.ts    the behavior\nPublishButton.test.tsx   the tests\nindex.ts                 what the others import"
+      },
+      {
+       "t": "code",
+       "lang": "tsx",
+       "file": "PublishButton.tsx (simplified)",
+       "text": "export function PublishButton() {\n  const { pageId, handlePublish, isLoading } =\n    usePublishButton()\n\n  return (\n    <Button isLoading={isLoading} onPress={handlePublish}>\n      {pageId ? 'Update' : 'Publish'}\n    </Button>\n  )\n}"
+      },
+      {
+       "t": "code",
+       "lang": "ts",
+       "file": "PublishButton.hook.ts (simplified)",
+       "text": "export function usePublishButton() {\n  const { appState } = usePuck()\n  const { publishedData } = useEditor()\n  const pageId = publishedData?._id\n\n  const { mutate, isLoading } = usePageMutation({\n    mutationType: pageId ? 'update' : 'create',\n  })\n\n  const handlePublish = () =>\n    mutate({ id: pageId, data: appState.data })\n\n  return { pageId, handlePublish, isLoading }\n}"
+      },
+      {
+       "t": "p",
+       "text": "When needed, other suffixes come in: `.types`, `.constants`, `.utils`, `.schemas`, `.errors`. And if a subcomponent is only used by this component, it stays inside the same folder, in `subcomponents/`."
+      },
+      {
+       "t": "h3",
+       "text": "Who can import whom"
+      },
+      {
+       "t": "p",
+       "text": "This is the rule that takes care of circular dependencies between the layers: the route can import the feature, the feature the controller and the controller the model. Not the other way around, or it becomes that mess again."
+      },
+      {
+       "t": "p",
+       "text": "If it stays only in the docs, sooner or later someone forgets. We have to rely on linters for that, in blocari-cms it's in ESLint:"
+      },
+      {
+       "t": "code",
+       "lang": "js",
+       "file": "eslint.config.mjs (excerpt, message translated)",
+       "text": "layer(\n  ['src/core/controllers/**'],\n  ['@/app/*', '@/modules/*', '@/sets', '@/sets/*'],\n  'controllers do not know about the UI.',\n),"
+      },
+      {
+       "t": "p",
+       "text": "`layer` is a small function on top of `no-restricted-imports`, and if someone imports in the wrong direction, that sentence shows up as the error. It doesn't catch everything: a circular import inside the same layer gets through. In magista I solved that too, I'll show it in a bit."
+      },
+      {
+       "t": "h3",
+       "text": "From the click to the database"
+      },
+      {
+       "t": "p",
+       "text": "`usePageMutation` calls the controller, which is a Next Server Action, so it already runs on the server:"
+      },
+      {
+       "t": "code",
+       "lang": "ts",
+       "file": "controllers/pages/pages.ts (simplified)",
+       "text": "export const createPage = async page => {\n  if (!(await isAdmin()))\n    return { status: 'error', error: authErrors.unauthorized }\n\n  const parsed = pageSchema.safeParse(page)\n  if (!parsed.success)\n    return { status: 'error', error: pageErrors.pageNotValid }\n\n  const newPage = await createPageModel(parsed.data)\n  revalidatePages(newPage)\n\n  return {\n    status: 'success',\n    message: 'Page created successfully',\n    payload: newPage,\n  }\n}"
+      },
+      {
+       "t": "p",
+       "text": "`usePageMutation` reads that `status` and shows the success or error message on screen. The real code also has a `try/catch` for when the route is already in use. And the `/admin` rule, which used to be in the button, now lives in `pageSchema`; you can test it without rendering anything:"
+      },
+      {
+       "t": "code",
+       "lang": "ts",
+       "file": "pages.schemas.test.ts (simplified)",
+       "text": "it.each(['/admin', '/admin/editor', '/api/x'])(\n  'should refuse the route \"%s\"',\n  slug => expect(accepts({ slug })).toBe(false),\n)"
+      }
+     ]
+    },
+    {
+     "id": "when-the-controller-gets-heavy",
+     "title": "When the Controller gets heavy",
+     "blocks": [
+      {
+       "t": "p",
+       "text": "blocari-cms has a single database, so MVC handles it. But imagine that publishing a page also had to write a history entry in another database (it doesn't do that, it's an example for this text). If the history fails, the page stays live with no record? Can't have that, right?"
+      },
+      {
+       "t": "p",
+       "text": "That is a business rule, and then it's good to have a Service to lend a hand:"
+      },
+      {
+       "t": "code",
+       "lang": "ts",
+       "file": "pages.service.ts (example)",
+       "text": "export const createPageService = ({ pages, history }) => ({\n  create: async page => {\n    const created = await pages.createPage(page)\n\n    try {\n      await history.record({ pageId: created._id })\n    } catch (error) {\n      // Two databases; one doesn't undo the other.\n      await pages.deletePage(created._id)\n      throw error\n    }\n\n    return created\n  },\n})"
+      },
+      {
+       "t": "p",
+       "text": "This only covers creation, and in production I'd still have to think about what to do if `deletePage` fails too. But it already takes some weight off the Controller. And it's the same as in Angular: the two repositories arrive as parameters, so the test doesn't need any database."
+      },
+      {
+       "t": "code",
+       "lang": "ts",
+       "file": "pages.service.test.ts (example, excerpt)",
+       "text": "const pages = {\n  createPage: async page => ({ ...page, _id: '1' }),\n  deletePage: vi.fn(),\n}\nconst history = {\n  record: async () => { throw new Error('down') },\n}\n\nconst service = createPageService({ pages, history })\n\nawait expect(service.create(page)).rejects.toThrow()\nexpect(pages.deletePage).toHaveBeenCalledWith('1')"
+      }
+     ]
+    },
+    {
+     "id": "how-this-became-the-tadpole-kit",
+     "title": "How this became the Tadpole Kit",
+     "blocks": [
+      {
+       "t": "p",
+       "text": "That's how I created the Tadpole Kit. The pattern took shape in blocari-cms, whose first version was made 100% by hand, because I wanted to see what it would be like to create a CMS from scratch. The first written version, on the other hand, was in vee, with those decisions I kept explaining and noting down with the agent."
+      },
+      {
+       "t": "h3",
+       "text": "An abstraction of MVC"
+      },
+      {
+       "t": "p",
+       "text": "It's natural for applications to vary in how much business logic they have. So what exists in the kit today is an abstraction of MVC, to apply to projects with different business rules. In short, in version 1.0.0 the layers are these:"
+      },
+      {
+       "t": "table",
+       "head": [
+        "Layer",
+        "What lives in it"
+       ],
+       "rows": [
+        [
+         "Entry",
+         "Routes, commands and events: receives and delegates"
+        ],
+        [
+         "Features",
+         "`modules/<feature>`, with screen and state"
+        ],
+        [
+         "Services",
+         "Business rules, validation and permission"
+        ],
+        [
+         "Models",
+         "Database, files and external APIs"
+        ],
+        [
+         "Shared",
+         "Types, schemas and components for everyone"
+        ]
+       ]
+      },
+      {
+       "t": "p",
+       "text": "What was the Controller's job in blocari-cms lives in the Service here, and the Model plays the role of the Repository. The role of the Service always exists, but giving it a file of its own is worth it when there's a lot of business logic or more than one database in the same operation, so it's natural for some files to do more than one job in small projects, it's better than creating an empty layer just to fill sausage, as we say in Brazil."
+      },
+      {
+       "t": "h3",
+       "text": "The instruction book"
+      },
+      {
+       "t": "p",
+       "text": "I noticed that, when you don't give the AI the instruction book, it always uses the books it already has available, Anthropic's and the ones from its training."
+      },
+      {
+       "t": "p",
+       "text": "So I write my own. One part is a short `docs/ARCH.md`, with the layers and who can import whom:"
+      },
+      {
+       "t": "code",
+       "lang": "text",
+       "file": "docs/ARCH.md in blocari-cms (excerpt)",
+       "text": "ENTRY      src/app\nFEATURES   src/modules/editor\nDOMAIN     src/core    controllers -> models\nSHARED     src/shared\n\nDependencies point down only.\nEntry never touches Mongoose."
+      },
+      {
+       "t": "p",
+       "text": "The other is a record of the decisions. In the case of media and games, the screen is the same, so it became `library`. But the rules are different; media is something you're watching, left for later, finished or dropped, and a game is either installed or not. Today it's like this in vee's record:"
+      },
+      {
+       "t": "code",
+       "lang": "md",
+       "file": "docs/DECISIONS.md in vee (decision 22, translated, without the table)",
+       "text": "`library` module with the library screen;\n`media` and `games` only provide configuration.\n\nBoth domains have the same screen. `media` and `games`\ncan import `library`, which doesn't know about them."
+      },
+      {
+       "t": "p",
+       "text": "With that the agent has a sense of direction about the role of each place. In blocari-cms, what I ask for and where it makes the change would look like this:"
+      },
+      {
+       "t": "table",
+       "head": [
+        "If I ask",
+        "It touches"
+       ],
+       "rows": [
+        [
+         "\"Change the color of the publish button\"",
+         "`PublishButton.tsx`"
+        ],
+        [
+         "\"Ask for confirmation before publishing\"",
+         "`PublishButton.hook.ts`, `PublishButton.tsx` and the modal"
+        ],
+        [
+         "\"Title with at most 100 characters\"",
+         "`pages.schemas.ts`"
+        ]
+       ]
+      },
+      {
+       "t": "p",
+       "text": "In [magista](/projects/magista-rpg), my virtual tabletop for RPGs, you can see that ALL the modules are super tidy, with a closed scope and well-established business rules. From the very beginning the agent had that view with the guide, which back then was still the one that came out of vee."
+      },
+      {
+       "t": "p",
+       "text": "What still got through was circular imports between the modules, and that went to ESLint too. Today there are 13 modules in order, and each one only imports the ones that come before it:"
+      },
+      {
+       "t": "code",
+       "lang": "js",
+       "file": "eslint.layers.mjs in magista (excerpt)",
+       "text": "const MODULE_ORDER = [\n  \"shell\",\n  \"auth\",\n  // ...\n  \"sheet\",\n  \"arena\",\n  \"loading\",\n];"
+      },
+      {
+       "t": "p",
+       "text": "It's really good to have agents that understand the way I see an architecture. It makes coding with them so much easier and, with that direction, they deliver acceptable results faster; having this solid base has been helping a lot."
+      },
+      {
+       "t": "p",
+       "text": "If you want to try it on your project, install the plugin:"
+      },
+      {
+       "t": "code",
+       "lang": "text",
+       "file": "in Claude Code",
+       "text": "/plugin marketplace add niloodev/tadpole-kit\n/plugin install tadpole-kit@niloodev"
+      },
+      {
+       "t": "p",
+       "text": "Then just open the project folder and say \"bootstrap this project\". If it already exists, say \"retrofit this project with tadpole-kit\"; then the kit looks at what you already have and proposes only what is missing."
+      },
+      {
+       "t": "p",
+       "text": "These days I review by stage instead of having to follow along line by line; so if it's become a useful tool for me, maybe it can be useful for someone else."
+      }
+     ]
+    }
+   ],
+   "lastmod": "2026-12-30",
+   "md": "# How I teach my code architecture to AI agents\n\nI created the [Tadpole Kit](https://github.com/niloodev/tadpole-kit) as a way to make it clear to AI agents how I see a code architecture, based on my experience at work and on personal projects. In practice, it's a handbook you install as a plugin in Claude Code: it interviews you about the project and writes the docs the agent is going to follow.\n\nBefore that, I was coding all paranoid. On [vee](/projects/vee), my media and games library app, the agent got things wrong A LOT. It didn't really understand the role of each place. I remember it creating the media part and the games part in the same module, even though they have completely different business rules in the app.\n\nI fixed it before committing and asked it to write the decision down. I kept doing that step by step, explaining how I see an architecture and noting the decisions, and that's how the first version of the guide was born, which today is the kit. Here I'll tell you where this way of seeing things came from, how it turned out in the code and how it became instructions for the agent.\n\n## The problems that showed up in Nextpress\n\nIt all started way back, when I was still working at [OKN](https://grupookn.com.br); as soon as I began developing [Nextpress](/work/nextpress-headless-wordpress) (Next + WordPress), I kept asking myself what the ideal way to split responsibilities inside the application would be. Even more so because, after presenting a working prototype of the project, I still had to worry about producing a functional boilerplate for the team.\n\nIt worked out: I trained 5 interns in React to use Nextpress and it reached 10+ projects. But there were a lot of challenges. One of them was how to organize the components and avoid the main problems of building SPAs on the front end.\n\n### Grouping by technical type\n\nThis is separating files purely by their technical nature, like `/components`, `/hooks`, `/utils`. The problem is that, as the application scales or gains more than one business rule, the folders turn into a dump where any component (whether it's exclusive to one screen, to one rule, or shared between several contexts) gets thrown.\n\nTo maintain one screen, you need to keep going back and forth between several folders:\n\n```text by technical type\nsrc/\n  pages/Login.tsx\n  components/LoginModal.tsx\n  components/Button.tsx\n  hooks/useLogin.ts\n  services/loginApi.ts\n```\n\nIf you want to remove a feature, you'll have to hunt down several orphan files hidden in your project.\n\nThat's why I group by feature. Everything that is exclusive to the login stays in the same folder, and what is shared goes to `shared`:\n\n```text by feature\nsrc/\n  modules/auth/\n    components/Login/\n    components/LoginModal/\n    hooks/useLogin.ts\n    services/loginApi.ts\n  shared/components/atoms/Button/\n```\n\n### Coupling and a web of imports\n\nThe project doesn't set clear boundaries between components, so all the imports become a total mess; you can end up with circular dependencies or with gigantic relative paths:\n\n```ts before\nimport { Button } from\n  '../../../../oneDayYouGetThere/components/Almost/Button'\n```\n\nFor the paths, I use an alias for the root and an `index.ts` per folder. The import becomes `@/shared/components/atoms/Button`, and whatever is not in the `index.ts` nobody outside should import. This doesn't solve circular dependencies, for those I use another rule that I show further on.\n\n### Business rules, middle layer and UI in the same place\n\nSome components have a zillion responsibilities (it fetches, it takes care of business rules, it has infinite subcomponents), and testing them is hell too. Like this one:\n\n```tsx PublishButton.tsx (what to avoid)\nexport function PublishButton({ page }) {\n  const [isLoading, setIsLoading] = useState(false)\n\n  async function publish() {\n    if (!page.title) return alert('Title is required')\n    if (page.slug.startsWith('/admin'))\n      return alert('Reserved route')\n\n    setIsLoading(true)\n    await fetch('/api/pages', {\n      method: page._id ? 'PUT' : 'POST',\n      body: JSON.stringify(page),\n    })\n    setIsLoading(false)\n  }\n\n  return (\n    <button onClick={publish}>\n      {isLoading ? '...' : 'Publish'}\n    </button>\n  )\n}\n```\n\nJust to test whether `/admin` is a reserved route, you have to render the button and click it. And if another screen also publishes pages, the rule is going to be copied over there.\n\n## What I went to study: MVC, MVCSR and Atomic Design\n\nI took quite a beating from these and other problems, and that's how I started picking up good coding practices and getting to know existing architectures.\n\n### MVC and MVCSR\n\nI studied MVC (a market standard and very good for most applications) and even used MVCSR in an [OKN](https://grupookn.com.br) project for [Banco Arbi](https://www.bancoarbi.com.br): it was part of a gigantic network of Java APIs, where I did maintenance a few times.\n\nMVCSR is MVC with two more layers, Service and Repository. Some people put the business rules in the Model; the way I use MVC they live in the Controller, and the split is this:\n\n| | MVC | MVCSR |\n|---|---|---|\n| Controller | Validates, decides and calls the Model | Receives, validates the format and delegates |\n| Service | Doesn't exist | Holds the business rules |\n| Repository | Doesn't exist, the Model reads and writes | Reads and writes, one per data source |\n| Model | Holds, reads and writes the data | Only the shape of the data |\n\nIn fact I always do this: small application = MVC, complex application with multiple databases = MVCSR.\n\nI love MVC, but it only works if there isn't much raw or complex business logic. If there is a lot, then it's good to go for the Service and the Repository to lend a hand and take some weight off the Controller. But of course, every project is its own project.\n\n### Atomic Design\n\nI also learned about [Atomic Design](https://atomicdesign.bradfrost.com/), created by Brad Frost: a way to organize the front end (used mainly in SPAs with React, Vue and Angular) where the layers of the layout are read through an analogy with chemistry. It gives names to the different levels of granularity an application asks for: atoms > molecules > organisms > templates (for me, optional) > pages.\n\nIn the editor of [blocari-cms](/projects/blocari-cms), my open source CMS, I adapted it like this:\n\n| Level | Example | What it has |\n|---|---|---|\n| Atom | `MenuTitle` | Only takes props and shows them on screen |\n| Molecule | `PublishButton` | Can already have its own hook |\n| Organism | `Header` | Puts the molecules together in one region of the screen |\n| Page | `EditorPage` | Fetches the data and sets up the providers |\n\n## The mix: MVC + Atomic Design + Angular\n\nMy idea was to join the two with some conventions I like: MVC + Atomic Design.\n\nI also took some ideas from Angular's opinionated architecture, which uses a split of responsibilities very similar to MVC, and threw it all in together. Angular is very well organized: the files are easier to maintain, and they are smaller precisely because there is this need to separate. But what really convinced me were the unit tests; they made a lot more sense there, because the dependencies arrive as parameters (the famous dependency injection).\n\nWhat I brought over from there was the feature as a module and the role written in the file name, which for a long time was the Angular standard with `x.service.ts` and `x.component.ts`. In blocari-cms, the mix turned out like this:\n\n```text blocari-cms/src (excerpt)\napp/              Next routes\nmodules/\n  editor/         the editor feature\n    components/   atoms, molecules, organisms, pages\n    hooks/\n    store/\ncore/\n  controllers/    validate and decide\n  models/         read and write\nshared/           used by everyone\n```\n\nI do split `core` by layer, because it doesn't belong to a single feature; the public pages also read through the models. The cost is that, to remove the editor, you still have to take a look in there.\n\n### How I split the files of a component\n\nRemember the button with a zillion responsibilities? This is the one in blocari-cms:\n\n```text PublishButton/\nPublishButton.tsx        only the UI\nPublishButton.hook.ts    the behavior\nPublishButton.test.tsx   the tests\nindex.ts                 what the others import\n```\n\n```tsx PublishButton.tsx (simplified)\nexport function PublishButton() {\n  const { pageId, handlePublish, isLoading } =\n    usePublishButton()\n\n  return (\n    <Button isLoading={isLoading} onPress={handlePublish}>\n      {pageId ? 'Update' : 'Publish'}\n    </Button>\n  )\n}\n```\n\n```ts PublishButton.hook.ts (simplified)\nexport function usePublishButton() {\n  const { appState } = usePuck()\n  const { publishedData } = useEditor()\n  const pageId = publishedData?._id\n\n  const { mutate, isLoading } = usePageMutation({\n    mutationType: pageId ? 'update' : 'create',\n  })\n\n  const handlePublish = () =>\n    mutate({ id: pageId, data: appState.data })\n\n  return { pageId, handlePublish, isLoading }\n}\n```\n\nWhen needed, other suffixes come in: `.types`, `.constants`, `.utils`, `.schemas`, `.errors`. And if a subcomponent is only used by this component, it stays inside the same folder, in `subcomponents/`.\n\n### Who can import whom\n\nThis is the rule that takes care of circular dependencies between the layers: the route can import the feature, the feature the controller and the controller the model. Not the other way around, or it becomes that mess again.\n\nIf it stays only in the docs, sooner or later someone forgets. We have to rely on linters for that, in blocari-cms it's in ESLint:\n\n```js eslint.config.mjs (excerpt, message translated)\nlayer(\n  ['src/core/controllers/**'],\n  ['@/app/*', '@/modules/*', '@/sets', '@/sets/*'],\n  'controllers do not know about the UI.',\n),\n```\n\n`layer` is a small function on top of `no-restricted-imports`, and if someone imports in the wrong direction, that sentence shows up as the error. It doesn't catch everything: a circular import inside the same layer gets through. In magista I solved that too, I'll show it in a bit.\n\n### From the click to the database\n\n`usePageMutation` calls the controller, which is a Next Server Action, so it already runs on the server:\n\n```ts controllers/pages/pages.ts (simplified)\nexport const createPage = async page => {\n  if (!(await isAdmin()))\n    return { status: 'error', error: authErrors.unauthorized }\n\n  const parsed = pageSchema.safeParse(page)\n  if (!parsed.success)\n    return { status: 'error', error: pageErrors.pageNotValid }\n\n  const newPage = await createPageModel(parsed.data)\n  revalidatePages(newPage)\n\n  return {\n    status: 'success',\n    message: 'Page created successfully',\n    payload: newPage,\n  }\n}\n```\n\n`usePageMutation` reads that `status` and shows the success or error message on screen. The real code also has a `try/catch` for when the route is already in use. And the `/admin` rule, which used to be in the button, now lives in `pageSchema`; you can test it without rendering anything:\n\n```ts pages.schemas.test.ts (simplified)\nit.each(['/admin', '/admin/editor', '/api/x'])(\n  'should refuse the route \"%s\"',\n  slug => expect(accepts({ slug })).toBe(false),\n)\n```\n\n## When the Controller gets heavy\n\nblocari-cms has a single database, so MVC handles it. But imagine that publishing a page also had to write a history entry in another database (it doesn't do that, it's an example for this text). If the history fails, the page stays live with no record? Can't have that, right?\n\nThat is a business rule, and then it's good to have a Service to lend a hand:\n\n```ts pages.service.ts (example)\nexport const createPageService = ({ pages, history }) => ({\n  create: async page => {\n    const created = await pages.createPage(page)\n\n    try {\n      await history.record({ pageId: created._id })\n    } catch (error) {\n      // Two databases; one doesn't undo the other.\n      await pages.deletePage(created._id)\n      throw error\n    }\n\n    return created\n  },\n})\n```\n\nThis only covers creation, and in production I'd still have to think about what to do if `deletePage` fails too. But it already takes some weight off the Controller. And it's the same as in Angular: the two repositories arrive as parameters, so the test doesn't need any database.\n\n```ts pages.service.test.ts (example, excerpt)\nconst pages = {\n  createPage: async page => ({ ...page, _id: '1' }),\n  deletePage: vi.fn(),\n}\nconst history = {\n  record: async () => { throw new Error('down') },\n}\n\nconst service = createPageService({ pages, history })\n\nawait expect(service.create(page)).rejects.toThrow()\nexpect(pages.deletePage).toHaveBeenCalledWith('1')\n```\n\n## How this became the Tadpole Kit\n\nThat's how I created the Tadpole Kit. The pattern took shape in blocari-cms, whose first version was made 100% by hand, because I wanted to see what it would be like to create a CMS from scratch. The first written version, on the other hand, was in vee, with those decisions I kept explaining and noting down with the agent.\n\n### An abstraction of MVC\n\nIt's natural for applications to vary in how much business logic they have. So what exists in the kit today is an abstraction of MVC, to apply to projects with different business rules. In short, in version 1.0.0 the layers are these:\n\n| Layer | What lives in it |\n|---|---|\n| Entry | Routes, commands and events: receives and delegates |\n| Features | `modules/<feature>`, with screen and state |\n| Services | Business rules, validation and permission |\n| Models | Database, files and external APIs |\n| Shared | Types, schemas and components for everyone |\n\nWhat was the Controller's job in blocari-cms lives in the Service here, and the Model plays the role of the Repository. The role of the Service always exists, but giving it a file of its own is worth it when there's a lot of business logic or more than one database in the same operation, so it's natural for some files to do more than one job in small projects, it's better than creating an empty layer just to fill sausage, as we say in Brazil.\n\n### The instruction book\n\nI noticed that, when you don't give the AI the instruction book, it always uses the books it already has available, Anthropic's and the ones from its training.\n\nSo I write my own. One part is a short `docs/ARCH.md`, with the layers and who can import whom:\n\n```text docs/ARCH.md in blocari-cms (excerpt)\nENTRY      src/app\nFEATURES   src/modules/editor\nDOMAIN     src/core    controllers -> models\nSHARED     src/shared\n\nDependencies point down only.\nEntry never touches Mongoose.\n```\n\nThe other is a record of the decisions. In the case of media and games, the screen is the same, so it became `library`. But the rules are different; media is something you're watching, left for later, finished or dropped, and a game is either installed or not. Today it's like this in vee's record:\n\n```md docs/DECISIONS.md in vee (decision 22, translated, without the table)\n`library` module with the library screen;\n`media` and `games` only provide configuration.\n\nBoth domains have the same screen. `media` and `games`\ncan import `library`, which doesn't know about them.\n```\n\nWith that the agent has a sense of direction about the role of each place. In blocari-cms, what I ask for and where it makes the change would look like this:\n\n| If I ask | It touches |\n|---|---|\n| \"Change the color of the publish button\" | `PublishButton.tsx` |\n| \"Ask for confirmation before publishing\" | `PublishButton.hook.ts`, `PublishButton.tsx` and the modal |\n| \"Title with at most 100 characters\" | `pages.schemas.ts` |\n\nIn [magista](/projects/magista-rpg), my virtual tabletop for RPGs, you can see that ALL the modules are super tidy, with a closed scope and well-established business rules. From the very beginning the agent had that view with the guide, which back then was still the one that came out of vee.\n\nWhat still got through was circular imports between the modules, and that went to ESLint too. Today there are 13 modules in order, and each one only imports the ones that come before it:\n\n```js eslint.layers.mjs in magista (excerpt)\nconst MODULE_ORDER = [\n  \"shell\",\n  \"auth\",\n  // ...\n  \"sheet\",\n  \"arena\",\n  \"loading\",\n];\n```\n\nIt's really good to have agents that understand the way I see an architecture. It makes coding with them so much easier and, with that direction, they deliver acceptable results faster; having this solid base has been helping a lot.\n\nIf you want to try it on your project, install the plugin:\n\n```text in Claude Code\n/plugin marketplace add niloodev/tadpole-kit\n/plugin install tadpole-kit@niloodev\n```\n\nThen just open the project folder and say \"bootstrap this project\". If it already exists, say \"retrofit this project with tadpole-kit\"; then the kit looks at what you already have and proposes only what is missing.\n\nThese days I review by stage instead of having to follow along line by line; so if it's become a useful tool for me, maybe it can be useful for someone else.",
+   "cover": {
+    "src": "/notes/tadpole-kit/cover.f008cc0d.webp",
+    "width": 1200,
+    "height": 632,
+    "art": true,
+    "alt": "Pixel art of a green tadpole swimming in a glass jar with water and pebbles, under a starry night sky."
+   },
+   "reading": {
+    "words": 2069,
+    "minutes": 10
+   }
+  },
   "/projects": {
    "slug": "/projects",
    "lang": "en",
@@ -1442,7 +1949,7 @@
     "title": "How I build software with AI agents | Ezequiel Nilo",
     "description": "How I work with AI coding agents, written down: I decide and validate, agents build and review in parallel, and every stage closes the same way.",
     "og_title": "tadpole-kit: how I work with AI agents",
-    "og_description": "My day-to-day workflow with AI coding agents as a handbook: stages that close with my validation, read-only reviewers in parallel, measured budgets. 15 chapters and 42 templates.",
+    "og_description": "My day-to-day workflow with AI coding agents as a handbook: stages that close with my validation, read-only reviewers in parallel, measured budgets. 15 chapters and 43 templates, installable as three skills.",
     "og_image_text": "tadpole-kit · how I work with AI agents",
     "schema_type": "SoftwareSourceCode",
     "code_repository": "https://github.com/niloodev/tadpole-kit",
@@ -1545,11 +2052,21 @@
       },
       {
        "t": "h3",
-       "text": "A skill that runs the bootstrap"
+       "text": "Three skills, one install"
       },
       {
        "t": "p",
-       "text": "A `bootstrap-project` skill runs the whole thing as an interview, then adapts, generates and verifies, with a retrofit mode for projects that already exist."
+       "text": "Since version 1.0.0 the kit installs as a Claude Code plugin, or with `npx skills add` in other agents. `bootstrap-project` runs the whole thing as an interview, then adapts, generates and verifies, with a retrofit mode for projects that already exist. `tadpole-handbook` looks up a single practice, and `upgrade-project` moves a project to a newer version of the kit."
+      }
+     ]
+    },
+    {
+     "id": "install",
+     "title": "Install",
+     "blocks": [
+      {
+       "t": "p",
+       "text": "In Claude Code, run `/plugin marketplace add niloodev/tadpole-kit` and then `/plugin install tadpole-kit@niloodev`. In other agents, `npx skills add niloodev/tadpole-kit`."
       }
      ]
     },
@@ -1575,8 +2092,8 @@
       {
        "t": "ul",
        "items": [
-        "**15 chapters**, about 4,300 lines.",
-        "**42 template files**, including **7 reviewer subagents**, 4 skills, 2 hooks and 2 CI workflows.",
+        "**15 chapters**, about 4,500 lines.",
+        "**43 template files**, including **7 reviewer subagents**, 5 skills, 2 hooks and 2 CI workflows.",
         "**5 one-page checklists**."
        ]
       }
@@ -1599,6 +2116,7 @@
       {
        "t": "ul",
        "items": [
+        "[How I teach my code architecture to AI agents](/notes/tadpole-kit): the article about where the kit came from.",
         "[Onofre: an AI sales agent with human approval](/work/onofre-ai-sales-agent): the same idea in production, where a person approves every action that matters.",
         "[frog-ui](/projects/frog-ui): a design system built with this setup.",
         "[blocari-cms](/projects/blocari-cms): where the Atomic Design file pattern came from."
@@ -1607,8 +2125,8 @@
      ]
     }
    ],
-   "lastmod": "2026-12-16",
-   "md": "# tadpole-kit: how I work with AI agents, written down\n\ntadpole-kit is the way I build software with AI coding agents, every day, written down as a stack-agnostic handbook. The rule underneath is simple: **I decide and validate, agents build and review.** Every stage of a project closes the same way: checks green, my validation in the running app, then specialist reviewers in parallel before anything is committed. It ships with ready-to-copy templates for Claude Code or any agent that reads `AGENTS.md`. MIT license.\n\n[GitHub](https://github.com/niloodev/tadpole-kit)\n\nBy Ezequiel Nilo (niloodev). Formerly bootstrap-architecture-atomic.\n\n## Why it exists\n\nAgents write code fast, and that is the risk: a fast agent with no process ships fast mistakes. Through 2026 I kept adding the same guardrails to every project: a short root file for the agent, a map of the architecture, a gate that waits for me before review, reviewer agents with a fixed report. Each time one project got better, the others fell behind. So I wrote the process down once, and new projects start from it. [frog-ui](/projects/frog-ui) adopted its setup and adapted its architecture guide.\n\n## How a stage closes\n\nWork is cut into stages, each with a scope and an acceptance criterion. Every stage ends the same way:\n\n- **Plan.** The agent reads the stage's docs and lists what it will touch. Anything out of scope, or against a recorded decision, stops and asks me.\n- **Build and check.** Layer by layer, with lint, types, tests and build green before the next layer.\n- **I validate.** Anything visual, I try in the running app first. Agents are weak at judging visual fidelity and I am weak at spotting an authorization hole in a diff, so each does the part it is good at.\n- **Reviewers in parallel.** Read-only specialists run over the diff at the same time, one lens each: security, performance, accessibility, docs, domain, visuals. They report; they never edit.\n- **Fix and record.** The agent fixes the confirmed findings, reruns the checks and records the verdicts, decisions and changelog in the same change.\n- **I approve the commit.** Nothing is pushed or merged unless I ask.\n\n## The same loop, on this site\n\nThis portfolio was redesigned this way. I chose the direction from a few drawn options. Each prototype round went to four critics in parallel (design, motion, a blind portfolio reviewer and my own design system's rubric), and every round came back to me before the next one. The copy went through the same kind of pipeline, checked against facts I had locked before a word reached the page.\n\n## Technical decisions\n\n### Docs as a ladder of context\nA small root file points to the architecture map, which points to docs per area, which point to the code. The agent reads only the step it needs, instead of loading everything into context.\n\n### Specialists in parallel beat one generalist\nA focused reviewer with its own checklist finds more than one \"review everything\" prompt, and running them together costs the same wall time as one. Each has a fixed report contract, so the findings can be triaged the same way every time.\n\n### One source of truth per fact\nEvery fact lives in one place, and docs change in the same commit as the code they describe. A docs check runs in CI.\n\n### Budgets that are measured, not wished for\nEach target sits next to its measured value and gets measured again at every stage. [frog-ui](/projects/frog-ui) and [frog-devland](/projects/frog-devland) follow this, with size and memory budgets checked against real numbers.\n\n### A skill that runs the bootstrap\nA `bootstrap-project` skill runs the whole thing as an interview, then adapts, generates and verifies, with a retrofit mode for projects that already exist.\n\n## How it matured\n\n- **2022: no agent at all.** Early repos, where the README template and the \"one sentence, then the stack\" description I still use were born.\n- **June 2026: the first agent file.** blocari-cms, vee and this portfolio: ad hoc permissions, then a committed `AGENTS.md`.\n- **November 2026: the human gate.** Three reviewers and agent memory, and \"I validate, then the agents\" became an explicit rule.\n- **December 2026: gates in code.** magista-rpg got a hook that blocks until review; frog-devland, four parallel reviewers, measured budgets and releases cut from tags.\n\n## By the numbers\n\n- **15 chapters**, about 4,300 lines.\n- **42 template files**, including **7 reviewer subagents**, 4 skills, 2 hooks and 2 CI workflows.\n- **5 one-page checklists**.\n\n## Stack\n\nMarkdown · templates for `AGENTS.md`, `CLAUDE.md`, subagents, skills, hooks and `settings.json` · shell · GitHub Actions\n\n## Related\n\n- [Onofre: an AI sales agent with human approval](/work/onofre-ai-sales-agent): the same idea in production, where a person approves every action that matters.\n- [frog-ui](/projects/frog-ui): a design system built with this setup.\n- [blocari-cms](/projects/blocari-cms): where the Atomic Design file pattern came from."
+   "lastmod": "2026-12-30",
+   "md": "# tadpole-kit: how I work with AI agents, written down\n\ntadpole-kit is the way I build software with AI coding agents, every day, written down as a stack-agnostic handbook. The rule underneath is simple: **I decide and validate, agents build and review.** Every stage of a project closes the same way: checks green, my validation in the running app, then specialist reviewers in parallel before anything is committed. It ships with ready-to-copy templates for Claude Code or any agent that reads `AGENTS.md`. MIT license.\n\n[GitHub](https://github.com/niloodev/tadpole-kit)\n\nBy Ezequiel Nilo (niloodev). Formerly bootstrap-architecture-atomic.\n\n## Why it exists\n\nAgents write code fast, and that is the risk: a fast agent with no process ships fast mistakes. Through 2026 I kept adding the same guardrails to every project: a short root file for the agent, a map of the architecture, a gate that waits for me before review, reviewer agents with a fixed report. Each time one project got better, the others fell behind. So I wrote the process down once, and new projects start from it. [frog-ui](/projects/frog-ui) adopted its setup and adapted its architecture guide.\n\n## How a stage closes\n\nWork is cut into stages, each with a scope and an acceptance criterion. Every stage ends the same way:\n\n- **Plan.** The agent reads the stage's docs and lists what it will touch. Anything out of scope, or against a recorded decision, stops and asks me.\n- **Build and check.** Layer by layer, with lint, types, tests and build green before the next layer.\n- **I validate.** Anything visual, I try in the running app first. Agents are weak at judging visual fidelity and I am weak at spotting an authorization hole in a diff, so each does the part it is good at.\n- **Reviewers in parallel.** Read-only specialists run over the diff at the same time, one lens each: security, performance, accessibility, docs, domain, visuals. They report; they never edit.\n- **Fix and record.** The agent fixes the confirmed findings, reruns the checks and records the verdicts, decisions and changelog in the same change.\n- **I approve the commit.** Nothing is pushed or merged unless I ask.\n\n## The same loop, on this site\n\nThis portfolio was redesigned this way. I chose the direction from a few drawn options. Each prototype round went to four critics in parallel (design, motion, a blind portfolio reviewer and my own design system's rubric), and every round came back to me before the next one. The copy went through the same kind of pipeline, checked against facts I had locked before a word reached the page.\n\n## Technical decisions\n\n### Docs as a ladder of context\nA small root file points to the architecture map, which points to docs per area, which point to the code. The agent reads only the step it needs, instead of loading everything into context.\n\n### Specialists in parallel beat one generalist\nA focused reviewer with its own checklist finds more than one \"review everything\" prompt, and running them together costs the same wall time as one. Each has a fixed report contract, so the findings can be triaged the same way every time.\n\n### One source of truth per fact\nEvery fact lives in one place, and docs change in the same commit as the code they describe. A docs check runs in CI.\n\n### Budgets that are measured, not wished for\nEach target sits next to its measured value and gets measured again at every stage. [frog-ui](/projects/frog-ui) and [frog-devland](/projects/frog-devland) follow this, with size and memory budgets checked against real numbers.\n\n### Three skills, one install\nSince version 1.0.0 the kit installs as a Claude Code plugin, or with `npx skills add` in other agents. `bootstrap-project` runs the whole thing as an interview, then adapts, generates and verifies, with a retrofit mode for projects that already exist. `tadpole-handbook` looks up a single practice, and `upgrade-project` moves a project to a newer version of the kit.\n\n## Install\n\nIn Claude Code, run `/plugin marketplace add niloodev/tadpole-kit` and then `/plugin install tadpole-kit@niloodev`. In other agents, `npx skills add niloodev/tadpole-kit`.\n\n## How it matured\n\n- **2022: no agent at all.** Early repos, where the README template and the \"one sentence, then the stack\" description I still use were born.\n- **June 2026: the first agent file.** blocari-cms, vee and this portfolio: ad hoc permissions, then a committed `AGENTS.md`.\n- **November 2026: the human gate.** Three reviewers and agent memory, and \"I validate, then the agents\" became an explicit rule.\n- **December 2026: gates in code.** magista-rpg got a hook that blocks until review; frog-devland, four parallel reviewers, measured budgets and releases cut from tags.\n\n## By the numbers\n\n- **15 chapters**, about 4,500 lines.\n- **43 template files**, including **7 reviewer subagents**, 5 skills, 2 hooks and 2 CI workflows.\n- **5 one-page checklists**.\n\n## Stack\n\nMarkdown · templates for `AGENTS.md`, `CLAUDE.md`, subagents, skills, hooks and `settings.json` · shell · GitHub Actions\n\n## Related\n\n- [How I teach my code architecture to AI agents](/notes/tadpole-kit): the article about where the kit came from.\n- [Onofre: an AI sales agent with human approval](/work/onofre-ai-sales-agent): the same idea in production, where a person approves every action that matters.\n- [frog-ui](/projects/frog-ui): a design system built with this setup.\n- [blocari-cms](/projects/blocari-cms): where the Atomic Design file pattern came from."
   },
   "/projects/vee": {
    "slug": "/projects/vee",
@@ -2310,6 +2828,513 @@
    "sections": [],
    "lastmod": "2026-12-29",
    "md": "# Notas de campo\n\nO que eu lancei, o que aprendi fazendo e os pensamentos curtos no meio do caminho.\n\nEscrito por **Ezequiel Nilo (niloodev)**, em português e inglês. Tudo aqui é trabalho meu e palavra minha."
+  },
+  "/pt/notes/tadpole-kit": {
+   "slug": "/pt/notes/tadpole-kit",
+   "lang": "pt",
+   "meta": {
+    "slug": "/pt/notes/tadpole-kit",
+    "title": "Como ensino minha arquitetura de código para agentes de IA",
+    "description": "Como a minha arquitetura de código nasceu, do MVC ao Atomic Design e ao Angular, e como virou o Tadpole Kit, o livro de instruções dos meus agentes de IA.",
+    "og_title": "Como ensino minha arquitetura de código para agentes de IA",
+    "og_description": "Do Nextpress ao Tadpole Kit: de onde veio o meu jeito de enxergar arquitetura, como ele ficou no código e como virou instrução para o agente.",
+    "og_image_text": "Como ensino minha arquitetura de código para agentes de IA",
+    "schema_type": "BlogPosting",
+    "published": "2026-12-30",
+    "dek": "De onde veio o meu jeito de enxergar arquitetura, como ele ficou no código e como virou o Tadpole Kit.",
+    "cover": "cover.webp",
+    "cover_alt": "Pixel art de um girino verde nadando num pote de vidro com água e pedrinhas, sob um céu noturno estrelado.",
+    "project": "/projects/tadpole-kit",
+    "tags": "arquitetura, agentes de IA, React"
+   },
+   "h1": "Como ensino minha arquitetura de código para agentes de IA",
+   "intro": [
+    {
+     "t": "p",
+     "text": "Eu criei o [Tadpole Kit](https://github.com/niloodev/tadpole-kit) como uma forma de deixar transparente para os agentes de IA como eu enxergo uma arquitetura de código, com base nas minhas experiências de trabalho e de projetos pessoais. Na prática, é um handbook que se instala como plugin no Claude Code: ele entrevista você sobre o projeto e escreve os documentos que o agente vai seguir."
+    },
+    {
+     "t": "p",
+     "text": "Antes disso, eu codava todo paranoico. No [vee](/pt/projects/vee), meu app de biblioteca de mídia e games, o agente errava MUITO. Ele não entendia direito o papel de cada lugar. Lembro de ele criar a parte de mídia e a de games no mesmo módulo, sendo que elas têm regras de negócio completamente diferentes na aplicação."
+    },
+    {
+     "t": "p",
+     "text": "Eu corrigi antes de commitar e pedi pra ele deixar a decisão registrada. Fui fazendo isso passo a passo, explicando como eu enxergo uma arquitetura e anotando as decisões, e foi disso que nasceu a primeira versão do guia, que hoje é o kit. Aqui eu conto de onde veio esse jeito de enxergar, como ele ficou no código e como virou instrução pro agente."
+    }
+   ],
+   "sections": [
+    {
+     "id": "os-problemas-que-apareceram-no-nextpress",
+     "title": "Os problemas que apareceram no Nextpress",
+     "blocks": [
+      {
+       "t": "p",
+       "text": "Tudo começou lá atrás, quando eu ainda trabalhava na [OKN](https://grupookn.com.br); assim que comecei a desenvolver o [Nextpress](/pt/work/nextpress-headless-wordpress) (Next + WordPress), eu ficava me perguntando qual seria a forma ideal de dividir as responsabilidades dentro da aplicação. Ainda mais que, depois de apresentar um protótipo do projeto funcionando, eu ainda tinha que me preocupar em gerar um boilerplate funcional pro time."
+      },
+      {
+       "t": "p",
+       "text": "Deu certo: formei 5 estagiários em React para usar o Nextpress e ele chegou a 10+ projetos. Mas foram vários desafios. Um deles foi como organizar os componentes e evitar os principais problemas de desenvolvimento de SPAs no front."
+      },
+      {
+       "t": "h3",
+       "text": "Agrupamento por tipo técnico"
+      },
+      {
+       "t": "p",
+       "text": "Separar os arquivos pela pura natureza técnica deles, como `/components`, `/hooks`, `/utils`. O problema é que, conforme a aplicação escala ou ganha mais de uma regra de negócio, as pastas viram um lixão onde qualquer componente (seja ele exclusivo de uma tela, de uma regra, ou compartilhado entre vários contextos) vai ser jogado."
+      },
+      {
+       "t": "p",
+       "text": "Para fazer manutenção em uma tela, você precisa ficar transitando entre várias pastas:"
+      },
+      {
+       "t": "code",
+       "lang": "text",
+       "file": "por tipo técnico",
+       "text": "src/\n  pages/Login.tsx\n  components/LoginModal.tsx\n  components/Button.tsx\n  hooks/useLogin.ts\n  services/loginApi.ts"
+      },
+      {
+       "t": "p",
+       "text": "Se você quiser remover uma feature, vai precisar caçar vários arquivos órfãos escondidos no seu projeto."
+      },
+      {
+       "t": "p",
+       "text": "Por isso eu agrupo por feature. Tudo que é exclusivo do login fica na mesma pasta, e o que é compartilhado vai pro `shared`:"
+      },
+      {
+       "t": "code",
+       "lang": "text",
+       "file": "por feature",
+       "text": "src/\n  modules/auth/\n    components/Login/\n    components/LoginModal/\n    hooks/useLogin.ts\n    services/loginApi.ts\n  shared/components/atoms/Button/"
+      },
+      {
+       "t": "h3",
+       "text": "Acoplamento e importações em teia"
+      },
+      {
+       "t": "p",
+       "text": "O projeto não estabelece fronteiras claras entre os componentes, então todos os imports viram uma bagunça total; você pode cair em dependências circulares ou em caminhos relativos gigantescos:"
+      },
+      {
+       "t": "code",
+       "lang": "ts",
+       "file": "antes",
+       "text": "import { Button } from\n  '../../../../umDiaVoceChegaLa/components/QuaseLa/Button'"
+      },
+      {
+       "t": "p",
+       "text": "Pros caminhos, eu uso um alias para a raiz e um `index.ts` por pasta. O import vira `@/shared/components/atoms/Button`, e o que não está no `index.ts` ninguém de fora deveria importar. Isso não resolve dependência circular, pra ela eu uso outra regra que mostro mais pra frente."
+      },
+      {
+       "t": "h3",
+       "text": "Regra de negócio, camada intermediária e UI no mesmo lugar"
+      },
+      {
+       "t": "p",
+       "text": "Alguns componentes têm zilhões de responsabilidades (ele faz fetch, ele cuida de regra de negócio, ele tem subcomponentes infinitos), e pra testar fica um inferno também. Tipo esse:"
+      },
+      {
+       "t": "code",
+       "lang": "tsx",
+       "file": "PublishButton.tsx (o que evitar)",
+       "text": "export function PublishButton({ page }) {\n  const [isLoading, setIsLoading] = useState(false)\n\n  async function publish() {\n    if (!page.title) return alert('Título é obrigatório')\n    if (page.slug.startsWith('/admin'))\n      return alert('Rota reservada')\n\n    setIsLoading(true)\n    await fetch('/api/pages', {\n      method: page._id ? 'PUT' : 'POST',\n      body: JSON.stringify(page),\n    })\n    setIsLoading(false)\n  }\n\n  return (\n    <button onClick={publish}>\n      {isLoading ? '...' : 'Publicar'}\n    </button>\n  )\n}"
+      },
+      {
+       "t": "p",
+       "text": "Só pra testar se `/admin` é uma rota reservada, você tem que renderizar o botão e clicar nele. E se outra tela também publicar páginas, a regra vai ser copiada pra lá."
+      }
+     ]
+    },
+    {
+     "id": "o-que-eu-fui-estudar-mvc-mvcsr-e-atomic-design",
+     "title": "O que eu fui estudar: MVC, MVCSR e Atomic Design",
+     "blocks": [
+      {
+       "t": "p",
+       "text": "Foi apanhando bastante com esses e outros problemas que eu fui vendo boas práticas de código e também conhecendo arquiteturas existentes."
+      },
+      {
+       "t": "h3",
+       "text": "MVC e MVCSR"
+      },
+      {
+       "t": "p",
+       "text": "Estudei o MVC (padrão de mercado e muito bom pra maioria das aplicações) e cheguei a usar o MVCSR em um projeto da [OKN](https://grupookn.com.br) para o [Banco Arbi](https://www.bancoarbi.com.br): ele fazia parte de uma rede gigantesca de APIs em Java, onde eu dei manutenção algumas vezes."
+      },
+      {
+       "t": "p",
+       "text": "O MVCSR é o MVC com mais duas camadas, Service e Repository. Tem gente que coloca a regra de negócio no Model; do jeito que eu uso o MVC ela fica no Controller, e a divisão é essa:"
+      },
+      {
+       "t": "table",
+       "head": [
+        "",
+        "MVC",
+        "MVCSR"
+       ],
+       "rows": [
+        [
+         "Controller",
+         "Valida, decide e chama o Model",
+         "Recebe, valida o formato e delega"
+        ],
+        [
+         "Service",
+         "Não existe",
+         "Guarda as regras de negócio"
+        ],
+        [
+         "Repository",
+         "Não existe, o Model busca e grava",
+         "Busca e grava, um por fonte de dados"
+        ],
+        [
+         "Model",
+         "Guarda, busca e grava os dados",
+         "Só o formato dos dados"
+        ]
+       ]
+      },
+      {
+       "t": "p",
+       "text": "Inclusive sempre faço isso: aplicação pequena = MVC, aplicação complexa com múltiplos bancos de dados = MVCSR."
+      },
+      {
+       "t": "p",
+       "text": "Eu adoro o MVC, mas ele só funciona se tiver pouca regra de negócio bruta ou complexa. Se tiver muita, daí é bom optar pelo Service e pelo Repository pra dar uma mão e aliviar pro Controller. Mas claro, cada projeto é um projeto."
+      },
+      {
+       "t": "h3",
+       "text": "Atomic Design"
+      },
+      {
+       "t": "p",
+       "text": "Também aprendi sobre o [Atomic Design](https://atomicdesign.bradfrost.com/), criado por Brad Frost: uma forma de organizar o front (usada principalmente em SPAs com React, Vue e Angular) onde as camadas do layout são interpretadas por uma analogia com a química. Ele serve pra dar nome aos diversos níveis de granularidade que uma aplicação pede: átomos > moléculas > organismos > templates (pra mim, opcional) > pages."
+      },
+      {
+       "t": "p",
+       "text": "No editor do [blocari-cms](/pt/projects/blocari-cms), meu CMS open source, eu adaptei assim:"
+      },
+      {
+       "t": "table",
+       "head": [
+        "Nível",
+        "Exemplo",
+        "O que tem"
+       ],
+       "rows": [
+        [
+         "Átomo",
+         "`MenuTitle`",
+         "Só recebe props e mostra na tela"
+        ],
+        [
+         "Molécula",
+         "`PublishButton`",
+         "Já pode ter um hook próprio"
+        ],
+        [
+         "Organismo",
+         "`Header`",
+         "Junta as moléculas em uma região da tela"
+        ],
+        [
+         "Page",
+         "`EditorPage`",
+         "Busca os dados e monta os providers"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "id": "a-mistura-mvc-atomic-design-angular",
+     "title": "A mistura: MVC + Atomic Design + Angular",
+     "blocks": [
+      {
+       "t": "p",
+       "text": "Minha ideia foi juntar os dois com algumas convenções que eu gosto: MVC + Atomic Design."
+      },
+      {
+       "t": "p",
+       "text": "Também peguei algumas ideias da arquitetura opinativa do Angular, que usa uma divisão de responsabilidades muito similar ao MVC, e juntei nisso tudo. O Angular é muito bem organizado: os arquivos são mais fáceis de manter, e são menores justamente por existir essa necessidade de separar. Mas o que me convenceu mesmo foram os testes unitários; faziam muito mais sentido lá, porque as dependências chegam por parâmetro (a famosa injeção de dependência)."
+      },
+      {
+       "t": "p",
+       "text": "De lá eu trouxe a feature como módulo e o papel escrito no nome do arquivo, que por muito tempo foi o padrão do Angular com `x.service.ts` e `x.component.ts`. No blocari-cms, a mistura ficou assim:"
+      },
+      {
+       "t": "code",
+       "lang": "text",
+       "file": "blocari-cms/src (trecho)",
+       "text": "app/              rotas do Next\nmodules/\n  editor/         a feature do editor\n    components/   atoms, molecules, organisms, pages\n    hooks/\n    store/\ncore/\n  controllers/    validam e decidem\n  models/         leem e gravam\nshared/           usado por todo mundo"
+      },
+      {
+       "t": "p",
+       "text": "O `core` eu separo por camada mesmo, porque ele não é de uma feature só; as páginas públicas também leem pelos models. O custo é que, pra remover o editor, ainda tem que dar uma olhada lá."
+      },
+      {
+       "t": "h3",
+       "text": "Como eu separo os arquivos de um componente"
+      },
+      {
+       "t": "p",
+       "text": "Lembra do botão com zilhões de responsabilidades? Esse é o do blocari-cms:"
+      },
+      {
+       "t": "code",
+       "lang": "text",
+       "file": "PublishButton/",
+       "text": "PublishButton.tsx        só a UI\nPublishButton.hook.ts    o comportamento\nPublishButton.test.tsx   os testes\nindex.ts                 o que os outros importam"
+      },
+      {
+       "t": "code",
+       "lang": "tsx",
+       "file": "PublishButton.tsx (simplificado)",
+       "text": "export function PublishButton() {\n  const { pageId, handlePublish, isLoading } =\n    usePublishButton()\n\n  return (\n    <Button isLoading={isLoading} onPress={handlePublish}>\n      {pageId ? 'Atualizar' : 'Publicar'}\n    </Button>\n  )\n}"
+      },
+      {
+       "t": "code",
+       "lang": "ts",
+       "file": "PublishButton.hook.ts (simplificado)",
+       "text": "export function usePublishButton() {\n  const { appState } = usePuck()\n  const { publishedData } = useEditor()\n  const pageId = publishedData?._id\n\n  const { mutate, isLoading } = usePageMutation({\n    mutationType: pageId ? 'update' : 'create',\n  })\n\n  const handlePublish = () =>\n    mutate({ id: pageId, data: appState.data })\n\n  return { pageId, handlePublish, isLoading }\n}"
+      },
+      {
+       "t": "p",
+       "text": "Quando precisa, entram outros sufixos: `.types`, `.constants`, `.utils`, `.schemas`, `.errors`. E se um subcomponente só é usado por esse componente, ele fica dentro da mesma pasta, em `subcomponents/`."
+      },
+      {
+       "t": "h3",
+       "text": "Quem pode importar quem"
+      },
+      {
+       "t": "p",
+       "text": "Essa é a regra que cuida das dependências circulares entre as camadas: a rota pode importar a feature, a feature o controller e o controller o model. Ao contrário não, senão vira aquela bagunça de novo."
+      },
+      {
+       "t": "p",
+       "text": "Se ficar só na documentação, uma hora alguém esquece. A gente tem que confiar nos linters pra isso, no caso do blocari-cms ela está no ESLint:"
+      },
+      {
+       "t": "code",
+       "lang": "js",
+       "file": "eslint.config.mjs (trecho)",
+       "text": "layer(\n  ['src/core/controllers/**'],\n  ['@/app/*', '@/modules/*', '@/sets', '@/sets/*'],\n  'controllers não conhecem a interface.',\n),"
+      },
+      {
+       "t": "p",
+       "text": "O `layer` é uma função pequena em cima do `no-restricted-imports` e se alguém importar pro lado errado, essa frase aparece como erro. Ele não pega tudo: import circular dentro da mesma camada passa. No magista eu resolvi isso também, já mostro."
+      },
+      {
+       "t": "h3",
+       "text": "Do clique até o banco"
+      },
+      {
+       "t": "p",
+       "text": "O `usePageMutation` chama o controller, que é uma Server Action do Next, ou seja, já roda no servidor:"
+      },
+      {
+       "t": "code",
+       "lang": "ts",
+       "file": "controllers/pages/pages.ts (simplificado)",
+       "text": "export const createPage = async page => {\n  if (!(await isAdmin()))\n    return { status: 'error', error: authErrors.unauthorized }\n\n  const parsed = pageSchema.safeParse(page)\n  if (!parsed.success)\n    return { status: 'error', error: pageErrors.pageNotValid }\n\n  const newPage = await createPageModel(parsed.data)\n  revalidatePages(newPage)\n\n  return {\n    status: 'success',\n    message: 'Página criada com sucesso',\n    payload: newPage,\n  }\n}"
+      },
+      {
+       "t": "p",
+       "text": "O `usePageMutation` lê esse `status` e mostra o aviso de sucesso ou de erro na tela. O código real ainda tem um `try/catch` para quando a rota já está em uso. E a regra do `/admin`, que antes estava no botão, agora fica no `pageSchema`; dá pra testar sem renderizar nada:"
+      },
+      {
+       "t": "code",
+       "lang": "ts",
+       "file": "pages.schemas.test.ts (simplificado)",
+       "text": "it.each(['/admin', '/admin/editor', '/api/x'])(\n  'should refuse the route \"%s\"',\n  slug => expect(accepts({ slug })).toBe(false),\n)"
+      }
+     ]
+    },
+    {
+     "id": "quando-o-controller-pesa",
+     "title": "Quando o Controller pesa",
+     "blocks": [
+      {
+       "t": "p",
+       "text": "O blocari-cms tem um banco só, então o MVC dá conta. Mas imagina que publicar uma página também precisasse gravar um histórico em outro banco (ele não faz isso, é um exemplo pra esse texto). Se o histórico falhar, a página fica no ar sem registro? Não dá né."
+      },
+      {
+       "t": "p",
+       "text": "Isso é regra de negócio, e daí é bom ter um Service pra dar uma mão:"
+      },
+      {
+       "t": "code",
+       "lang": "ts",
+       "file": "pages.service.ts (exemplo)",
+       "text": "export const createPageService = ({ pages, history }) => ({\n  create: async page => {\n    const created = await pages.createPage(page)\n\n    try {\n      await history.record({ pageId: created._id })\n    } catch (error) {\n      // São dois bancos; um não desfaz o outro.\n      await pages.deletePage(created._id)\n      throw error\n    }\n\n    return created\n  },\n})"
+      },
+      {
+       "t": "p",
+       "text": "Isso vale só pra criação, e em produção eu ainda teria que pensar no que fazer se o `deletePage` também falhar. Mas já deu pra aliviar pro Controller. E é igual no Angular: os dois repositórios chegam por parâmetro, então o teste não precisa de banco nenhum."
+      },
+      {
+       "t": "code",
+       "lang": "ts",
+       "file": "pages.service.test.ts (exemplo, trecho)",
+       "text": "const pages = {\n  createPage: async page => ({ ...page, _id: '1' }),\n  deletePage: vi.fn(),\n}\nconst history = {\n  record: async () => { throw new Error('fora do ar') },\n}\n\nconst service = createPageService({ pages, history })\n\nawait expect(service.create(page)).rejects.toThrow()\nexpect(pages.deletePage).toHaveBeenCalledWith('1')"
+      }
+     ]
+    },
+    {
+     "id": "como-isso-virou-o-tadpole-kit",
+     "title": "Como isso virou o Tadpole Kit",
+     "blocks": [
+      {
+       "t": "p",
+       "text": "Foi assim que eu criei o Tadpole Kit. O padrão tomou forma no blocari-cms, que teve a primeira versão feita 100% à mão, pois eu queria ver como seria criar um CMS do zero. Já a primeira versão escrita foi no vee, com aquelas decisões que eu fui explicando e anotando com o agente."
+      },
+      {
+       "t": "h3",
+       "text": "Uma abstração do MVC"
+      },
+      {
+       "t": "p",
+       "text": "É natural que as aplicações oscilem na quantidade de regra de negócio. Então o que existe hoje no kit é uma abstração do MVC, pra aplicar em projetos com regras de negócio diferentes. Resumindo, na versão 1.0.0 as camadas são essas:"
+      },
+      {
+       "t": "table",
+       "head": [
+        "Camada",
+        "O que fica nela"
+       ],
+       "rows": [
+        [
+         "Entry",
+         "Rotas, comandos e eventos: recebe e delega"
+        ],
+        [
+         "Features",
+         "`modules/<feature>`, com tela e estado"
+        ],
+        [
+         "Services",
+         "Regras de negócio, validação e permissão"
+        ],
+        [
+         "Models",
+         "Banco, arquivos e APIs externas"
+        ],
+        [
+         "Shared",
+         "Tipos, schemas e componentes de todo mundo"
+        ]
+       ]
+      },
+      {
+       "t": "p",
+       "text": "O que era trabalho do Controller no blocari-cms aqui fica no Service, e o Model faz o papel do Repository. O papel do Service existe sempre, mas separar em um arquivo só dele vale a pena quando aparece muita regra de negócio ou mais de um banco na mesma operação, então é natural que algum arquivo faça mais de uma função em projetos pequenos, é melhor do que criar uma layer vazia e ficar enchendo linguiça."
+      },
+      {
+       "t": "h3",
+       "text": "O livro de instruções"
+      },
+      {
+       "t": "p",
+       "text": "Eu percebi que, quando você não dá o livro de instruções pra IA, ela sempre usa os livros que já tem disponíveis, os da Anthropic e os do treinamento."
+      },
+      {
+       "t": "p",
+       "text": "Então eu escrevo o meu. Uma parte é um `docs/ARCH.md` curto, com as camadas e quem pode importar quem:"
+      },
+      {
+       "t": "code",
+       "lang": "text",
+       "file": "docs/ARCH.md do blocari-cms (trecho)",
+       "text": "ENTRY      src/app\nFEATURES   src/modules/editor\nDOMAIN     src/core    controllers -> models\nSHARED     src/shared\n\nDependencies point down only.\nEntry never touches Mongoose."
+      },
+      {
+       "t": "p",
+       "text": "A outra é um registro das decisões. No caso da mídia e dos games, a tela é a mesma, então ela virou `library`. Mas as regras são outras; mídia você está assistindo, deixou pra depois, terminou ou largou, e game está instalado ou não. Hoje está assim no registro do vee:"
+      },
+      {
+       "t": "code",
+       "lang": "md",
+       "file": "docs/DECISIONS.md do vee (decisão 22, sem a tabela)",
+       "text": "Módulo `library` com a tela de biblioteca;\n`media` e `games` só fornecem configuração.\n\nOs dois domínios têm a mesma tela. `media` e `games`\npodem importar `library`, que não os conhece."
+      },
+      {
+       "t": "p",
+       "text": "Com isso o agente tem um norte do papel de cada lugar. No blocari-cms, o que eu peço e onde ele mexe seria assim:"
+      },
+      {
+       "t": "table",
+       "head": [
+        "Se eu peço",
+        "Ele mexe em"
+       ],
+       "rows": [
+        [
+         "\"Muda a cor do botão de publicar\"",
+         "`PublishButton.tsx`"
+        ],
+        [
+         "\"Pede confirmação antes de publicar\"",
+         "`PublishButton.hook.ts`, `PublishButton.tsx` e o modal"
+        ],
+        [
+         "\"Título com no máximo 100 caracteres\"",
+         "`pages.schemas.ts`"
+        ]
+       ]
+      },
+      {
+       "t": "p",
+       "text": "No [magista](/pt/projects/magista-rpg), minha mesa virtual de RPG, dá pra perceber que TODOS os módulos são super organizadinhos, com escopo fechado e regra de negócio bem estabelecida. Desde o início o agente teve essa visão com o guia, que ainda era o que saiu do vee."
+      },
+      {
+       "t": "p",
+       "text": "O que ainda passava era import circular entre os módulos, e isso também foi pro ESLint. Hoje são 13 em ordem, e cada um só importa os que vêm antes dele:"
+      },
+      {
+       "t": "code",
+       "lang": "js",
+       "file": "eslint.layers.mjs do magista (trecho)",
+       "text": "const MODULE_ORDER = [\n  \"shell\",\n  \"auth\",\n  // ...\n  \"sheet\",\n  \"arena\",\n  \"loading\",\n];"
+      },
+      {
+       "t": "p",
+       "text": "É muito bom ter agentes que entendam a forma como eu enxergo uma arquitetura. Isso facilita demais na hora de codar com eles e, com esse norte, eles entregam resultados aceitáveis mais rápido; ter essa base sólida vem ajudando muito."
+      },
+      {
+       "t": "p",
+       "text": "Se quiser testar no seu projeto, instala o plugin:"
+      },
+      {
+       "t": "code",
+       "lang": "text",
+       "file": "no Claude Code",
+       "text": "/plugin marketplace add niloodev/tadpole-kit\n/plugin install tadpole-kit@niloodev"
+      },
+      {
+       "t": "p",
+       "text": "Depois é só abrir a pasta do projeto e pedir \"bootstrap this project\". Se ele já existe, pede \"retrofit this project with tadpole-kit\"; aí o kit olha o que você já tem e propõe só o que falta."
+      },
+      {
+       "t": "p",
+       "text": "Atualmente eu faço revisões por etapa ao invés de ter que acompanhar linha por linha; então se virou uma ferramenta útil pra mim, talvez possa ser útil pra mais alguém."
+      }
+     ]
+    }
+   ],
+   "lastmod": "2026-12-30",
+   "md": "# Como ensino minha arquitetura de código para agentes de IA\n\nEu criei o [Tadpole Kit](https://github.com/niloodev/tadpole-kit) como uma forma de deixar transparente para os agentes de IA como eu enxergo uma arquitetura de código, com base nas minhas experiências de trabalho e de projetos pessoais. Na prática, é um handbook que se instala como plugin no Claude Code: ele entrevista você sobre o projeto e escreve os documentos que o agente vai seguir.\n\nAntes disso, eu codava todo paranoico. No [vee](/pt/projects/vee), meu app de biblioteca de mídia e games, o agente errava MUITO. Ele não entendia direito o papel de cada lugar. Lembro de ele criar a parte de mídia e a de games no mesmo módulo, sendo que elas têm regras de negócio completamente diferentes na aplicação.\n\nEu corrigi antes de commitar e pedi pra ele deixar a decisão registrada. Fui fazendo isso passo a passo, explicando como eu enxergo uma arquitetura e anotando as decisões, e foi disso que nasceu a primeira versão do guia, que hoje é o kit. Aqui eu conto de onde veio esse jeito de enxergar, como ele ficou no código e como virou instrução pro agente.\n\n## Os problemas que apareceram no Nextpress\n\nTudo começou lá atrás, quando eu ainda trabalhava na [OKN](https://grupookn.com.br); assim que comecei a desenvolver o [Nextpress](/pt/work/nextpress-headless-wordpress) (Next + WordPress), eu ficava me perguntando qual seria a forma ideal de dividir as responsabilidades dentro da aplicação. Ainda mais que, depois de apresentar um protótipo do projeto funcionando, eu ainda tinha que me preocupar em gerar um boilerplate funcional pro time.\n\nDeu certo: formei 5 estagiários em React para usar o Nextpress e ele chegou a 10+ projetos. Mas foram vários desafios. Um deles foi como organizar os componentes e evitar os principais problemas de desenvolvimento de SPAs no front.\n\n### Agrupamento por tipo técnico\n\nSeparar os arquivos pela pura natureza técnica deles, como `/components`, `/hooks`, `/utils`. O problema é que, conforme a aplicação escala ou ganha mais de uma regra de negócio, as pastas viram um lixão onde qualquer componente (seja ele exclusivo de uma tela, de uma regra, ou compartilhado entre vários contextos) vai ser jogado.\n\nPara fazer manutenção em uma tela, você precisa ficar transitando entre várias pastas:\n\n```text por tipo técnico\nsrc/\n  pages/Login.tsx\n  components/LoginModal.tsx\n  components/Button.tsx\n  hooks/useLogin.ts\n  services/loginApi.ts\n```\n\nSe você quiser remover uma feature, vai precisar caçar vários arquivos órfãos escondidos no seu projeto.\n\nPor isso eu agrupo por feature. Tudo que é exclusivo do login fica na mesma pasta, e o que é compartilhado vai pro `shared`:\n\n```text por feature\nsrc/\n  modules/auth/\n    components/Login/\n    components/LoginModal/\n    hooks/useLogin.ts\n    services/loginApi.ts\n  shared/components/atoms/Button/\n```\n\n### Acoplamento e importações em teia\n\nO projeto não estabelece fronteiras claras entre os componentes, então todos os imports viram uma bagunça total; você pode cair em dependências circulares ou em caminhos relativos gigantescos:\n\n```ts antes\nimport { Button } from\n  '../../../../umDiaVoceChegaLa/components/QuaseLa/Button'\n```\n\nPros caminhos, eu uso um alias para a raiz e um `index.ts` por pasta. O import vira `@/shared/components/atoms/Button`, e o que não está no `index.ts` ninguém de fora deveria importar. Isso não resolve dependência circular, pra ela eu uso outra regra que mostro mais pra frente.\n\n### Regra de negócio, camada intermediária e UI no mesmo lugar\n\nAlguns componentes têm zilhões de responsabilidades (ele faz fetch, ele cuida de regra de negócio, ele tem subcomponentes infinitos), e pra testar fica um inferno também. Tipo esse:\n\n```tsx PublishButton.tsx (o que evitar)\nexport function PublishButton({ page }) {\n  const [isLoading, setIsLoading] = useState(false)\n\n  async function publish() {\n    if (!page.title) return alert('Título é obrigatório')\n    if (page.slug.startsWith('/admin'))\n      return alert('Rota reservada')\n\n    setIsLoading(true)\n    await fetch('/api/pages', {\n      method: page._id ? 'PUT' : 'POST',\n      body: JSON.stringify(page),\n    })\n    setIsLoading(false)\n  }\n\n  return (\n    <button onClick={publish}>\n      {isLoading ? '...' : 'Publicar'}\n    </button>\n  )\n}\n```\n\nSó pra testar se `/admin` é uma rota reservada, você tem que renderizar o botão e clicar nele. E se outra tela também publicar páginas, a regra vai ser copiada pra lá.\n\n## O que eu fui estudar: MVC, MVCSR e Atomic Design\n\nFoi apanhando bastante com esses e outros problemas que eu fui vendo boas práticas de código e também conhecendo arquiteturas existentes.\n\n### MVC e MVCSR\n\nEstudei o MVC (padrão de mercado e muito bom pra maioria das aplicações) e cheguei a usar o MVCSR em um projeto da [OKN](https://grupookn.com.br) para o [Banco Arbi](https://www.bancoarbi.com.br): ele fazia parte de uma rede gigantesca de APIs em Java, onde eu dei manutenção algumas vezes.\n\nO MVCSR é o MVC com mais duas camadas, Service e Repository. Tem gente que coloca a regra de negócio no Model; do jeito que eu uso o MVC ela fica no Controller, e a divisão é essa:\n\n| | MVC | MVCSR |\n|---|---|---|\n| Controller | Valida, decide e chama o Model | Recebe, valida o formato e delega |\n| Service | Não existe | Guarda as regras de negócio |\n| Repository | Não existe, o Model busca e grava | Busca e grava, um por fonte de dados |\n| Model      | Guarda, busca e grava os dados    | Só o formato dos dados               |\n\nInclusive sempre faço isso: aplicação pequena = MVC, aplicação complexa com múltiplos bancos de dados = MVCSR.\n\nEu adoro o MVC, mas ele só funciona se tiver pouca regra de negócio bruta ou complexa. Se tiver muita, daí é bom optar pelo Service e pelo Repository pra dar uma mão e aliviar pro Controller. Mas claro, cada projeto é um projeto.\n\n### Atomic Design\n\nTambém aprendi sobre o [Atomic Design](https://atomicdesign.bradfrost.com/), criado por Brad Frost: uma forma de organizar o front (usada principalmente em SPAs com React, Vue e Angular) onde as camadas do layout são interpretadas por uma analogia com a química. Ele serve pra dar nome aos diversos níveis de granularidade que uma aplicação pede: átomos > moléculas > organismos > templates (pra mim, opcional) > pages.\n\nNo editor do [blocari-cms](/pt/projects/blocari-cms), meu CMS open source, eu adaptei assim:\n\n| Nível | Exemplo | O que tem |\n|---|---|---|\n| Átomo | `MenuTitle` | Só recebe props e mostra na tela |\n| Molécula | `PublishButton` | Já pode ter um hook próprio |\n| Organismo | `Header` | Junta as moléculas em uma região da tela |\n| Page | `EditorPage` | Busca os dados e monta os providers |\n\n## A mistura: MVC + Atomic Design + Angular\n\nMinha ideia foi juntar os dois com algumas convenções que eu gosto: MVC + Atomic Design.\n\nTambém peguei algumas ideias da arquitetura opinativa do Angular, que usa uma divisão de responsabilidades muito similar ao MVC, e juntei nisso tudo. O Angular é muito bem organizado: os arquivos são mais fáceis de manter, e são menores justamente por existir essa necessidade de separar. Mas o que me convenceu mesmo foram os testes unitários; faziam muito mais sentido lá, porque as dependências chegam por parâmetro (a famosa injeção de dependência).\n\nDe lá eu trouxe a feature como módulo e o papel escrito no nome do arquivo, que por muito tempo foi o padrão do Angular com `x.service.ts` e `x.component.ts`. No blocari-cms, a mistura ficou assim:\n\n```text blocari-cms/src (trecho)\napp/              rotas do Next\nmodules/\n  editor/         a feature do editor\n    components/   atoms, molecules, organisms, pages\n    hooks/\n    store/\ncore/\n  controllers/    validam e decidem\n  models/         leem e gravam\nshared/           usado por todo mundo\n```\n\nO `core` eu separo por camada mesmo, porque ele não é de uma feature só; as páginas públicas também leem pelos models. O custo é que, pra remover o editor, ainda tem que dar uma olhada lá.\n\n### Como eu separo os arquivos de um componente\n\nLembra do botão com zilhões de responsabilidades? Esse é o do blocari-cms:\n\n```text PublishButton/\nPublishButton.tsx        só a UI\nPublishButton.hook.ts    o comportamento\nPublishButton.test.tsx   os testes\nindex.ts                 o que os outros importam\n```\n\n```tsx PublishButton.tsx (simplificado)\nexport function PublishButton() {\n  const { pageId, handlePublish, isLoading } =\n    usePublishButton()\n\n  return (\n    <Button isLoading={isLoading} onPress={handlePublish}>\n      {pageId ? 'Atualizar' : 'Publicar'}\n    </Button>\n  )\n}\n```\n\n```ts PublishButton.hook.ts (simplificado)\nexport function usePublishButton() {\n  const { appState } = usePuck()\n  const { publishedData } = useEditor()\n  const pageId = publishedData?._id\n\n  const { mutate, isLoading } = usePageMutation({\n    mutationType: pageId ? 'update' : 'create',\n  })\n\n  const handlePublish = () =>\n    mutate({ id: pageId, data: appState.data })\n\n  return { pageId, handlePublish, isLoading }\n}\n```\n\nQuando precisa, entram outros sufixos: `.types`, `.constants`, `.utils`, `.schemas`, `.errors`. E se um subcomponente só é usado por esse componente, ele fica dentro da mesma pasta, em `subcomponents/`.\n\n### Quem pode importar quem\n\nEssa é a regra que cuida das dependências circulares entre as camadas: a rota pode importar a feature, a feature o controller e o controller o model. Ao contrário não, senão vira aquela bagunça de novo.\n\nSe ficar só na documentação, uma hora alguém esquece. A gente tem que confiar nos linters pra isso, no caso do blocari-cms ela está no ESLint:\n\n```js eslint.config.mjs (trecho)\nlayer(\n  ['src/core/controllers/**'],\n  ['@/app/*', '@/modules/*', '@/sets', '@/sets/*'],\n  'controllers não conhecem a interface.',\n),\n```\n\nO `layer` é uma função pequena em cima do `no-restricted-imports` e se alguém importar pro lado errado, essa frase aparece como erro. Ele não pega tudo: import circular dentro da mesma camada passa. No magista eu resolvi isso também, já mostro.\n\n### Do clique até o banco\n\nO `usePageMutation` chama o controller, que é uma Server Action do Next, ou seja, já roda no servidor:\n\n```ts controllers/pages/pages.ts (simplificado)\nexport const createPage = async page => {\n  if (!(await isAdmin()))\n    return { status: 'error', error: authErrors.unauthorized }\n\n  const parsed = pageSchema.safeParse(page)\n  if (!parsed.success)\n    return { status: 'error', error: pageErrors.pageNotValid }\n\n  const newPage = await createPageModel(parsed.data)\n  revalidatePages(newPage)\n\n  return {\n    status: 'success',\n    message: 'Página criada com sucesso',\n    payload: newPage,\n  }\n}\n```\n\nO `usePageMutation` lê esse `status` e mostra o aviso de sucesso ou de erro na tela. O código real ainda tem um `try/catch` para quando a rota já está em uso. E a regra do `/admin`, que antes estava no botão, agora fica no `pageSchema`; dá pra testar sem renderizar nada:\n\n```ts pages.schemas.test.ts (simplificado)\nit.each(['/admin', '/admin/editor', '/api/x'])(\n  'should refuse the route \"%s\"',\n  slug => expect(accepts({ slug })).toBe(false),\n)\n```\n\n## Quando o Controller pesa\n\nO blocari-cms tem um banco só, então o MVC dá conta. Mas imagina que publicar uma página também precisasse gravar um histórico em outro banco (ele não faz isso, é um exemplo pra esse texto). Se o histórico falhar, a página fica no ar sem registro? Não dá né.\n\nIsso é regra de negócio, e daí é bom ter um Service pra dar uma mão:\n\n```ts pages.service.ts (exemplo)\nexport const createPageService = ({ pages, history }) => ({\n  create: async page => {\n    const created = await pages.createPage(page)\n\n    try {\n      await history.record({ pageId: created._id })\n    } catch (error) {\n      // São dois bancos; um não desfaz o outro.\n      await pages.deletePage(created._id)\n      throw error\n    }\n\n    return created\n  },\n})\n```\n\nIsso vale só pra criação, e em produção eu ainda teria que pensar no que fazer se o `deletePage` também falhar. Mas já deu pra aliviar pro Controller. E é igual no Angular: os dois repositórios chegam por parâmetro, então o teste não precisa de banco nenhum.\n\n```ts pages.service.test.ts (exemplo, trecho)\nconst pages = {\n  createPage: async page => ({ ...page, _id: '1' }),\n  deletePage: vi.fn(),\n}\nconst history = {\n  record: async () => { throw new Error('fora do ar') },\n}\n\nconst service = createPageService({ pages, history })\n\nawait expect(service.create(page)).rejects.toThrow()\nexpect(pages.deletePage).toHaveBeenCalledWith('1')\n```\n\n## Como isso virou o Tadpole Kit\n\nFoi assim que eu criei o Tadpole Kit. O padrão tomou forma no blocari-cms, que teve a primeira versão feita 100% à mão, pois eu queria ver como seria criar um CMS do zero. Já a primeira versão escrita foi no vee, com aquelas decisões que eu fui explicando e anotando com o agente.\n\n### Uma abstração do MVC\n\nÉ natural que as aplicações oscilem na quantidade de regra de negócio. Então o que existe hoje no kit é uma abstração do MVC, pra aplicar em projetos com regras de negócio diferentes. Resumindo, na versão 1.0.0 as camadas são essas:\n\n| Camada | O que fica nela |\n|---|---|\n| Entry | Rotas, comandos e eventos: recebe e delega |\n| Features | `modules/<feature>`, com tela e estado |\n| Services | Regras de negócio, validação e permissão |\n| Models | Banco, arquivos e APIs externas |\n| Shared | Tipos, schemas e componentes de todo mundo |\n\nO que era trabalho do Controller no blocari-cms aqui fica no Service, e o Model faz o papel do Repository. O papel do Service existe sempre, mas separar em um arquivo só dele vale a pena quando aparece muita regra de negócio ou mais de um banco na mesma operação, então é natural que algum arquivo faça mais de uma função em projetos pequenos, é melhor do que criar uma layer vazia e ficar enchendo linguiça.\n\n### O livro de instruções\n\nEu percebi que, quando você não dá o livro de instruções pra IA, ela sempre usa os livros que já tem disponíveis, os da Anthropic e os do treinamento.\n\nEntão eu escrevo o meu. Uma parte é um `docs/ARCH.md` curto, com as camadas e quem pode importar quem:\n\n```text docs/ARCH.md do blocari-cms (trecho)\nENTRY      src/app\nFEATURES   src/modules/editor\nDOMAIN     src/core    controllers -> models\nSHARED     src/shared\n\nDependencies point down only.\nEntry never touches Mongoose.\n```\n\nA outra é um registro das decisões. No caso da mídia e dos games, a tela é a mesma, então ela virou `library`. Mas as regras são outras; mídia você está assistindo, deixou pra depois, terminou ou largou, e game está instalado ou não. Hoje está assim no registro do vee:\n\n```md docs/DECISIONS.md do vee (decisão 22, sem a tabela)\nMódulo `library` com a tela de biblioteca;\n`media` e `games` só fornecem configuração.\n\nOs dois domínios têm a mesma tela. `media` e `games`\npodem importar `library`, que não os conhece.\n```\n\nCom isso o agente tem um norte do papel de cada lugar. No blocari-cms, o que eu peço e onde ele mexe seria assim:\n\n| Se eu peço | Ele mexe em |\n|---|---|\n| \"Muda a cor do botão de publicar\" | `PublishButton.tsx` |\n| \"Pede confirmação antes de publicar\" | `PublishButton.hook.ts`, `PublishButton.tsx` e o modal |\n| \"Título com no máximo 100 caracteres\" | `pages.schemas.ts` |\n\nNo [magista](/pt/projects/magista-rpg), minha mesa virtual de RPG, dá pra perceber que TODOS os módulos são super organizadinhos, com escopo fechado e regra de negócio bem estabelecida. Desde o início o agente teve essa visão com o guia, que ainda era o que saiu do vee.\n\nO que ainda passava era import circular entre os módulos, e isso também foi pro ESLint. Hoje são 13 em ordem, e cada um só importa os que vêm antes dele:\n\n```js eslint.layers.mjs do magista (trecho)\nconst MODULE_ORDER = [\n  \"shell\",\n  \"auth\",\n  // ...\n  \"sheet\",\n  \"arena\",\n  \"loading\",\n];\n```\n\nÉ muito bom ter agentes que entendam a forma como eu enxergo uma arquitetura. Isso facilita demais na hora de codar com eles e, com esse norte, eles entregam resultados aceitáveis mais rápido; ter essa base sólida vem ajudando muito.\n\nSe quiser testar no seu projeto, instala o plugin:\n\n```text no Claude Code\n/plugin marketplace add niloodev/tadpole-kit\n/plugin install tadpole-kit@niloodev\n```\n\nDepois é só abrir a pasta do projeto e pedir \"bootstrap this project\". Se ele já existe, pede \"retrofit this project with tadpole-kit\"; aí o kit olha o que você já tem e propõe só o que falta.\n\nAtualmente eu faço revisões por etapa ao invés de ter que acompanhar linha por linha; então se virou uma ferramenta útil pra mim, talvez possa ser útil pra mais alguém.",
+   "cover": {
+    "src": "/notes/tadpole-kit/cover.f008cc0d.webp",
+    "width": 1200,
+    "height": 632,
+    "art": true,
+    "alt": "Pixel art de um girino verde nadando num pote de vidro com água e pedrinhas, sob um céu noturno estrelado."
+   },
+   "reading": {
+    "words": 1974,
+    "minutes": 9
+   }
   },
   "/pt/projects": {
    "slug": "/pt/projects",
@@ -3278,7 +4303,7 @@
     "title": "Como eu construo software com IA | Ezequiel Nilo",
     "description": "Como eu trabalho com agentes de IA, escrito: eu decido e valido, os agentes constroem e revisam em paralelo, e toda etapa fecha do mesmo jeito.",
     "og_title": "tadpole-kit: como eu trabalho com agentes de IA",
-    "og_description": "Meu fluxo do dia a dia com agentes de IA de programação, como handbook: etapas que fecham com a minha validação, revisores só de leitura em paralelo, limites medidos. 15 capítulos e 42 templates.",
+    "og_description": "Meu fluxo do dia a dia com agentes de IA de programação, como handbook: etapas que fecham com a minha validação, revisores só de leitura em paralelo, limites medidos. 15 capítulos e 43 templates, em três skills.",
     "og_image_text": "tadpole-kit · como eu trabalho com agentes de IA",
     "schema_type": "SoftwareSourceCode",
     "code_repository": "https://github.com/niloodev/tadpole-kit",
@@ -3381,11 +4406,21 @@
       },
       {
        "t": "h3",
-       "text": "Uma skill que roda o bootstrap"
+       "text": "Três skills, uma instalação"
       },
       {
        "t": "p",
-       "text": "Uma skill `bootstrap-project` conduz tudo como entrevista, depois adapta, gera e verifica, com um modo de retrofit para projetos que já existem."
+       "text": "Desde a versão 1.0.0 o kit se instala como plugin do Claude Code, ou com `npx skills add` em outros agentes. A `bootstrap-project` conduz tudo como entrevista, depois adapta, gera e verifica, com um modo de retrofit para projetos que já existem. A `tadpole-handbook` consulta uma prática só, e a `upgrade-project` leva um projeto para uma versão mais nova do kit."
+      }
+     ]
+    },
+    {
+     "id": "instalar",
+     "title": "Instalar",
+     "blocks": [
+      {
+       "t": "p",
+       "text": "No Claude Code, rode `/plugin marketplace add niloodev/tadpole-kit` e depois `/plugin install tadpole-kit@niloodev`. Em outros agentes, `npx skills add niloodev/tadpole-kit`."
       }
      ]
     },
@@ -3411,8 +4446,8 @@
       {
        "t": "ul",
        "items": [
-        "**15 capítulos**, cerca de 4.300 linhas.",
-        "**42 arquivos de template**, incluindo **7 subagentes revisores**, 4 skills, 2 hooks e 2 workflows de CI.",
+        "**15 capítulos**, cerca de 4.500 linhas.",
+        "**43 arquivos de template**, incluindo **7 subagentes revisores**, 5 skills, 2 hooks e 2 workflows de CI.",
         "**5 checklists** de uma página."
        ]
       }
@@ -3435,6 +4470,7 @@
       {
        "t": "ul",
        "items": [
+        "[Como ensino minha arquitetura de código para agentes de IA](/pt/notes/tadpole-kit): o artigo sobre de onde o kit veio.",
         "[Onofre: um agente de vendas com aprovação humana](/pt/work/onofre-ai-sales-agent): a mesma ideia em produção, onde uma pessoa aprova toda ação que importa.",
         "[frog-ui](/pt/projects/frog-ui): um design system construído com este setup.",
         "[blocari-cms](/pt/projects/blocari-cms): de onde veio o padrão de arquivos do Atomic Design."
@@ -3443,8 +4479,8 @@
      ]
     }
    ],
-   "lastmod": "2026-12-16",
-   "md": "# tadpole-kit: como eu trabalho com agentes de IA, escrito\n\nO tadpole-kit é o jeito como eu construo software com agentes de IA de programação, todo dia, escrito como um handbook independente de stack. A regra por baixo é simples: **eu decido e valido, os agentes constroem e revisam.** Toda etapa de um projeto fecha do mesmo jeito: checagens verdes, a minha validação no app rodando e, depois, revisores especialistas em paralelo antes de qualquer commit. Vem com templates prontos para copiar, para o Claude Code ou qualquer agente que leia `AGENTS.md`. Licença MIT.\n\n[GitHub](https://github.com/niloodev/tadpole-kit)\n\nPor Ezequiel Nilo (niloodev). Antes se chamava bootstrap-architecture-atomic.\n\n## Por que existe\n\nAgentes escrevem código rápido, e esse é o risco: um agente rápido sem processo entrega erros rápido. Ao longo de 2026 eu fui colocando as mesmas proteções em todo projeto: um arquivo raiz curto para o agente, um mapa da arquitetura, um portão que espera por mim antes da revisão, agentes revisores com um relatório fixo. Toda vez que um projeto melhorava, os outros ficavam para trás. Então escrevi o processo uma vez só, e os projetos novos começam dele. O [frog-ui](/pt/projects/frog-ui) adotou o setup e adaptou o guia de arquitetura.\n\n## Como uma etapa fecha\n\nO trabalho é dividido em etapas, cada uma com escopo e critério de aceite. Toda etapa termina do mesmo jeito:\n\n- **Planejar.** O agente lê as docs da etapa e lista o que vai mexer. Qualquer coisa fora do escopo, ou contra uma decisão registrada, para e me pergunta.\n- **Construir e checar.** Camada por camada, com lint, tipos, testes e build verdes antes da próxima.\n- **Eu valido.** Tudo que é visual, eu testo primeiro no app rodando. Agentes são fracos para julgar fidelidade visual e eu sou fraco para achar uma falha de autorização num diff, então cada um faz a parte em que é bom.\n- **Revisores em paralelo.** Especialistas só de leitura rodam sobre o diff ao mesmo tempo, cada um com uma lente: segurança, performance, acessibilidade, docs, domínio, visual. Eles relatam; nunca editam.\n- **Corrigir e registrar.** O agente corrige os achados confirmados, roda as checagens de novo e registra os veredictos, as decisões e o changelog na mesma mudança.\n- **Eu aprovo o commit.** Nada vai para push ou merge sem eu pedir.\n\n## O mesmo ciclo, neste site\n\nEste portfólio foi redesenhado assim. Eu escolhi a direção entre algumas opções desenhadas. Cada rodada do protótipo passou por quatro críticos em paralelo (design, movimento, um revisor de portfólio às cegas e a régua do meu próprio design system), e toda rodada voltou para mim antes da próxima. O texto passou pelo mesmo tipo de pipeline, conferido contra fatos que eu tinha travado antes de qualquer palavra chegar à página.\n\n## Decisões técnicas\n\n### Docs como uma escada de contexto\nUm arquivo raiz pequeno aponta para o mapa de arquitetura, que aponta para docs por área, que apontam para o código. O agente lê só o degrau de que precisa, em vez de carregar tudo no contexto.\n\n### Especialistas em paralelo rendem mais que um generalista\nUm revisor focado, com o próprio checklist, acha mais do que um único prompt de \"revise tudo\", e rodar todos juntos custa o mesmo tempo que um. Cada um tem um contrato fixo de relatório, então os achados são triados do mesmo jeito toda vez.\n\n### Uma fonte de verdade por fato\nCada fato mora num lugar só, e a doc muda no mesmo commit do código que ela descreve. Uma checagem de docs roda no CI.\n\n### Limites medidos, não só desejados\nCada meta fica ao lado do valor medido e é medida de novo a cada etapa. O [frog-ui](/pt/projects/frog-ui) e o [frog-devland](/pt/projects/frog-devland) seguem isso, com limites de tamanho e de memória conferidos contra números reais.\n\n### Uma skill que roda o bootstrap\nUma skill `bootstrap-project` conduz tudo como entrevista, depois adapta, gera e verifica, com um modo de retrofit para projetos que já existem.\n\n## Como amadureceu\n\n- **2022: nenhum agente.** Os primeiros repositórios, onde nasceram o template de README e a descrição \"uma frase, depois a stack\" que eu uso até hoje.\n- **Junho de 2026: o primeiro arquivo de agente.** blocari-cms, vee e este portfólio: permissões avulsas, depois um `AGENTS.md` versionado.\n- **Novembro de 2026: o portão humano.** Três revisores e memória do agente, e \"eu valido, depois os agentes\" virou regra explícita.\n- **Dezembro de 2026: portões no código.** O magista-rpg ganhou um hook que bloqueia até a revisão; o frog-devland, quatro revisores em paralelo, limites medidos e releases saindo de tags.\n\n## Em números\n\n- **15 capítulos**, cerca de 4.300 linhas.\n- **42 arquivos de template**, incluindo **7 subagentes revisores**, 4 skills, 2 hooks e 2 workflows de CI.\n- **5 checklists** de uma página.\n\n## Stack\n\nMarkdown · templates de `AGENTS.md`, `CLAUDE.md`, subagentes, skills, hooks e `settings.json` · shell · GitHub Actions\n\n## Relacionados\n\n- [Onofre: um agente de vendas com aprovação humana](/pt/work/onofre-ai-sales-agent): a mesma ideia em produção, onde uma pessoa aprova toda ação que importa.\n- [frog-ui](/pt/projects/frog-ui): um design system construído com este setup.\n- [blocari-cms](/pt/projects/blocari-cms): de onde veio o padrão de arquivos do Atomic Design."
+   "lastmod": "2026-12-30",
+   "md": "# tadpole-kit: como eu trabalho com agentes de IA, escrito\n\nO tadpole-kit é o jeito como eu construo software com agentes de IA de programação, todo dia, escrito como um handbook independente de stack. A regra por baixo é simples: **eu decido e valido, os agentes constroem e revisam.** Toda etapa de um projeto fecha do mesmo jeito: checagens verdes, a minha validação no app rodando e, depois, revisores especialistas em paralelo antes de qualquer commit. Vem com templates prontos para copiar, para o Claude Code ou qualquer agente que leia `AGENTS.md`. Licença MIT.\n\n[GitHub](https://github.com/niloodev/tadpole-kit)\n\nPor Ezequiel Nilo (niloodev). Antes se chamava bootstrap-architecture-atomic.\n\n## Por que existe\n\nAgentes escrevem código rápido, e esse é o risco: um agente rápido sem processo entrega erros rápido. Ao longo de 2026 eu fui colocando as mesmas proteções em todo projeto: um arquivo raiz curto para o agente, um mapa da arquitetura, um portão que espera por mim antes da revisão, agentes revisores com um relatório fixo. Toda vez que um projeto melhorava, os outros ficavam para trás. Então escrevi o processo uma vez só, e os projetos novos começam dele. O [frog-ui](/pt/projects/frog-ui) adotou o setup e adaptou o guia de arquitetura.\n\n## Como uma etapa fecha\n\nO trabalho é dividido em etapas, cada uma com escopo e critério de aceite. Toda etapa termina do mesmo jeito:\n\n- **Planejar.** O agente lê as docs da etapa e lista o que vai mexer. Qualquer coisa fora do escopo, ou contra uma decisão registrada, para e me pergunta.\n- **Construir e checar.** Camada por camada, com lint, tipos, testes e build verdes antes da próxima.\n- **Eu valido.** Tudo que é visual, eu testo primeiro no app rodando. Agentes são fracos para julgar fidelidade visual e eu sou fraco para achar uma falha de autorização num diff, então cada um faz a parte em que é bom.\n- **Revisores em paralelo.** Especialistas só de leitura rodam sobre o diff ao mesmo tempo, cada um com uma lente: segurança, performance, acessibilidade, docs, domínio, visual. Eles relatam; nunca editam.\n- **Corrigir e registrar.** O agente corrige os achados confirmados, roda as checagens de novo e registra os veredictos, as decisões e o changelog na mesma mudança.\n- **Eu aprovo o commit.** Nada vai para push ou merge sem eu pedir.\n\n## O mesmo ciclo, neste site\n\nEste portfólio foi redesenhado assim. Eu escolhi a direção entre algumas opções desenhadas. Cada rodada do protótipo passou por quatro críticos em paralelo (design, movimento, um revisor de portfólio às cegas e a régua do meu próprio design system), e toda rodada voltou para mim antes da próxima. O texto passou pelo mesmo tipo de pipeline, conferido contra fatos que eu tinha travado antes de qualquer palavra chegar à página.\n\n## Decisões técnicas\n\n### Docs como uma escada de contexto\nUm arquivo raiz pequeno aponta para o mapa de arquitetura, que aponta para docs por área, que apontam para o código. O agente lê só o degrau de que precisa, em vez de carregar tudo no contexto.\n\n### Especialistas em paralelo rendem mais que um generalista\nUm revisor focado, com o próprio checklist, acha mais do que um único prompt de \"revise tudo\", e rodar todos juntos custa o mesmo tempo que um. Cada um tem um contrato fixo de relatório, então os achados são triados do mesmo jeito toda vez.\n\n### Uma fonte de verdade por fato\nCada fato mora num lugar só, e a doc muda no mesmo commit do código que ela descreve. Uma checagem de docs roda no CI.\n\n### Limites medidos, não só desejados\nCada meta fica ao lado do valor medido e é medida de novo a cada etapa. O [frog-ui](/pt/projects/frog-ui) e o [frog-devland](/pt/projects/frog-devland) seguem isso, com limites de tamanho e de memória conferidos contra números reais.\n\n### Três skills, uma instalação\nDesde a versão 1.0.0 o kit se instala como plugin do Claude Code, ou com `npx skills add` em outros agentes. A `bootstrap-project` conduz tudo como entrevista, depois adapta, gera e verifica, com um modo de retrofit para projetos que já existem. A `tadpole-handbook` consulta uma prática só, e a `upgrade-project` leva um projeto para uma versão mais nova do kit.\n\n## Instalar\n\nNo Claude Code, rode `/plugin marketplace add niloodev/tadpole-kit` e depois `/plugin install tadpole-kit@niloodev`. Em outros agentes, `npx skills add niloodev/tadpole-kit`.\n\n## Como amadureceu\n\n- **2022: nenhum agente.** Os primeiros repositórios, onde nasceram o template de README e a descrição \"uma frase, depois a stack\" que eu uso até hoje.\n- **Junho de 2026: o primeiro arquivo de agente.** blocari-cms, vee e este portfólio: permissões avulsas, depois um `AGENTS.md` versionado.\n- **Novembro de 2026: o portão humano.** Três revisores e memória do agente, e \"eu valido, depois os agentes\" virou regra explícita.\n- **Dezembro de 2026: portões no código.** O magista-rpg ganhou um hook que bloqueia até a revisão; o frog-devland, quatro revisores em paralelo, limites medidos e releases saindo de tags.\n\n## Em números\n\n- **15 capítulos**, cerca de 4.500 linhas.\n- **43 arquivos de template**, incluindo **7 subagentes revisores**, 5 skills, 2 hooks e 2 workflows de CI.\n- **5 checklists** de uma página.\n\n## Stack\n\nMarkdown · templates de `AGENTS.md`, `CLAUDE.md`, subagentes, skills, hooks e `settings.json` · shell · GitHub Actions\n\n## Relacionados\n\n- [Como ensino minha arquitetura de código para agentes de IA](/pt/notes/tadpole-kit): o artigo sobre de onde o kit veio.\n- [Onofre: um agente de vendas com aprovação humana](/pt/work/onofre-ai-sales-agent): a mesma ideia em produção, onde uma pessoa aprova toda ação que importa.\n- [frog-ui](/pt/projects/frog-ui): um design system construído com este setup.\n- [blocari-cms](/pt/projects/blocari-cms): de onde veio o padrão de arquivos do Atomic Design."
   },
   "/pt/projects/vee": {
    "slug": "/pt/projects/vee",
@@ -5740,6 +6776,17 @@
   }
  },
  "stream": [
+  {
+   "id": "tadpole-kit-1-0-0",
+   "kind": "ship",
+   "date": "2026-12-30",
+   "project": "/projects/tadpole-kit",
+   "version": "1.0.0",
+   "text": {
+    "en": "The first version you can install: three skills to start a project, look up a practice and upgrade a project when the kit changes.",
+    "pt": "A primeira versão que dá para instalar: três skills para começar um projeto, consultar uma prática e atualizar um projeto quando o kit muda."
+   }
+  },
   {
    "id": "vee-1-7-0",
    "kind": "ship",
@@ -9085,7 +10132,7 @@
    "agent": "Conecte seu agente de IA (MCP):"
   }
  },
- "llms": "# Ezequiel Nilo (niloodev)\n\n> Ezequiel Nilo (niloodev) is a Senior Fullstack Software Developer based in São Paulo, Brazil, working since 2019. He builds MCP servers and AI agents that act on real systems with a person in control, and modernizes web and mobile products with Flutter, Angular, Spring Boot and micro-frontends. He works full-time at Prezensa and part-time at Cheesecake Labs.\n\nHe has worked on 25+ projects across frontend, backend, mobile and cloud, including work for Veloe, Alelo, Cheesecake Labs, Bauducco (through AMPFY), Olhar Digital and CartaCapital (through OKN). This site is available in English and Portuguese. Contact: niloodev@gmail.com.\n\n## About\n\n- [About Ezequiel Nilo](https://www.niloo.dev/about): career from PHP developer (2019) to Tech Lead at OKN (2023) to AI agents in production, how he works, recommendations, education and stack\n\n## Work (case studies)\n\n- [All case studies](https://www.niloo.dev/work)\n- [Payload CMS MCP server for a marketing team](https://www.niloo.dev/work/cheesecake-labs-payload-mcp): rebuilt cheesecakelabs.com on Payload CMS with an MCP server (38 tools, OAuth 2.1, drafts only); marketing went from 2 to 4 weeks per page to publishing every week\n- [Onofre, an AI sales agent with human approval](https://www.niloo.dev/work/onofre-ai-sales-agent): Slack agent that only reads and proposes; a worker acts after a person approves; built in one week, about 840 tests, in production\n- [Flutter add-to-app in a payments app](https://www.niloo.dev/work/veloe-flutter-app): Veloe app (Flutter inside native iOS and Android; two screens moved to Flutter and 29 native data calls moved from the native bridge to GraphQL) and back office (Angular micro-frontends, Spring Boot BFF)\n- [Single-SPA micro-frontend migration at Alelo](https://www.niloo.dev/work/alelo-pede-pronto-micro-frontend): fixed, within a week, the RTK Query and shared API client boot-order problem that blocked Pede Pronto's migration; the Pede Pronto portal now serves 10,000+ merchants\n- [Nextpress, headless WordPress + Next.js](https://www.niloo.dev/work/nextpress-headless-wordpress): created from scratch at OKN, ~5 interns trained, 10+ projects\n- [WordPress performance for big news sites](https://www.niloo.dev/work/okn-news-portals): Olhar Digital kept its existing infrastructure (as part of the team), PageSpeed from 78 to 98; Revista Piauí specials\n- [Live social wall for Bauducco at BGS 2023](https://www.niloo.dev/work/bauducco-bgs-social-wall): moderated hashtag wall built in two weeks\n\n## MCP server\n\n- [niloo-mcp](https://www.niloo.dev/projects/niloo-mcp): the public, read-only MCP server of Ezequiel Nilo's portfolio, at `https://www.niloo.dev/mcp` (Streamable HTTP, no login). Tools: `whoami`, `list_work`, `list_projects`, `get_page`, `search` and `draft_contact_message`, which writes a draft and sends nothing\n\n## Open source projects\n\n- [All open source projects](https://www.niloo.dev/projects)\n- [@niloodev/frog-ui](https://www.niloo.dev/projects/frog-ui): retro terminal design system for React on npm; 100 components, zero runtime dependencies, axe checks on every story\n- [frog-devland](https://www.niloo.dev/projects/frog-devland): native Windows 11 developer dashboard in Rust with a local MCP server (37 tools)\n- [magista-rpg](https://www.niloo.dev/projects/magista-rpg): real-time tabletop RPG app with server-side dice and a WebGL battle map, WCAG 2.1 AA\n- [Lycaria](https://www.niloo.dev/projects/lycaria): turn-based online game, his technical-school final project and where he moved from PHP into single-page apps, Node.js and npm\n- [vee](https://www.niloo.dev/projects/vee): local-first media and games journal for Windows, with a game launcher, read-only sync from Steam, Stremio and RecompLauncher and a key-protected local MCP server (7 tools, none can delete); gave rise to frog-ui. Website: https://vee.niloo.dev/\n- [blocari-cms](https://www.niloo.dev/projects/blocari-cms): block-based page builder on Next.js and Puck\n- [tadpole-kit](https://www.niloo.dev/projects/tadpole-kit): how I work with AI coding agents, written down: I decide and validate, agents build and review\n\n## Profiles\n\n- [GitHub](https://github.com/niloodev)\n- [npm](https://www.npmjs.com/~niloodev)\n\n## Em português\n\nEzequiel Nilo (niloodev) é desenvolvedor de software fullstack sênior em São Paulo, trabalhando desde 2019. Cada página em inglês tem o espelho em português em `/pt`, com o mesmo slug.\n\n- [Página inicial](https://www.niloo.dev/pt)\n- [Sobre](https://www.niloo.dev/pt/about)\n- [Cases](https://www.niloo.dev/pt/work)\n- [Projetos](https://www.niloo.dev/pt/projects)\n\n## Optional\n\n- [Sitemap](https://www.niloo.dev/sitemap.xml)\n",
+ "llms": "# Ezequiel Nilo (niloodev)\n\n> Ezequiel Nilo (niloodev) is a Senior Fullstack Software Developer based in São Paulo, Brazil, working since 2019. He builds MCP servers and AI agents that act on real systems with a person in control, and modernizes web and mobile products with Flutter, Angular, Spring Boot and micro-frontends. He works full-time at Prezensa and part-time at Cheesecake Labs.\n\nHe has worked on 25+ projects across frontend, backend, mobile and cloud, including work for Veloe, Alelo, Cheesecake Labs, Bauducco (through AMPFY), Olhar Digital and CartaCapital (through OKN). This site is available in English and Portuguese. Contact: niloodev@gmail.com.\n\n## About\n\n- [About Ezequiel Nilo](https://www.niloo.dev/about): career from PHP developer (2019) to Tech Lead at OKN (2023) to AI agents in production, how he works, recommendations, education and stack\n\n## Work (case studies)\n\n- [All case studies](https://www.niloo.dev/work)\n- [Payload CMS MCP server for a marketing team](https://www.niloo.dev/work/cheesecake-labs-payload-mcp): rebuilt cheesecakelabs.com on Payload CMS with an MCP server (38 tools, OAuth 2.1, drafts only); marketing went from 2 to 4 weeks per page to publishing every week\n- [Onofre, an AI sales agent with human approval](https://www.niloo.dev/work/onofre-ai-sales-agent): Slack agent that only reads and proposes; a worker acts after a person approves; built in one week, about 840 tests, in production\n- [Flutter add-to-app in a payments app](https://www.niloo.dev/work/veloe-flutter-app): Veloe app (Flutter inside native iOS and Android; two screens moved to Flutter and 29 native data calls moved from the native bridge to GraphQL) and back office (Angular micro-frontends, Spring Boot BFF)\n- [Single-SPA micro-frontend migration at Alelo](https://www.niloo.dev/work/alelo-pede-pronto-micro-frontend): fixed, within a week, the RTK Query and shared API client boot-order problem that blocked Pede Pronto's migration; the Pede Pronto portal now serves 10,000+ merchants\n- [Nextpress, headless WordPress + Next.js](https://www.niloo.dev/work/nextpress-headless-wordpress): created from scratch at OKN, ~5 interns trained, 10+ projects\n- [WordPress performance for big news sites](https://www.niloo.dev/work/okn-news-portals): Olhar Digital kept its existing infrastructure (as part of the team), PageSpeed from 78 to 98; Revista Piauí specials\n- [Live social wall for Bauducco at BGS 2023](https://www.niloo.dev/work/bauducco-bgs-social-wall): moderated hashtag wall built in two weeks\n\n## Field notes\n\n- [All field notes](https://www.niloo.dev/notes): articles, short notes and releases, in English and Portuguese\n- [How I teach my code architecture to AI agents](https://www.niloo.dev/notes/tadpole-kit): where his code architecture came from (MVC, MVCSR, Atomic Design and Angular ideas), how it looks in blocari-cms and how it became tadpole-kit. Markdown: https://www.niloo.dev/notes/tadpole-kit.md\n\n## MCP server\n\n- [niloo-mcp](https://www.niloo.dev/projects/niloo-mcp): the public, read-only MCP server of Ezequiel Nilo's portfolio, at `https://www.niloo.dev/mcp` (Streamable HTTP, no login). Tools: `whoami`, `list_work`, `list_projects`, `get_page`, `search` and `draft_contact_message`, which writes a draft and sends nothing\n\n## Open source projects\n\n- [All open source projects](https://www.niloo.dev/projects)\n- [@niloodev/frog-ui](https://www.niloo.dev/projects/frog-ui): retro terminal design system for React on npm; 100 components, zero runtime dependencies, axe checks on every story\n- [frog-devland](https://www.niloo.dev/projects/frog-devland): native Windows 11 developer dashboard in Rust with a local MCP server (37 tools)\n- [magista-rpg](https://www.niloo.dev/projects/magista-rpg): real-time tabletop RPG app with server-side dice and a WebGL battle map, WCAG 2.1 AA\n- [Lycaria](https://www.niloo.dev/projects/lycaria): turn-based online game, his technical-school final project and where he moved from PHP into single-page apps, Node.js and npm\n- [vee](https://www.niloo.dev/projects/vee): local-first media and games journal for Windows, with a game launcher, read-only sync from Steam, Stremio and RecompLauncher and a key-protected local MCP server (7 tools, none can delete); gave rise to frog-ui. Website: https://vee.niloo.dev/\n- [blocari-cms](https://www.niloo.dev/projects/blocari-cms): block-based page builder on Next.js and Puck\n- [tadpole-kit](https://www.niloo.dev/projects/tadpole-kit): how I work with AI coding agents, written down: I decide and validate, agents build and review. Installable as a Claude Code plugin with three skills\n\n## Profiles\n\n- [GitHub](https://github.com/niloodev)\n- [npm](https://www.npmjs.com/~niloodev)\n\n## Em português\n\nEzequiel Nilo (niloodev) é desenvolvedor de software fullstack sênior em São Paulo, trabalhando desde 2019. Cada página em inglês tem o espelho em português em `/pt`, com o mesmo slug.\n\n- [Página inicial](https://www.niloo.dev/pt)\n- [Sobre](https://www.niloo.dev/pt/about)\n- [Cases](https://www.niloo.dev/pt/work)\n- [Projetos](https://www.niloo.dev/pt/projects)\n- [Notas de campo](https://www.niloo.dev/pt/notes)\n\n## Optional\n\n- [Sitemap](https://www.niloo.dev/sitemap.xml)\n",
  "marca": {
   "simbolo": [
    "................",
